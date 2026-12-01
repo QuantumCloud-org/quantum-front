@@ -39,6 +39,7 @@ export type UploadFileParams = {
   bizId?: string
   path?: string
   onProgress?: (percent: number) => void
+  signal?: AbortSignal
 }
 
 export async function uploadFile(params: UploadFileParams): Promise<SysFile> {
@@ -51,6 +52,7 @@ export async function uploadFile(params: UploadFileParams): Promise<SysFile> {
   const data = await unwrap(
     apiClient.post<ApiResult<unknown>>('/system/file/upload', form, {
       headers: { 'Content-Type': 'multipart/form-data' },
+      signal: params.signal,
       onUploadProgress: (event) => {
         if (!params.onProgress || !event.total) return
         params.onProgress(Math.round((event.loaded * 100) / event.total))
@@ -64,11 +66,13 @@ export async function uploadFile(params: UploadFileParams): Promise<SysFile> {
 /** Asks whether a file with this content already exists in the user's data scope. */
 export async function checkFileExists(
   sha256: string,
-  size: number
+  size: number,
+  signal?: AbortSignal
 ): Promise<boolean> {
   const data = await unwrap(
     apiClient.get<ApiResult<boolean>>('/system/file/check', {
       params: { sha256, size },
+      signal,
     })
   )
   return data === true
@@ -84,10 +88,13 @@ export type InstantUploadParams = {
 
 /** Registers an existing file by content hash; rejects with HTTP 404 on a miss. */
 export async function instantUpload(
-  params: InstantUploadParams
+  params: InstantUploadParams,
+  signal?: AbortSignal
 ): Promise<SysFile> {
   const data = await unwrap(
-    apiClient.post<ApiResult<unknown>>('/system/file/instant', params)
+    apiClient.post<ApiResult<unknown>>('/system/file/instant', params, {
+      signal,
+    })
   )
   return normalizeSysFile(data)
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { getApiErrorMessage } from '@/lib/api-error'
@@ -21,9 +21,9 @@ import {
   getUploadRejectionReason,
 } from '../model'
 import {
+  startUpload,
   type UploadFlowApi,
   type UploadProgress,
-  uploadWithDedupe,
 } from '../upload-flow'
 
 const uploadFlowApi: UploadFlowApi = {
@@ -58,6 +58,17 @@ export function FileUploadDialog({
     percent: 0,
   })
   const [uploading, setUploading] = useState(false)
+  const uploadRef = useRef<ReturnType<typeof startUpload> | null>(null)
+
+  useEffect(() => () => uploadRef.current?.abort(), [])
+
+  // Aborting stops hashing and requests; an aborted upload reports nothing.
+  function cancelUpload() {
+    uploadRef.current?.abort()
+    uploadRef.current = null
+    setProgress({ phase: 'hashing', percent: 0 })
+    setUploading(false)
+  }
 
   function resetState() {
     setFile(null)
@@ -80,36 +91,45 @@ export function FileUploadDialog({
     setFile(selected)
   }
 
-  async function handleUpload() {
+  function handleUpload() {
     if (!file) {
       toast.error('请选择文件')
       return
     }
-    try {
-      setUploading(true)
-      await uploadWithDedupe(uploadFlowApi, {
+    setUploading(true)
+    uploadRef.current = startUpload(
+      uploadFlowApi,
+      {
         file,
         bizType,
         bizId: bizId.trim() || undefined,
         onProgress: setProgress,
-      })
-      toast.success('上传成功')
-      resetState()
-      onOpenChange(false)
-      onUploaded()
-    } catch (err) {
-      const message = getApiErrorMessage(err, '上传失败')
-      toast.error(message)
-    } finally {
-      setUploading(false)
-    }
+      },
+      {
+        onUploaded: () => {
+          uploadRef.current = null
+          toast.success('上传成功')
+          resetState()
+          onOpenChange(false)
+          onUploaded()
+        },
+        onError: (err) => {
+          uploadRef.current = null
+          toast.error(getApiErrorMessage(err, '上传失败'))
+          setUploading(false)
+        },
+      }
+    )
   }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) resetState()
+        if (!next) {
+          cancelUpload()
+          resetState()
+        }
         onOpenChange(next)
       }}
     >
@@ -201,17 +221,14 @@ export function FileUploadDialog({
         <DialogFooter>
           <Button
             variant='outline'
-            onClick={() => onOpenChange(false)}
-            disabled={uploading}
+            onClick={() => {
+              cancelUpload()
+              onOpenChange(false)
+            }}
           >
             取消
           </Button>
-          <Button
-            onClick={() => {
-              void handleUpload()
-            }}
-            disabled={uploading || !file}
-          >
+          <Button onClick={handleUpload} disabled={uploading || !file}>
             {uploading
               ? progress.phase === 'hashing'
                 ? '校验中…'

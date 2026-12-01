@@ -4,6 +4,7 @@ import type { SysFile } from './model'
 import {
   type UploadFlowApi,
   type UploadProgress,
+  startUpload,
   uploadWithDedupe,
 } from './upload-flow'
 
@@ -93,5 +94,105 @@ describe('uploadWithDedupe', () => {
       { phase: 'uploading', percent: 30 },
       { phase: 'uploading', percent: 100 },
     ])
+  })
+})
+
+function abortError() {
+  return new DOMException('Aborted', 'AbortError')
+}
+
+// Hashing that only settles once the caller aborts it.
+function pendingHashApi() {
+  const { api, calls } = fakeApi({ hit: false })
+  const signals: (AbortSignal | undefined)[] = []
+  api.hash = (_file, _onProgress, signal) => {
+    calls.push('hash')
+    signals.push(signal)
+    return new Promise((_resolve, reject) => {
+      signal?.addEventListener('abort', () => reject(abortError()))
+    })
+  }
+  return { api, calls, signals }
+}
+
+describe('upload cancellation', () => {
+  test('passes the abort signal to every request', async () => {
+    const { api } = fakeApi({ hit: true, instantError: apiError(404) })
+    const seen: (AbortSignal | undefined)[] = []
+    const { check, instant, upload } = api
+    api.check = (sha256, size, signal) => {
+      seen.push(signal)
+      return check(sha256, size, signal)
+    }
+    api.instant = (params, signal) => {
+      seen.push(signal)
+      return instant(params, signal)
+    }
+    api.upload = (params) => {
+      seen.push(params.signal)
+      return upload(params)
+    }
+    const controller = new AbortController()
+
+    await uploadWithDedupe(api, { file, signal: controller.signal })
+
+    expect(seen).toEqual([
+      controller.signal,
+      controller.signal,
+      controller.signal,
+    ])
+  })
+
+  test('stops before uploading once aborted', async () => {
+    const { api, calls } = fakeApi({ hit: false })
+    const controller = new AbortController()
+    const { check } = api
+    api.check = async (sha256, size) => {
+      const hit = await check(sha256, size)
+      controller.abort()
+      return hit
+    }
+
+    await expect(
+      uploadWithDedupe(api, { file, signal: controller.signal })
+    ).rejects.toMatchObject({ name: 'AbortError' })
+    expect(calls).not.toContain('upload')
+  })
+
+  test('abort cancels hashing without success or error callbacks', async () => {
+    const { api, calls, signals } = pendingHashApi()
+    const events: string[] = []
+
+    const upload = startUpload(
+      api,
+      { file },
+      {
+        onUploaded: () => events.push('uploaded'),
+        onError: () => events.push('error'),
+      }
+    )
+    upload.abort()
+    await upload.done
+
+    expect(signals[0]?.aborted).toBe(true)
+    expect(calls).toEqual(['hash'])
+    expect(events).toEqual([])
+  })
+
+  test('completed uploads report success once', async () => {
+    const { api } = fakeApi({ hit: false })
+    const events: unknown[] = []
+
+    const upload = startUpload(
+      api,
+      { file },
+      {
+        onUploaded: (result) => events.push(result),
+        onError: () => events.push('error'),
+      }
+    )
+    await upload.done
+
+    expect(events).toEqual([uploaded])
   })
 })
