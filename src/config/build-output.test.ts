@@ -97,3 +97,20 @@ test('recharts stays out of the first-screen and dashboard static graph', async 
     expect(staticClosure(dashboard)).not.toContain(fileName)
   }
 })
+
+test('fonts are self-hosted with their licenses', async () => {
+  const files = await readdir(outDir, { recursive: true, withFileTypes: true })
+  const external: string[] = []
+  for (const file of files.filter((entry) => entry.isFile())) {
+    if (file.name.endsWith('.woff2')) continue
+    const content = await readFile(join(file.parentPath, file.name), 'utf8')
+    if (/fonts\.(googleapis|gstatic)\.com/.test(content)) {
+      external.push(file.name)
+    }
+  }
+  const fonts = await readdir(join(import.meta.dir, '../../public/fonts'))
+
+  expect(external).toEqual([])
+  expect(fonts.some((name) => name.endsWith('.woff2'))).toBe(true)
+  expect(fonts.some((name) => /^OFL.*\.txt$/.test(name))).toBe(true)
+})
