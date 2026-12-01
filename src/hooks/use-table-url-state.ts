@@ -15,6 +15,7 @@ export type NavigateFn = (opts: {
     | SearchRecord
     | ((prev: SearchRecord) => Partial<SearchRecord> | SearchRecord)
   replace?: boolean
+  viewTransition?: boolean
 }) => void
 
 type UseTableUrlStateParams = {
@@ -123,6 +124,7 @@ export function useTableUrlState(
     const nextPage = next.pageIndex + 1
     const nextPageSize = next.pageSize
     navigate({
+      viewTransition: false,
       search: (prev) => ({
         ...(prev as SearchRecord),
         [pageKey]: nextPage <= defaultPage ? undefined : nextPage,
@@ -146,6 +148,7 @@ export function useTableUrlState(
           const value = trimGlobal ? next.trim() : next
           navigate({
             replace: true,
+            viewTransition: false,
             search: (prev) => ({
               ...(prev as SearchRecord),
               [pageKey]: undefined,
@@ -182,6 +185,7 @@ export function useTableUrlState(
 
     navigate({
       replace: true,
+      viewTransition: false,
       search: (prev) => ({
         ...prev,
         [pageKey]: undefined,
@@ -195,6 +199,7 @@ export function useTableUrlState(
       if (pageCount > 0 && pagination.pageIndex >= pageCount) {
         navigate({
           replace: true,
+          viewTransition: false,
           search: (prev) => ({
             ...prev,
             [pageKey]: opts?.resetTo === 'last' ? pageCount : undefined,

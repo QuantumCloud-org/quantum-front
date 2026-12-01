@@ -8,7 +8,10 @@ export function createAppRouter(queryClient: QueryClient) {
     context: { queryClient },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
-    defaultViewTransition: true,
+    // Search-only updates (filters, paging) must not freeze the page.
+    defaultViewTransition: {
+      types: ({ pathChanged }) => (pathChanged ? [] : false),
+    },
   })
 }
 

@@ -35,7 +35,11 @@ describe('press feedback classes', () => {
     const classes = sidebarMenuButtonVariants()
 
     expect(classes).toContain('active:not-disabled:scale-98')
-    expect(classes).toContain('ease-spring')
+    expect(classes).toContain('transition-[width,height,padding,scale]')
+    expect(classes).toContain(
+      'ease-[var(--ease-out),var(--ease-out),var(--ease-out),var(--ease-spring)]'
+    )
+    expect(classes.split(' ')).not.toContain('ease-spring')
   })
 
   test('switch thumb stretches while the enabled switch is pressed', () => {
