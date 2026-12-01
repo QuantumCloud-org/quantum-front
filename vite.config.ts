@@ -35,6 +35,9 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
     ],
     build: {
+      // Vite 8's default baseline stops at firefox114; Array.prototype.toSorted
+      // (monitor cache/server pages) needs Firefox 115, so declare it.
+      target: ['chrome111', 'edge111', 'firefox115', 'safari16.4', 'ios16.4'],
       rolldownOptions: {
         output: {
           // Long-term-cacheable vendor chunks: these libraries change far less

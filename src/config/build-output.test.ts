@@ -1,4 +1,4 @@
-import { build, type Rolldown } from 'vite'
+import { build, resolveConfig, type Rolldown } from 'vite'
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -136,4 +136,19 @@ test('the entry stays within the gzip baseline and vendor groups exist', () => {
 
   expect(entryGzipBytes).toBeLessThanOrEqual(baselineEntryGzipBytes)
   for (const group of vendorGroups) expect(names).toContain(group)
+})
+
+test('the build target covers Array.prototype.toSorted (Firefox 115+)', async () => {
+  const config = await resolveConfig(
+    { mode: 'production', logLevel: 'silent' },
+    'build'
+  )
+  const targets = [config.build.target].flat()
+  const firefox = targets.find(
+    (target): target is string =>
+      typeof target === 'string' && target.startsWith('firefox')
+  )
+
+  expect(firefox).toBeDefined()
+  expect(Number(firefox!.slice('firefox'.length))).toBeGreaterThanOrEqual(115)
 })

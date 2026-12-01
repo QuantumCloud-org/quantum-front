@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  keepPreviousData,
   queryOptions,
   useMutation,
   useQuery,
@@ -17,10 +18,23 @@ import {
   updateDictData,
 } from './api'
 import { normalizeStatusFilter } from './dict-status'
-import { type DictData, type DictType } from './model'
+import { type DictData, type DictDataListQuery, type DictType } from './model'
 import { useDictDataPaging } from './use-dict-data-paging'
 
 type DictDataAccess = { canReadDetail: boolean; canListData: boolean }
+
+/** Dict data page query; keeps the previous page shown while the next loads. */
+export function dictDataPageQuery(
+  params: DictDataListQuery | null,
+  canListData: boolean
+) {
+  return queryOptions({
+    queryKey: queryKeys.dictData(params ?? undefined),
+    queryFn: ({ signal }) => fetchDictDataPage(params!, signal),
+    enabled: Boolean(params && canListData),
+    placeholderData: keepPreviousData,
+  })
+}
 
 /** Paged dict data of the selected type with its editor and delete target. */
 export function useDictData(
@@ -49,11 +63,7 @@ export function useDictData(
     : null
 
   const dictDataQuery = useQuery(
-    queryOptions({
-      queryKey: queryKeys.dictData(dataQueryParams ?? undefined),
-      queryFn: ({ signal }) => fetchDictDataPage(dataQueryParams!, signal),
-      enabled: Boolean(dataQueryParams && canListData),
-    })
+    dictDataPageQuery(dataQueryParams, canListData)
   )
 
   const dictData = dictDataQuery.data?.records ?? []

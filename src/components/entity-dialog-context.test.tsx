@@ -33,3 +33,38 @@ test('entity dialog hook refuses to run outside its provider', () => {
     'useThings has to be used within <ThingsProvider>'
   )
 })
+
+test('picking a row cancels the pending reset from a closed dialog', () => {
+  const pendingTimers = new Set<number>()
+  let nextTimerId = 0
+  const globals = globalThis as { window?: unknown }
+  const previousWindow = globals.window
+  globals.window = {
+    setTimeout: () => {
+      pendingTimers.add(++nextTimerId)
+      return nextTimerId
+    },
+    clearTimeout: (id: number) => pendingTimers.delete(id),
+  }
+  type Dialog = ReturnType<typeof useEntityDialog>
+  let dialog!: Dialog
+  function Capture({ onRender }: { onRender: (value: Dialog) => void }) {
+    onRender(useEntityDialog())
+    return null
+  }
+
+  try {
+    renderToStaticMarkup(
+      <EntityDialogProvider>
+        <Capture onRender={(value) => (dialog = value)} />
+      </EntityDialogProvider>
+    )
+    dialog.handleOpenChange('edit', false)
+    expect(pendingTimers.size).toBe(1)
+
+    dialog.setCurrentRow({ id: '2', name: 'next' })
+    expect(pendingTimers.size).toBe(0)
+  } finally {
+    globals.window = previousWindow
+  }
+})

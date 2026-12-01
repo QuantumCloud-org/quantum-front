@@ -34,7 +34,7 @@ export function createEntityDialogContext<TRow, TKind extends string>(
 
   function EntityDialogProvider({ children }: { children: ReactNode }) {
     const [open, setOpen] = useState<TKind | null>(null)
-    const [currentRow, setCurrentRow] = useState<TRow | null>(null)
+    const [currentRow, setCurrentRowState] = useState<TRow | null>(null)
     const rowResetTimeoutRef = useRef<number | null>(null)
 
     useEffect(() => {
@@ -45,11 +45,22 @@ export function createEntityDialogContext<TRow, TKind extends string>(
       }
     }, [])
 
-    const handleOpenChange = (dialog: TKind, nextOpen: boolean) => {
+    const cancelRowReset = () => {
       if (rowResetTimeoutRef.current !== null) {
         window.clearTimeout(rowResetTimeoutRef.current)
         rowResetTimeoutRef.current = null
       }
+    }
+
+    // A row picked right after a dialog closed must outlive that dialog's
+    // pending reset.
+    const setCurrentRow: Dispatch<SetStateAction<TRow | null>> = (row) => {
+      cancelRowReset()
+      setCurrentRowState(row)
+    }
+
+    const handleOpenChange = (dialog: TKind, nextOpen: boolean) => {
+      cancelRowReset()
 
       setOpen(nextOpen ? dialog : null)
 
@@ -58,7 +69,7 @@ export function createEntityDialogContext<TRow, TKind extends string>(
       }
 
       rowResetTimeoutRef.current = window.setTimeout(() => {
-        setCurrentRow(null)
+        setCurrentRowState(null)
         rowResetTimeoutRef.current = null
       }, ROW_RESET_DELAY_MS)
     }
