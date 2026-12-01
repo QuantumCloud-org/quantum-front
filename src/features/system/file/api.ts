@@ -61,6 +61,37 @@ export async function uploadFile(params: UploadFileParams): Promise<SysFile> {
   return normalizeSysFile(data)
 }
 
+/** Asks whether a file with this content already exists in the user's data scope. */
+export async function checkFileExists(
+  sha256: string,
+  size: number
+): Promise<boolean> {
+  const data = await unwrap(
+    apiClient.get<ApiResult<boolean>>('/system/file/check', {
+      params: { sha256, size },
+    })
+  )
+  return data === true
+}
+
+export type InstantUploadParams = {
+  sha256: string
+  size: number
+  originalName: string
+  bizType?: string
+  bizId?: string
+}
+
+/** Registers an existing file by content hash; rejects with HTTP 404 on a miss. */
+export async function instantUpload(
+  params: InstantUploadParams
+): Promise<SysFile> {
+  const data = await unwrap(
+    apiClient.post<ApiResult<unknown>>('/system/file/instant', params)
+  )
+  return normalizeSysFile(data)
+}
+
 export async function deleteFiles(ids: string[]): Promise<number> {
   if (ids.length === 0) return 0
   const data = await unwrap(
