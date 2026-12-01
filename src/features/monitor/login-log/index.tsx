@@ -6,7 +6,6 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useAccess } from '@/app/auth/access'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { RefreshCw, Trash2 } from 'lucide-react'
@@ -30,6 +29,7 @@ import { useServerTable } from '@/components/data-table/use-server-table'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { getLogCleanError, logCleanAccess } from '@/features/monitor/log-clean'
+import { useLoginLogAccess } from './access'
 import { cleanLoginLog, deleteLoginLogs, fetchLoginLogPage } from './api'
 import {
   LoginLogSearchForm,
@@ -47,7 +47,7 @@ type Props = {
 export function LoginLogPage({ search, navigate }: Props) {
   const parsed = loginLogSearchSchema.parse(search)
   const queryClient = useQueryClient()
-  const canRemoveLogs = useAccess({ permissions: ['monitor:loginlog:remove'] })
+  const { canRemoveLogs } = useLoginLogAccess()
   const canCleanLogs = useAuthStore((state) => logCleanAccess(state.user))
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())

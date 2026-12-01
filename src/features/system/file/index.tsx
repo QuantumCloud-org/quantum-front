@@ -6,7 +6,6 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useAccess } from '@/app/auth/access'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { RefreshCw, Trash2, Upload as UploadIcon } from 'lucide-react'
@@ -28,6 +27,7 @@ import {
 import { useServerTable } from '@/components/data-table/use-server-table'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
+import { useFileAccess } from './access'
 import { deleteFiles, fetchBlob, fetchFilePage } from './api'
 import { FilePreviewDialog } from './components/file-preview-dialog'
 import {
@@ -50,9 +50,7 @@ type Props = {
 export function FileManagementPage({ search, navigate }: Props) {
   const parsed = fileManagementSearchSchema.parse(search)
   const queryClient = useQueryClient()
-  const canUploadFiles = useAccess({ permissions: ['system:file:upload'] })
-  const canDeleteFiles = useAccess({ permissions: ['system:file:remove'] })
-  const canDownloadFiles = useAccess({ permissions: ['system:file:download'] })
+  const { canUploadFiles, canDeleteFiles, canDownloadFiles } = useFileAccess()
   const [uploadOpen, setUploadOpen] = useState(false)
   const [previewFile, setPreviewFile] = useState<SysFile | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)

@@ -6,7 +6,6 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useAccess } from '@/app/auth/access'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { BookOpenText, Plus, RefreshCw } from 'lucide-react'
@@ -24,6 +23,7 @@ import { useServerTable } from '@/components/data-table/use-server-table'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { SelectDropdown } from '@/components/select-dropdown'
+import { useDictAccess } from './access'
 import {
   createDictData,
   createDictType,
@@ -60,12 +60,8 @@ function normalizeStatusFilter(value: string) {
 
 export function DictManagementPage() {
   const queryClient = useQueryClient()
-  const canAdd = useAccess({ permissions: ['system:dict:add'] })
-  const canReadDetail = useAccess({ permissions: ['system:dict:detail'] })
-  const canEdit = useAccess({ permissions: ['system:dict:edit'] })
-  const canRemove = useAccess({ permissions: ['system:dict:remove'] })
-  const canRefresh = useAccess({ permissions: ['system:dict:refreshCache'] })
-  const canListData = useAccess({ permissions: ['system:dict:listData'] })
+  const { canAdd, canReadDetail, canEdit, canRemove, canRefresh, canListData } =
+    useDictAccess()
 
   const [typeKeyword, setTypeKeyword] = useState('')
   const [typeStatus, setTypeStatus] = useState('all')

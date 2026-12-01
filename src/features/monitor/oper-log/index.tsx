@@ -6,7 +6,6 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useAccess } from '@/app/auth/access'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { RefreshCw, Trash2 } from 'lucide-react'
@@ -30,6 +29,7 @@ import { useServerTable } from '@/components/data-table/use-server-table'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { getLogCleanError, logCleanAccess } from '@/features/monitor/log-clean'
+import { useOperLogAccess } from './access'
 import {
   cleanOperLog,
   deleteOperLogs,
@@ -53,8 +53,7 @@ type Props = {
 export function OperLogPage({ search, navigate }: Props) {
   const parsed = operLogSearchSchema.parse(search)
   const queryClient = useQueryClient()
-  const canQueryDetail = useAccess({ permissions: ['monitor:operlog:query'] })
-  const canRemoveLogs = useAccess({ permissions: ['monitor:operlog:remove'] })
+  const { canQueryDetail, canRemoveLogs } = useOperLogAccess()
   const canCleanLogs = useAuthStore((state) => logCleanAccess(state.user))
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())

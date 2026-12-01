@@ -43,4 +43,12 @@ describe('page conventions', () => {
       findSources('.', /function (toNullableText|normalizeNullableText)\b/)
     ).toEqual([])
   })
+
+  test('permission strings appear only in feature access.ts files', () => {
+    expect(
+      findSources('features', /'(system|monitor):/).filter(
+        (path) => !path.endsWith('/access.ts')
+      )
+    ).toEqual([])
+  })
 })

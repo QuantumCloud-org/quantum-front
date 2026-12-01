@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { KeyRound, Trash2, UserCheck, UserPen, UserX } from 'lucide-react'
-import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -13,8 +12,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { type ServerTableFeatures } from '@/components/data-table/server-table-features'
+import { useUserAccess } from '../access'
 import { type User } from '../data/schema'
-import { getUserManagementAccess } from '../user-management-access'
 import { useUsers } from './users-dialog-context'
 import { UsersResetPasswordDialog } from './users-reset-password-dialog'
 import { UsersStatusDialog } from './users-status-dialog'
@@ -34,7 +33,6 @@ function runAfterMenuCloses(callback: () => void) {
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { setOpen, setCurrentRow } = useUsers()
-  const authUser = useAuthStore((state) => state.user)
   const [statusDialogOpen, setStatusDialogOpen] = useState(false)
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false)
   const {
@@ -43,7 +41,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     canEditUsers,
     canResetPasswords,
     hasRowActions,
-  } = getUserManagementAccess(authUser)
+  } = useUserAccess()
 
   if (!hasRowActions) {
     return null

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { apiClient } from '@/lib/http'
 import { reply } from '@/lib/http-test-fixtures'
+import { getUserManagementAccess } from './access'
 import { UsersImportResults } from './components/users-import-dialog'
 import {
   exportUsers,
@@ -9,7 +10,6 @@ import {
   USER_EXPORT_LIMIT,
   USER_IMPORT_LIMIT,
 } from './transfer-api'
-import { getUserManagementAccess } from './user-management-access'
 
 const defaultAdapter = apiClient.defaults.adapter
 afterEach(() => {

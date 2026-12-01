@@ -4,7 +4,6 @@ import {
   type RowSelectionState,
   flexRender,
 } from '@tanstack/react-table'
-import { useAuthStore } from '@/stores/auth-store'
 import { queryKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
@@ -19,13 +18,10 @@ import {
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 import { DataTableBulkDelete } from '@/components/data-table/bulk-delete'
 import { useServerTable } from '@/components/data-table/use-server-table'
+import { useRoleAccess, isProtectedSystemRole } from '../access'
 import { deleteRoles } from '../api'
 import { roleStatuses } from '../data'
 import { type Role } from '../model'
-import {
-  getRoleManagementAccess,
-  isProtectedSystemRole,
-} from '../role-management-access'
 import { type RoleManagementSearchState } from '../search-schema'
 import { getRolesColumns } from './roles-columns'
 
@@ -54,9 +50,7 @@ export function RolesTable({
   isLoading,
   isPageResolved,
 }: RolesTableProps) {
-  const authUser = useAuthStore((state) => state.user)
-  const { canBulkDeleteRoles, hasRowActions } =
-    getRoleManagementAccess(authUser)
+  const { canBulkDeleteRoles, hasRowActions } = useRoleAccess()
   const columns = useMemo(
     () =>
       getRolesColumns({

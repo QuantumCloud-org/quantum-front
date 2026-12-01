@@ -4,7 +4,6 @@ import {
   type RowSelectionState,
   flexRender,
 } from '@tanstack/react-table'
-import { useAuthStore } from '@/stores/auth-store'
 import { queryKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
@@ -19,12 +18,12 @@ import {
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 import { DataTableBulkDelete } from '@/components/data-table/bulk-delete'
 import { useServerTable } from '@/components/data-table/use-server-table'
+import { useUserAccess } from '../access'
 import { deleteUsers } from '../api'
 import { userSexOptions, userStatuses } from '../data/data'
 import { type User } from '../data/schema'
 import { type UserManagementSearchState } from '../search-schema'
 import { canSelectSystemUser } from '../user-guards'
-import { getUserManagementAccess } from '../user-management-access'
 import { getUsersColumns } from './users-columns'
 
 const columnFiltersConfig = [
@@ -55,9 +54,7 @@ export function UsersTable({
   isLoading,
   isPageResolved,
 }: DataTableProps) {
-  const authUser = useAuthStore((state) => state.user)
-  const { canBulkDeleteUsers, hasRowActions } =
-    getUserManagementAccess(authUser)
+  const { canBulkDeleteUsers, hasRowActions } = useUserAccess()
   const columns = useMemo(
     () =>
       getUsersColumns({

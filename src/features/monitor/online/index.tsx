@@ -5,7 +5,6 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useAccess } from '@/app/auth/access'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { Building2, Monitor, RefreshCw, Trash2, Users } from 'lucide-react'
@@ -35,6 +34,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SelectionBulkActions } from '@/components/data-table'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
+import { useOnlineAccess } from './access'
 import { fetchOnlineUsers, forceLogoutByTokenId } from './api'
 import {
   buildOnlineOverview,
@@ -80,9 +80,7 @@ function OverviewCard({
 
 export function OnlineUserPage() {
   const queryClient = useQueryClient()
-  const canForceLogout = useAccess({
-    permissions: ['monitor:online:forceLogout'],
-  })
+  const { canForceLogout } = useOnlineAccess()
   const [filters, setFilters] = useState<OnlineUserFilters>(
     defaultOnlineUserFilters
   )

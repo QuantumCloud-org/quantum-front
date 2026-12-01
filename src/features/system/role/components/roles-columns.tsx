@@ -6,13 +6,13 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { type ServerTableFeatures } from '@/components/data-table/server-table-features'
 import { LongText } from '@/components/long-text'
+import { isProtectedSystemRole } from '../access'
 import { getRoleStatusLabel, roleStatusTone } from '../data'
 import {
   getRoleDataScopeLabel,
   getRoleDataScopeTone,
   type Role,
 } from '../model'
-import { isProtectedSystemRole } from '../role-management-access'
 import { DataTableRowActions } from './data-table-row-actions'
 
 const rolesColumns: ColumnDef<ServerTableFeatures, Role>[] = [

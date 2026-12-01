@@ -2,12 +2,11 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
-import { useAuthStore } from '@/stores/auth-store'
 import { formatCount } from '@/lib/format'
 import { Button } from '@/components/ui/button'
+import { useUserAccess } from '../access'
 import type { UserManagementSearch } from '../model'
 import { exportUsers, USER_EXPORT_LIMIT } from '../transfer-api'
-import { getUserManagementAccess } from '../user-management-access'
 import { useUsers } from './users-dialog-context'
 import { UsersImportDialog } from './users-import-dialog'
 
@@ -17,9 +16,7 @@ export function UsersPrimaryButtons({
   search: Partial<UserManagementSearch>
 }) {
   const { setOpen } = useUsers()
-  const authUser = useAuthStore((state) => state.user)
-  const { canCreateUsers, canImportUsers, canExportUsers } =
-    getUserManagementAccess(authUser)
+  const { canCreateUsers, canImportUsers, canExportUsers } = useUserAccess()
   const [importOpen, setImportOpen] = useState(false)
   const exportMutation = useMutation({
     mutationFn: exportUsers,

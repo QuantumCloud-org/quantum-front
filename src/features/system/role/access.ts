@@ -1,5 +1,16 @@
 import { hasPermission } from '@/app/auth/access'
 import type { AuthUser } from '@/types/auth'
+import { useAuthStore } from '@/stores/auth-store'
+
+/** Backend permission strings guarding role management. */
+export const rolePermissions = {
+  add: 'system:role:add',
+  edit: 'system:role:edit',
+  query: 'system:role:query',
+  remove: 'system:role:remove',
+  menuTreeSelect: 'system:menu:treeselect',
+  deptTreeSelect: 'system:dept:treeselect',
+} as const
 
 type RolePermissionSubject =
   Pick<AuthUser, 'roles' | 'permissions'> | null | undefined
@@ -20,19 +31,19 @@ export function getRoleManagementAccess(
   user: RolePermissionSubject
 ): RoleManagementAccess {
   const canCreateRoles =
-    hasPermission(user, 'system:role:add') &&
-    hasPermission(user, 'system:menu:treeselect')
+    hasPermission(user, rolePermissions.add) &&
+    hasPermission(user, rolePermissions.menuTreeSelect)
   const canEditRoles =
-    hasPermission(user, 'system:role:edit') &&
-    hasPermission(user, 'system:role:query') &&
-    hasPermission(user, 'system:menu:treeselect')
+    hasPermission(user, rolePermissions.edit) &&
+    hasPermission(user, rolePermissions.query) &&
+    hasPermission(user, rolePermissions.menuTreeSelect)
   const canChangeRoleStatus =
-    hasPermission(user, 'system:role:edit') &&
-    hasPermission(user, 'system:role:query')
+    hasPermission(user, rolePermissions.edit) &&
+    hasPermission(user, rolePermissions.query)
   const canChangeRoleDataScope =
-    hasPermission(user, 'system:role:edit') &&
-    hasPermission(user, 'system:dept:treeselect')
-  const canDeleteRoles = hasPermission(user, 'system:role:remove')
+    hasPermission(user, rolePermissions.edit) &&
+    hasPermission(user, rolePermissions.deptTreeSelect)
+  const canDeleteRoles = hasPermission(user, rolePermissions.remove)
 
   return {
     canCreateRoles,
@@ -47,6 +58,11 @@ export function getRoleManagementAccess(
       canChangeRoleDataScope ||
       canDeleteRoles,
   }
+}
+
+/** Role management access of the signed-in user. */
+export function useRoleAccess() {
+  return getRoleManagementAccess(useAuthStore((state) => state.user))
 }
 
 export function isProtectedSystemRole(roleId: string) {

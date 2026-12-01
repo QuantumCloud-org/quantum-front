@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { Pencil, ShieldCheck, ShieldOff, Trash2, Database } from 'lucide-react'
-import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -13,11 +12,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { type ServerTableFeatures } from '@/components/data-table/server-table-features'
+import { useRoleAccess, isProtectedSystemRole } from '../access'
 import { type Role } from '../model'
-import {
-  getRoleManagementAccess,
-  isProtectedSystemRole,
-} from '../role-management-access'
 import { RolesDataScopeDialog } from './roles-data-scope-dialog'
 import { useRoles } from './roles-dialog-context'
 import { RolesStatusDialog } from './roles-status-dialog'
@@ -37,7 +33,6 @@ function runAfterMenuCloses(callback: () => void) {
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { setOpen, setCurrentRow } = useRoles()
-  const authUser = useAuthStore((state) => state.user)
   const [statusDialogOpen, setStatusDialogOpen] = useState(false)
   const [dataScopeDialogOpen, setDataScopeDialogOpen] = useState(false)
   const {
@@ -46,7 +41,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     canDeleteRoles,
     canEditRoles,
     hasRowActions,
-  } = getRoleManagementAccess(authUser)
+  } = useRoleAccess()
 
   if (!hasRowActions) {
     return null
