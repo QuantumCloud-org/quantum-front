@@ -9,3 +9,4 @@
 | sprints/2026-12-01-fe-8-motion/ | archive/sprints/2026-12/2026-12-01-fe-8-motion/ |
 | sprints/2026-12-01-fe-2-boundaries/ | archive/sprints/2026-12/2026-12-01-fe-2-boundaries/ |
 | sprints/2026-12-01-fe-4-config-ci/ | archive/sprints/2026-12/2026-12-01-fe-4-config-ci/ |
+| sprints/2026-12-01-fe-6-modern-web/ | archive/sprints/2026-12/2026-12-01-fe-6-modern-web/ |

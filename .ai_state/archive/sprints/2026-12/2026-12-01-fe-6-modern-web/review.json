@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "run": "469f7fd5-24b0-4775-a7da-9e8fd296170e",
+  "scope": "implementation",
+  "base_commit": "4b3ced3",
+  "tree_sha": "65b6e09ec063289d73eb33b0649b926989d61f55",
+  "ignore": [],
+  "packet_sha": "75eb1e91484f3dd4f27f72a3e26bc6c411df6d2b984e9c90af0a5b877426d556",
+  "ac_sha": "b1ffddcf388a2dde44d70c553ec1f272fd44b74d0b3494c01004297b7c3f691c",
+  "output_sha": "dd2e7756c4ed7a76392aa90c8105b9c90a481f7198dcc768afce66f12f1d938a",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "src/lint/legacy-scan.test.ts:7",
+      "text": "AC1 test runs `npx -y modern-web-guidance@latest`. The package is not in package.json or bun.lock, so each run fetches and executes whatever version npm currently serves. That needs network access, and a new upstream release can change the result (or bring in unreviewed code) with no change to this repo. Fix: pin the version, e.g. as a devDependency.",
+      "tag": "security"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/features/monitor/cache/index.tsx:76",
+      "text": "`Array.prototype.toSorted` (also used in monitor/server/index.tsx:116) needs Firefox 115+. Vite 8's default build target (baseline-widely-available) still includes firefox114, and Vite does not polyfill it. On Firefox 114 the cache/server monitor pages throw `toSorted is not a function`.",
+      "tag": "default-behavior"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/features/system/edit-form-values.test.ts:57",
+      "text": "the guard against `useEffect` calling `form.reset` only matches `useEffect(() => {` blocks that close with exactly two-space indentation. It misses `useEffect(function…)`, deeper nesting and `form?.reset`, so it is weaker than the AC4 wording suggests. The draft-keeping behavior itself is locked only by unit tests on the editFormValues helper; no test renders the menu or dept page.",
+      "tag": "test-gap"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-01T07:39:14.839Z"
+}

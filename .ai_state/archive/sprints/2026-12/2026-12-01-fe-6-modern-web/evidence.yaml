@@ -1,0 +1,12 @@
+sprint: "2026-12-01-fe-6-modern-web"
+shipped: "2026-12-01T07:39:15.091Z"
+tree_sha: "65b6e09ec063289d73eb33b0649b926989d61f55"
+review: {run: "469f7fd5-24b0-4775-a7da-9e8fd296170e", verdict: "PASS"}
+final: {id: "66e98f4767da", command: "npx tsc -b --noEmit", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "`npx modern-web-guidance legacy-scan src` 0 finding。验证: athena run --covers AC1 -- bun test src/lint/legacy-scan.test.ts", evidence: ["895af5120c2e"]}
+  - {id: AC2, text: "lib/format.ts 单一格式化入口，4 处迁移，`toLocaleString(` 在 src（非测试）0 处。验证: athena run --covers AC2 -- bun test src/lib/format.test.ts", evidence: ["898264503459"]}
+  - {id: AC3, text: "header 无 scroll 监听。验证: athena run --covers AC3,AC4 -- bun test src/app/layout src/features/system", evidence: ["454eb4f3a73b"]}
+  - {id: AC4, text: "无 effect 同步 form.reset；草稿保留行为有测试锁定；otp 用 useWatch 且无 eslint-disable。验证: 同 AC3", evidence: ["454eb4f3a73b"]}
+  - {id: AC5, text: "相对路径越界被拦（boundaries.test 新用例）；产物断言测试通过。验证: athena run --covers AC5 -- bun test src/lint/boundaries.test.ts src/config/build-output.test.ts", evidence: ["0f50b4ff1c05"]}
+  - {id: AC6, text: "typecheck。验证: athena run --covers AC6 -- npx tsc -b --noEmit", evidence: ["66e98f4767da"]}
