@@ -5,6 +5,7 @@ import {
   flexRender,
 } from '@tanstack/react-table'
 import { useAuthStore } from '@/stores/auth-store'
+import { queryKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
 import {
@@ -16,7 +17,9 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import { DataTableBulkDelete } from '@/components/data-table/bulk-delete'
 import { useServerTable } from '@/components/data-table/use-server-table'
+import { deleteRoles } from '../api'
 import { roleStatuses } from '../data'
 import { type Role } from '../model'
 import {
@@ -24,7 +27,6 @@ import {
   isProtectedSystemRole,
 } from '../role-management-access'
 import { type RoleManagementSearchState } from '../search-schema'
-import { DataTableBulkActions } from './data-table-bulk-actions'
 import { getRolesColumns } from './roles-columns'
 
 const columnFiltersConfig = [
@@ -210,7 +212,16 @@ export function RolesTable({
         </Table>
       </div>
       <DataTablePagination table={table} className='mt-auto' />
-      {canBulkDeleteRoles && <DataTableBulkActions table={table} />}
+      {canBulkDeleteRoles && (
+        <DataTableBulkDelete
+          table={table}
+          entityName='角色'
+          getTargetName={(row) => row.roleName}
+          deleteRows={deleteRoles}
+          listQueryKey={queryKeys.roleList()}
+          warning='若任意一个角色已被用户引用，后端会中止整个删除操作。'
+        />
+      )}
     </div>
   )
 }

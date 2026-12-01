@@ -31,6 +31,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { SelectDropdown } from '@/components/select-dropdown'
+import { TreeParentPicker } from '@/components/tree-parent-picker'
 import { editFormValues } from '@/features/system/edit-form-values'
 import {
   createMenu,
@@ -40,7 +41,6 @@ import {
   updateMenu,
 } from './api'
 import { MenuIconPicker } from './components/menu-icon-picker'
-import { MenuParentPicker } from './components/menu-parent-picker'
 import { MenuTreePanel } from './components/menu-tree-panel'
 import {
   extractMenuServerErrors,
@@ -51,6 +51,7 @@ import {
 import {
   buildMenuFormDefaults,
   collectMenuBranchIds,
+  buildMenuTreeViewItems,
   createDefaultExpandedMenuIds,
   ensureMenuPathExpanded,
   findFirstMenuId,
@@ -536,10 +537,11 @@ export function MenuManagementPage() {
                         render={({ field }) => (
                           <FormItem>
                             <RequiredFormLabel>上级菜单</RequiredFormLabel>
-                            <MenuParentPicker
+                            <TreeParentPicker
                               value={field.value || createParentId}
                               onChange={field.onChange}
-                              nodes={menuTree}
+                              items={buildMenuTreeViewItems(menuTree)}
+                              entityName='菜单'
                               excludedIds={excludedIds}
                               disabled={isSaving}
                             />

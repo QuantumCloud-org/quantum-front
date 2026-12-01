@@ -2,7 +2,7 @@ import { ShieldPlus } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
 import { getRoleManagementAccess } from '../role-management-access'
-import { useRoles } from './roles-provider'
+import { useRoles } from './roles-dialog-context'
 
 export function RolesPrimaryButtons() {
   const { setOpen } = useRoles()

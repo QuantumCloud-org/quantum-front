@@ -19,7 +19,7 @@ import {
   isProtectedSystemRole,
 } from '../role-management-access'
 import { RolesDataScopeDialog } from './roles-data-scope-dialog'
-import { useRoles } from './roles-provider'
+import { useRoles } from './roles-dialog-context'
 import { RolesStatusDialog } from './roles-status-dialog'
 
 type DataTableRowActionsProps = {

@@ -93,7 +93,10 @@ export function buildMenuCreatePayload(input: MenuFormInput) {
   }
 }
 
-export function buildMenuUpdatePayload(input: MenuFormInput, target: MenuEditTarget) {
+export function buildMenuUpdatePayload(
+  input: MenuFormInput,
+  target: MenuEditTarget
+) {
   return {
     id: toId(target.id),
     version: toId(target.version),
@@ -230,10 +233,6 @@ export function buildMenuTreeViewItems(
       children: children.length > 0 ? children : undefined,
     }
   })
-}
-
-export function getMenuRootLabel(nodes: MenuTreeNode[]) {
-  return findMenuById(nodes, '0')?.menuName ?? '顶级菜单'
 }
 
 function collectMenuAncestorIds(

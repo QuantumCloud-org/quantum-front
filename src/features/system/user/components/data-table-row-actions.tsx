@@ -15,7 +15,7 @@ import {
 import { type ServerTableFeatures } from '@/components/data-table/server-table-features'
 import { type User } from '../data/schema'
 import { getUserManagementAccess } from '../user-management-access'
-import { useUsers } from './users-provider'
+import { useUsers } from './users-dialog-context'
 import { UsersResetPasswordDialog } from './users-reset-password-dialog'
 import { UsersStatusDialog } from './users-status-dialog'
 

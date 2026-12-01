@@ -5,6 +5,7 @@ import {
   flexRender,
 } from '@tanstack/react-table'
 import { useAuthStore } from '@/stores/auth-store'
+import { queryKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
 import {
@@ -16,13 +17,14 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import { DataTableBulkDelete } from '@/components/data-table/bulk-delete'
 import { useServerTable } from '@/components/data-table/use-server-table'
+import { deleteUsers } from '../api'
 import { userSexOptions, userStatuses } from '../data/data'
 import { type User } from '../data/schema'
 import { type UserManagementSearchState } from '../search-schema'
 import { canSelectSystemUser } from '../user-guards'
 import { getUserManagementAccess } from '../user-management-access'
-import { DataTableBulkActions } from './data-table-bulk-actions'
 import { getUsersColumns } from './users-columns'
 
 const columnFiltersConfig = [
@@ -226,7 +228,16 @@ export function UsersTable({
         </Table>
       </div>
       <DataTablePagination table={table} className='mt-auto' />
-      {canBulkDeleteUsers && <DataTableBulkActions table={table} />}
+      {canBulkDeleteUsers && (
+        <DataTableBulkDelete
+          table={table}
+          entityName='用户'
+          getTargetName={(row) => row.username}
+          deleteRows={deleteUsers}
+          listQueryKey={queryKeys.userList()}
+          warning='此操作无法撤销。'
+        />
+      )}
     </div>
   )
 }

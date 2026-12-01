@@ -99,7 +99,10 @@ export function buildDeptCreatePayload(input: DeptFormInput) {
   }
 }
 
-export function buildDeptUpdatePayload(input: DeptFormInput, target: DeptEditTarget) {
+export function buildDeptUpdatePayload(
+  input: DeptFormInput,
+  target: DeptEditTarget
+) {
   const { phone, email, ...payload } = buildDeptCreatePayload(input)
   const id = toId(target.id)
 
@@ -226,10 +229,6 @@ export function buildDeptTreeViewItems(
       children: children.length > 0 ? children : undefined,
     }
   })
-}
-
-export function getDeptRootLabel(nodes: DeptTreeNode[]) {
-  return findDeptById(nodes, '0')?.deptName ?? '顶级部门'
 }
 
 function collectDeptAncestorIds(

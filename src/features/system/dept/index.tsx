@@ -32,6 +32,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { SelectDropdown } from '@/components/select-dropdown'
+import { TreeParentPicker } from '@/components/tree-parent-picker'
 import { editFormValues } from '@/features/system/edit-form-values'
 import {
   createDept,
@@ -40,7 +41,6 @@ import {
   fetchDeptDetail,
   updateDept,
 } from './api'
-import { DeptParentPicker } from './components/dept-parent-picker'
 import {
   deptFormSchema,
   extractDeptServerErrors,
@@ -515,10 +515,11 @@ export function DepartmentManagementPage() {
                           render={({ field }) => (
                             <FormItem>
                               <RequiredFormLabel>上级部门</RequiredFormLabel>
-                              <DeptParentPicker
+                              <TreeParentPicker
                                 value={field.value || createParentId}
                                 onChange={field.onChange}
-                                nodes={deptTree}
+                                items={buildDeptTreeViewItems(deptTree)}
+                                entityName='部门'
                                 excludedIds={excludedIds}
                                 disabled={isSaving}
                               />

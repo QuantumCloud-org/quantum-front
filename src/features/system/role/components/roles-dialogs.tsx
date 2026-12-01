@@ -1,43 +1,9 @@
-import { useEffect, useRef } from 'react'
 import { RolesActionDialog } from './roles-action-dialog'
 import { RolesDeleteDialog } from './roles-delete-dialog'
-import {
-  ROLES_DIALOG_ROW_RESET_DELAY_MS,
-  shouldClearRolesCurrentRow,
-  syncRolesDialogOpenState,
-  type RolesDialogType,
-} from './roles-dialog-state'
-import { useRoles } from './roles-provider'
+import { useRoles } from './roles-dialog-context'
 
 export function RolesDialogs() {
-  const { open, setOpen, currentRow, setCurrentRow } = useRoles()
-  const rowResetTimeoutRef = useRef<number | null>(null)
-
-  useEffect(() => {
-    return () => {
-      if (rowResetTimeoutRef.current !== null) {
-        window.clearTimeout(rowResetTimeoutRef.current)
-      }
-    }
-  }, [])
-
-  const handleOpenChange = (dialog: RolesDialogType, nextOpen: boolean) => {
-    if (rowResetTimeoutRef.current !== null) {
-      window.clearTimeout(rowResetTimeoutRef.current)
-      rowResetTimeoutRef.current = null
-    }
-
-    setOpen(syncRolesDialogOpenState(dialog, nextOpen))
-
-    if (!shouldClearRolesCurrentRow(dialog, nextOpen)) {
-      return
-    }
-
-    rowResetTimeoutRef.current = window.setTimeout(() => {
-      setCurrentRow(null)
-      rowResetTimeoutRef.current = null
-    }, ROLES_DIALOG_ROW_RESET_DELAY_MS)
-  }
+  const { open, currentRow, handleOpenChange } = useRoles()
 
   return (
     <>

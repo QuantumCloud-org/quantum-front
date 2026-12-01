@@ -8,8 +8,8 @@ import { Button } from '@/components/ui/button'
 import type { UserManagementSearch } from '../model'
 import { exportUsers, USER_EXPORT_LIMIT } from '../transfer-api'
 import { getUserManagementAccess } from '../user-management-access'
+import { useUsers } from './users-dialog-context'
 import { UsersImportDialog } from './users-import-dialog'
-import { useUsers } from './users-provider'
 
 export function UsersPrimaryButtons({
   search,
