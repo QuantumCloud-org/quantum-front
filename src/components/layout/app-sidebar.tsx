@@ -16,7 +16,11 @@ export function AppSidebar() {
   const { navGroups, user } = useNavigation()
 
   return (
-    <Sidebar collapsible={collapsible} variant={variant}>
+    <Sidebar
+      collapsible={collapsible}
+      variant={variant}
+      className='[view-transition-name:app-sidebar]'
+    >
       <SidebarHeader>
         <AppTitle />
       </SidebarHeader>
