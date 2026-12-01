@@ -1,0 +1,70 @@
+import type { ReactElement } from 'react'
+import { describe, expect, test } from 'bun:test'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { buttonVariants } from './button'
+import { Checkbox } from './checkbox'
+import { sidebarMenuButtonVariants } from './sidebar'
+import { Switch } from './switch'
+
+type ClassElement = ReactElement<{
+  className?: string
+  children?: ClassElement
+}>
+
+const pressedVariants = [
+  'default',
+  'destructive',
+  'outline',
+  'secondary',
+  'ghost',
+] as const
+
+describe('press feedback classes', () => {
+  test('buttons scale to 0.97 with a spring, except the link variant', () => {
+    for (const variant of pressedVariants) {
+      const classes = buttonVariants({ variant })
+      expect(classes).toContain('active:not-disabled:scale-97')
+      expect(classes).toContain('ease-spring')
+    }
+
+    expect(buttonVariants({ variant: 'link' })).not.toContain('scale-')
+  })
+
+  test('sidebar menu buttons scale to 0.98 with a spring', () => {
+    const classes = sidebarMenuButtonVariants()
+
+    expect(classes).toContain('active:not-disabled:scale-98')
+    expect(classes).toContain('ease-spring')
+  })
+
+  test('switch thumb stretches while the enabled switch is pressed', () => {
+    const root = Switch({}) as ClassElement
+    const thumb = root.props.children as ClassElement
+
+    expect(thumb.props.className).toContain(
+      'group-enabled/switch:group-active/switch:scale-x-115'
+    )
+    expect(thumb.props.className).toContain('ease-spring')
+  })
+
+  test('checkbox scales to 0.92 and pops its check in', () => {
+    const root = Checkbox({}) as ClassElement
+    const indicator = root.props.children as ClassElement
+
+    expect(root.props.className).toContain('active:not-disabled:scale-92')
+    expect(root.props.className).toContain('ease-spring')
+    expect(indicator.props.className).toContain('starting:scale-50')
+  })
+
+  test('ui components list transition properties explicitly', () => {
+    const dir = import.meta.dir
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.tsx'))) {
+      const text = readFileSync(join(dir, file), 'utf8')
+      expect({ file, all: text.includes('transition-all') }).toEqual({
+        file,
+        all: false,
+      })
+    }
+  })
+})
