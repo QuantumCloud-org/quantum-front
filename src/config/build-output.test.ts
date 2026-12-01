@@ -152,3 +152,33 @@ test('the build target covers Array.prototype.toSorted (Firefox 115+)', async ()
   expect(firefox).toBeDefined()
   expect(Number(firefox!.slice('firefox'.length))).toBeGreaterThanOrEqual(115)
 })
+
+// A static import cycle between chunks lets the evaluation order depend on which
+// lazy route loads first (recharts once read d3-shape bindings from analytics).
+test('no static import cycle between chunks', () => {
+  const visiting = new Set<string>()
+  const done = new Set<string>()
+  const cycle: string[] = []
+  const visit = (fileName: string): boolean => {
+    if (done.has(fileName)) return false
+    if (visiting.has(fileName)) {
+      cycle.push(fileName)
+      return true
+    }
+    visiting.add(fileName)
+    const found = chunkByFile(fileName).imports.some(visit)
+    if (found) cycle.push(fileName)
+    visiting.delete(fileName)
+    done.add(fileName)
+    return found
+  }
+  chunks.some((chunk) => visit(chunk.fileName))
+  expect(cycle).toEqual([])
+})
+
+test('recharts chart dependencies live in the recharts vendor chunk', () => {
+  const owners = chunksContaining('node_modules/d3-shape/').map(
+    (chunk) => chunk.name
+  )
+  expect(owners).toEqual(['vendor-recharts'])
+})
