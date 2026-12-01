@@ -1,5 +1,5 @@
 import type { ApiResult } from '@/types/api'
-import { apiClient } from '@/lib/http'
+import { apiClient, unwrap } from '@/lib/http'
 import {
   normalizeLoginLog,
   type LoginLogPage,
@@ -9,22 +9,22 @@ import {
 export async function fetchLoginLogPage(
   query: LoginLogQuery
 ): Promise<LoginLogPage> {
-  const response = await apiClient.get<ApiResult<Record<string, unknown>>>(
-    '/monitor/login/log/list',
-    {
-      params: {
-        pageNum: query.pageNum,
-        pageSize: query.pageSize,
-        username: query.username?.trim() || undefined,
-        ipaddr: query.ipaddr?.trim() || undefined,
-        status: query.status,
-        beginTime: query.beginTime || undefined,
-        endTime: query.endTime || undefined,
-      },
-    }
+  const page = await unwrap(
+    apiClient.get<ApiResult<Record<string, unknown>>>(
+      '/monitor/login/log/list',
+      {
+        params: {
+          pageNum: query.pageNum,
+          pageSize: query.pageSize,
+          username: query.username?.trim() || undefined,
+          ipaddr: query.ipaddr?.trim() || undefined,
+          status: query.status,
+          beginTime: query.beginTime || undefined,
+          endTime: query.endTime || undefined,
+        },
+      }
+    )
   )
-
-  const page = response.data.data
   const records = Array.isArray(page.records) ? page.records : []
   return {
     pageNum: Number(page.pageNum ?? 1),

@@ -7,7 +7,7 @@ import type {
   LoginCommand,
   LoginPayload,
 } from '@/types/auth'
-import { apiClient } from '@/lib/http'
+import { apiClient, unwrap } from '@/lib/http'
 import { MOCK_DEMO_USER } from '@/lib/mock/session-fixtures'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -37,19 +37,11 @@ export function parseAuthUser(payload: unknown): AuthUser {
 }
 
 export async function fetchCaptcha() {
-  const response =
-    await apiClient.get<ApiResult<CaptchaPayload>>('/auth/captcha')
-
-  return response.data.data
+  return unwrap(apiClient.get<ApiResult<CaptchaPayload>>('/auth/captcha'))
 }
 
 export async function loginByPassword(payload: LoginCommand) {
-  const response = await apiClient.post<ApiResult<LoginPayload>>(
-    '/auth/login',
-    payload
-  )
-
-  return response.data.data
+  return unwrap(apiClient.post<ApiResult<LoginPayload>>('/auth/login', payload))
 }
 
 export async function fetchCurrentUser(signal?: AbortSignal) {
@@ -60,11 +52,13 @@ export async function fetchCurrentUser(signal?: AbortSignal) {
     return MOCK_DEMO_USER
   }
 
-  const response = await apiClient.get<ApiResult<unknown>>('/auth/info', {
-    signal,
-  })
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown>>('/auth/info', {
+      signal,
+    })
+  )
 
-  return parseAuthUser(response.data.data)
+  return parseAuthUser(data)
 }
 
 export function currentUserQueryOptions(generation: number) {
@@ -75,9 +69,7 @@ export function currentUserQueryOptions(generation: number) {
 }
 
 export async function logoutCurrentUser() {
-  const response = await apiClient.post<ApiResult<null>>('/auth/logout')
-
-  return response.data.data
+  return unwrap(apiClient.post<ApiResult<null>>('/auth/logout'))
 }
 
 export interface UpdateProfileCommand {
@@ -90,7 +82,5 @@ export interface UpdateProfileCommand {
 }
 
 export async function updateProfile(payload: UpdateProfileCommand) {
-  const response = await apiClient.put<ApiResult<null>>('/auth/info', payload)
-
-  return response.data.data
+  return unwrap(apiClient.put<ApiResult<null>>('/auth/info', payload))
 }

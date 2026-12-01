@@ -1,12 +1,13 @@
 import { AxiosError, isCancel, type AxiosAdapter } from 'axios'
 import { loginByPassword } from '@/app/auth/api'
+import type { ApiResult } from '@/types/api'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { useAuthStore } from '@/stores/auth-store'
 import {
   closeSessionRequests,
   setAuthFailureHandler,
 } from './auth-session-channel'
-import { apiClient, refreshClient, refreshAccessToken } from './http'
+import { apiClient, refreshClient, refreshAccessToken, unwrap } from './http'
 import { gate, reply } from './http-test-fixtures'
 
 const originalAdapter = apiClient.defaults.adapter
@@ -288,7 +289,10 @@ describe('S17 HTTP recovery', () => {
       })
       await sent.wait
       closeSessionRequests()
-      state().setAccessToken('test-replacement-token', 'test-replacement-session')
+      state().setAccessToken(
+        'test-replacement-token',
+        'test-replacement-session'
+      )
       finish.release()
 
       if (status === 200) {
@@ -495,5 +499,26 @@ describe('S17 HTTP recovery', () => {
       expect(config.onUploadProgress).toBe(onUploadProgress)
       expect(config.headers.get('Content-Type')).toBe('multipart/form-data')
     }
+  })
+})
+
+describe('unwrap', () => {
+  test('resolves to ApiResult.data of the response', async () => {
+    apiClient.defaults.adapter = (config) =>
+      reply(config, 200, { code: 200, message: 'ok', data: { id: '7' } })
+
+    const data = await unwrap(apiClient.get<ApiResult<{ id: string }>>('/one'))
+
+    expect(data).toEqual({ id: '7' })
+  })
+
+  test('rejects with the original axios error', async () => {
+    apiClient.defaults.adapter = (config) =>
+      reply(config, 400, { code: 400, message: '参数错误', data: null })
+
+    const error = await unwrap(apiClient.get('/one')).catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(AxiosError)
+    expect((error as AxiosError).response?.status).toBe(400)
   })
 })

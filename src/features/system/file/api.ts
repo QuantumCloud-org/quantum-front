@@ -1,5 +1,5 @@
 import type { ApiResult } from '@/types/api'
-import { apiClient } from '@/lib/http'
+import { apiClient, unwrap } from '@/lib/http'
 import {
   type SysFile,
   type SysFileQuery,
@@ -8,9 +8,8 @@ import {
 } from './model'
 
 export async function fetchFilePage(query: SysFileQuery): Promise<SysFilePage> {
-  const response = await apiClient.get<ApiResult<Record<string, unknown>>>(
-    '/system/file/list',
-    {
+  const page = await unwrap(
+    apiClient.get<ApiResult<Record<string, unknown>>>('/system/file/list', {
       params: {
         pageNum: query.pageNum,
         pageSize: query.pageSize,
@@ -21,10 +20,8 @@ export async function fetchFilePage(query: SysFileQuery): Promise<SysFilePage> {
         beginTime: query.beginTime || undefined,
         endTime: query.endTime || undefined,
       },
-    }
+    })
   )
-
-  const page = response.data.data
   const records = Array.isArray(page.records) ? page.records : []
 
   return {
@@ -51,27 +48,25 @@ export async function uploadFile(params: UploadFileParams): Promise<SysFile> {
   if (params.bizId) form.append('bizId', params.bizId)
   if (params.path) form.append('path', params.path)
 
-  const response = await apiClient.post<ApiResult<unknown>>(
-    '/system/file/upload',
-    form,
-    {
+  const data = await unwrap(
+    apiClient.post<ApiResult<unknown>>('/system/file/upload', form, {
       headers: { 'Content-Type': 'multipart/form-data' },
       onUploadProgress: (event) => {
         if (!params.onProgress || !event.total) return
         params.onProgress(Math.round((event.loaded * 100) / event.total))
       },
-    }
+    })
   )
 
-  return normalizeSysFile(response.data.data)
+  return normalizeSysFile(data)
 }
 
 export async function deleteFiles(ids: string[]): Promise<number> {
   if (ids.length === 0) return 0
-  const response = await apiClient.delete<ApiResult<number>>(
-    `/system/file/${ids.join(',')}`
+  const data = await unwrap(
+    apiClient.delete<ApiResult<number>>(`/system/file/${ids.join(',')}`)
   )
-  return Number(response.data.data ?? 0)
+  return Number(data ?? 0)
 }
 
 export async function fetchBlob(

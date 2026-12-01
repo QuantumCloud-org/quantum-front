@@ -1,4 +1,9 @@
-import axios, { AxiosError, CanceledError, isAxiosError } from 'axios'
+import axios, {
+  AxiosError,
+  CanceledError,
+  isAxiosError,
+  type AxiosResponse,
+} from 'axios'
 import type { ApiResult } from '@/types/api'
 import type { RefreshPayload } from '@/types/auth'
 import { useAuthStore } from '@/stores/auth-store'
@@ -312,3 +317,9 @@ apiClient.interceptors.response.use(
     return apiClient(config)
   }
 )
+
+/** Resolves an `ApiResult` request to its `data` payload; errors pass through unchanged. */
+export async function unwrap<T>(request: Promise<AxiosResponse<ApiResult<T>>>) {
+  const response = await request
+  return response.data.data
+}

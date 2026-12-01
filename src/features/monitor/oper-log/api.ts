@@ -1,5 +1,5 @@
 import type { ApiResult } from '@/types/api'
-import { apiClient } from '@/lib/http'
+import { apiClient, unwrap } from '@/lib/http'
 import {
   normalizeOperLog,
   type OperLog,
@@ -10,9 +10,8 @@ import {
 export async function fetchOperLogPage(
   query: OperLogQuery
 ): Promise<OperLogPage> {
-  const response = await apiClient.get<ApiResult<Record<string, unknown>>>(
-    '/monitor/operlog/list',
-    {
+  const page = await unwrap(
+    apiClient.get<ApiResult<Record<string, unknown>>>('/monitor/operlog/list', {
       params: {
         pageNum: query.pageNum,
         pageSize: query.pageSize,
@@ -23,10 +22,8 @@ export async function fetchOperLogPage(
         beginTime: query.beginTime || undefined,
         endTime: query.endTime || undefined,
       },
-    }
+    })
   )
-
-  const page = response.data.data
   const records = Array.isArray(page.records) ? page.records : []
   return {
     pageNum: Number(page.pageNum ?? 1),
@@ -38,10 +35,10 @@ export async function fetchOperLogPage(
 }
 
 export async function fetchOperLogDetail(operId: string): Promise<OperLog> {
-  const response = await apiClient.get<ApiResult<unknown>>(
-    `/monitor/operlog/${operId}`
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown>>(`/monitor/operlog/${operId}`)
   )
-  return normalizeOperLog(response.data.data)
+  return normalizeOperLog(data)
 }
 
 export async function deleteOperLogs(operIds: string[]): Promise<void> {

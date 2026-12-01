@@ -1,6 +1,6 @@
 import type { ApiResult } from '@/types/api'
 import { getRecord } from '@/lib/api-normalize'
-import { apiClient } from '@/lib/http'
+import { apiClient, unwrap } from '@/lib/http'
 import { toId, toIdList } from '@/lib/ids'
 import type { CheckableTreeNode } from './components/roles-checkable-tree'
 import {
@@ -49,15 +49,12 @@ export async function fetchRoles(
   search: Partial<RoleManagementSearch>,
   signal?: AbortSignal
 ) {
-  const response = await apiClient.get<ApiResult<PagedResult<unknown>>>(
-    '/system/role/list',
-    {
+  const page = await unwrap(
+    apiClient.get<ApiResult<PagedResult<unknown>>>('/system/role/list', {
       params: buildRoleListQuery(search),
       signal,
-    }
+    })
   )
-
-  const page = response.data.data
   return {
     pageNum: Number(page.pageNum ?? 1),
     pageSize: Number(page.pageSize ?? 10),
@@ -68,59 +65,64 @@ export async function fetchRoles(
 }
 
 export async function fetchRoleDetail(roleId: string) {
-  const response = await apiClient.get<ApiResult<unknown>>(`/system/role/${roleId}`)
-  return normalizeRole(response.data.data)
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown>>(`/system/role/${roleId}`)
+  )
+  return normalizeRole(data)
 }
 
 export async function fetchRoleMenuIds(roleId: string) {
-  const response = await apiClient.get<ApiResult<Array<number | string>>>(
-    `/system/role/${roleId}/menus`
+  const data = await unwrap(
+    apiClient.get<ApiResult<Array<number | string>>>(
+      `/system/role/${roleId}/menus`
+    )
   )
-  return toIdList(response.data.data)
+  return toIdList(data)
 }
 
 export async function fetchRoleDeptIds(roleId: string) {
-  const response = await apiClient.get<ApiResult<Array<number | string>>>(
-    `/system/role/${roleId}/depts`
+  const data = await unwrap(
+    apiClient.get<ApiResult<Array<number | string>>>(
+      `/system/role/${roleId}/depts`
+    )
   )
-  return toIdList(response.data.data)
+  return toIdList(data)
 }
 
 export async function createRole(input: RoleCreateFormInput) {
-  const response = await apiClient.post<ApiResult<number | string>>(
-    '/system/role',
-    buildRoleCreatePayload(input)
+  const data = await unwrap(
+    apiClient.post<ApiResult<number | string>>(
+      '/system/role',
+      buildRoleCreatePayload(input)
+    )
   )
-  return toId(response.data.data)
+  return toId(data)
 }
 
 export async function updateRole(input: RoleUpdateFormInput) {
-  const response = await apiClient.put<ApiResult<null>>(
-    '/system/role',
-    buildRoleUpdatePayload(input)
+  return unwrap(
+    apiClient.put<ApiResult<null>>(
+      '/system/role',
+      buildRoleUpdatePayload(input)
+    )
   )
-  return response.data.data
 }
 
 export async function deleteRoles(roleIds: string[]) {
-  const response = await apiClient.delete<ApiResult<null>>(
-    `/system/role/${roleIds.join(',')}`
+  return unwrap(
+    apiClient.delete<ApiResult<null>>(`/system/role/${roleIds.join(',')}`)
   )
-  return response.data.data
 }
 
 export async function changeRoleStatus(input: RoleStatusUpdateInput) {
-  const response = await apiClient.put<ApiResult<null>>(
-    '/system/role/changeStatus',
-    null,
-    {
+  return unwrap(
+    apiClient.put<ApiResult<null>>('/system/role/changeStatus', null, {
       params: {
         roleId: toId(input.roleId),
         status: input.status,
       },
-    }
+    })
   )
-  return response.data.data
 }
 
 function normalizeTreeNode(
@@ -150,18 +152,16 @@ function normalizeTreeNode(
 }
 
 export async function fetchMenuTreeSelect() {
-  const response = await apiClient.get<ApiResult<unknown[]>>(
-    '/system/menu/treeselect'
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown[]>>('/system/menu/treeselect')
   )
   const seen = new Set<string>()
-  return response.data.data.flatMap((node) => normalizeTreeNode(node, seen))
+  return data.flatMap((node) => normalizeTreeNode(node, seen))
 }
 
 export async function updateRoleDataScope(input: RoleDataScopeUpdateInput) {
-  const response = await apiClient.put<ApiResult<null>>(
-    '/system/role/dataScope',
-    null,
-    {
+  return unwrap(
+    apiClient.put<ApiResult<null>>('/system/role/dataScope', null, {
       params: {
         roleId: toId(input.roleId),
         dataScope: input.dataScope,
@@ -170,7 +170,6 @@ export async function updateRoleDataScope(input: RoleDataScopeUpdateInput) {
             ? toIdList(input.deptIds).join(',')
             : undefined,
       },
-    }
+    })
   )
-  return response.data.data
 }

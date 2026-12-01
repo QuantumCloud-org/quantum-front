@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import type { ApiResult } from '@/types/api'
 import { getRecord } from '@/lib/api-normalize'
-import { apiClient } from '@/lib/http'
+import { apiClient, unwrap } from '@/lib/http'
 import { toId } from '@/lib/ids'
 import { queryKeys } from '@/lib/query-keys'
 import {
@@ -77,15 +77,12 @@ function normalizeDeptSelectNode(
 }
 
 async function fetchDeptTreeSelect(signal: AbortSignal) {
-  const response = await apiClient.get<ApiResult<unknown[]>>(
-    '/system/dept/treeselect',
-    { signal }
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown[]>>('/system/dept/treeselect', { signal })
   )
 
   const seen = new Set<string>()
-  return response.data.data.flatMap((node) =>
-    normalizeDeptSelectNode(node, seen)
-  )
+  return data.flatMap((node) => normalizeDeptSelectNode(node, seen))
 }
 
 /** Defines the department picker query shared by user and role forms. */
@@ -98,44 +95,43 @@ export function deptTreeSelectQueryOptions() {
 }
 
 export async function fetchDeptList(search?: Partial<DeptListSearch>) {
-  const response = await apiClient.get<ApiResult<DeptTreeNode[]>>(
-    '/system/dept/list',
-    {
+  const data = await unwrap(
+    apiClient.get<ApiResult<DeptTreeNode[]>>('/system/dept/list', {
       params: buildDeptListQuery(search),
-    }
+    })
   )
 
-  return dedupeDeptTreeRoots(response.data.data.map(normalizeDeptTreeNode))
+  return dedupeDeptTreeRoots(data.map(normalizeDeptTreeNode))
 }
 
 export async function fetchDeptDetail(deptId: string) {
-  const response = await apiClient.get<ApiResult<DeptDetail>>(
-    `/system/dept/${deptId}`
+  const data = await unwrap(
+    apiClient.get<ApiResult<DeptDetail>>(`/system/dept/${deptId}`)
   )
 
-  return normalizeDeptTreeNode(response.data.data)
+  return normalizeDeptTreeNode(data)
 }
 
 export async function createDept(input: DeptFormInput) {
-  const response = await apiClient.post<ApiResult<string | number>>(
-    '/system/dept',
-    buildDeptCreatePayload(input)
+  const data = await unwrap(
+    apiClient.post<ApiResult<string | number>>(
+      '/system/dept',
+      buildDeptCreatePayload(input)
+    )
   )
 
-  return toId(response.data.data)
+  return toId(data)
 }
 
 export async function updateDept(input: DeptFormInput, target: DeptEditTarget) {
-  const response = await apiClient.put<ApiResult<null>>(
-    '/system/dept',
-    buildDeptUpdatePayload(input, target)
+  return unwrap(
+    apiClient.put<ApiResult<null>>(
+      '/system/dept',
+      buildDeptUpdatePayload(input, target)
+    )
   )
-
-  return response.data.data
 }
 
 export async function deleteDept(id: string) {
-  const response = await apiClient.delete<ApiResult<null>>(`/system/dept/${id}`)
-
-  return response.data.data
+  return unwrap(apiClient.delete<ApiResult<null>>(`/system/dept/${id}`))
 }

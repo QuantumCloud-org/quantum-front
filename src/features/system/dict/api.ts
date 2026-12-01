@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios'
 import type { ApiResult } from '@/types/api'
 import { getRecord } from '@/lib/api-normalize'
-import { apiClient } from '@/lib/http'
+import { apiClient, unwrap } from '@/lib/http'
 import { toId } from '@/lib/ids'
 import {
   buildDictDataPayload,
@@ -67,9 +67,8 @@ function normalizeDictData(input: unknown): DictData {
 }
 
 export async function fetchDictTypePage(query?: Partial<DictTypeListQuery>) {
-  const response = await apiClient.get<ApiResult<PagedResult<unknown>>>(
-    '/system/dict/type/list',
-    {
+  const page = await unwrap(
+    apiClient.get<ApiResult<PagedResult<unknown>>>('/system/dict/type/list', {
       params: {
         pageNum: 1,
         pageSize: 2000,
@@ -77,10 +76,8 @@ export async function fetchDictTypePage(query?: Partial<DictTypeListQuery>) {
         dictType: query?.dictType?.trim() || undefined,
         status: query?.status,
       },
-    }
+    })
   )
-
-  const page = response.data.data
   return {
     pageNum: Number(page.pageNum ?? 1),
     pageSize: Number(page.pageSize ?? 2000),
@@ -91,12 +88,14 @@ export async function fetchDictTypePage(query?: Partial<DictTypeListQuery>) {
 }
 
 export async function createDictType(input: DictTypeFormInput) {
-  const response = await apiClient.post<ApiResult<number | string>>(
-    '/system/dict/type',
-    buildDictTypePayload(input)
+  const data = await unwrap(
+    apiClient.post<ApiResult<number | string>>(
+      '/system/dict/type',
+      buildDictTypePayload(input)
+    )
   )
 
-  return toId(response.data.data)
+  return toId(data)
 }
 
 /** Updates a dictionary type using its original code and optimistic-lock version. */
@@ -107,31 +106,27 @@ export async function updateDictType({
   values: DictTypeFormInput
   original: Pick<DictType, 'id' | 'version' | 'dictType' | 'business'>
 }) {
-  const response = await apiClient.put<ApiResult<null>>('/system/dict/type', {
-    ...buildDictTypePayload(
-      { ...values, dictType: original.dictType },
-      original.business
-    ),
-    ...dictUpdateIdentity(original),
-  })
-
-  return response.data.data
+  return unwrap(
+    apiClient.put<ApiResult<null>>('/system/dict/type', {
+      ...buildDictTypePayload(
+        { ...values, dictType: original.dictType },
+        original.business
+      ),
+      ...dictUpdateIdentity(original),
+    })
+  )
 }
 
 export async function deleteDictTypes(ids: string[]) {
-  const response = await apiClient.delete<ApiResult<null>>(
-    `/system/dict/type/${ids.join(',')}`
+  return unwrap(
+    apiClient.delete<ApiResult<null>>(`/system/dict/type/${ids.join(',')}`)
   )
-
-  return response.data.data
 }
 
 export async function refreshDictCache() {
-  const response = await apiClient.delete<ApiResult<null>>(
-    '/system/dict/type/refreshCache'
+  return unwrap(
+    apiClient.delete<ApiResult<null>>('/system/dict/type/refreshCache')
   )
-
-  return response.data.data
 }
 
 /** Loads one server page of dictionary items. */
@@ -139,9 +134,8 @@ export async function fetchDictDataPage(
   query: DictDataListQuery,
   signal?: AbortSignal
 ) {
-  const response = await apiClient.get<ApiResult<PagedResult<unknown>>>(
-    '/system/dict/data/list',
-    {
+  const page = await unwrap(
+    apiClient.get<ApiResult<PagedResult<unknown>>>('/system/dict/data/list', {
       params: {
         pageNum: query.pageNum,
         pageSize: query.pageSize,
@@ -150,10 +144,8 @@ export async function fetchDictDataPage(
         status: query.status,
       },
       signal,
-    }
+    })
   )
-
-  const page = response.data.data
   return {
     total: Number(page.total),
     records: page.records.map(normalizeDictData),
@@ -161,12 +153,14 @@ export async function fetchDictDataPage(
 }
 
 export async function createDictData(input: DictDataFormInput) {
-  const response = await apiClient.post<ApiResult<number | string>>(
-    '/system/dict/data',
-    buildDictDataPayload(input)
+  const data = await unwrap(
+    apiClient.post<ApiResult<number | string>>(
+      '/system/dict/data',
+      buildDictDataPayload(input)
+    )
   )
 
-  return toId(response.data.data)
+  return toId(data)
 }
 
 /** Updates a dictionary item using its optimistic-lock version. */
@@ -177,20 +171,18 @@ export async function updateDictData({
   values: DictDataFormInput
   original: Pick<DictData, 'id' | 'version'>
 }) {
-  const response = await apiClient.put<ApiResult<null>>('/system/dict/data', {
-    ...buildDictDataPayload(values),
-    ...dictUpdateIdentity(original),
-  })
-
-  return response.data.data
+  return unwrap(
+    apiClient.put<ApiResult<null>>('/system/dict/data', {
+      ...buildDictDataPayload(values),
+      ...dictUpdateIdentity(original),
+    })
+  )
 }
 
 export async function deleteDictData(ids: string[]) {
-  const response = await apiClient.delete<ApiResult<null>>(
-    `/system/dict/data/${ids.join(',')}`
+  return unwrap(
+    apiClient.delete<ApiResult<null>>(`/system/dict/data/${ids.join(',')}`)
   )
-
-  return response.data.data
 }
 
 function dictUpdateIdentity(record: { id: string; version: string }) {
@@ -205,8 +197,8 @@ async function fetchDictDetail<T>(
   normalize: (data: unknown) => T
 ): Promise<T | null> {
   try {
-    const response = await apiClient.get<ApiResult<unknown>>(path)
-    return response.data.data == null ? null : normalize(response.data.data)
+    const data = await unwrap(apiClient.get<ApiResult<unknown>>(path))
+    return data == null ? null : normalize(data)
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === 404) return null
     throw error

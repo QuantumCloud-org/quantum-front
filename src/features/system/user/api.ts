@@ -1,6 +1,6 @@
 import type { ApiResult } from '@/types/api'
 import { getRecord } from '@/lib/api-normalize'
-import { apiClient } from '@/lib/http'
+import { apiClient, unwrap } from '@/lib/http'
 import { toId, toIdList } from '@/lib/ids'
 import type {
   PagedResult,
@@ -95,15 +95,12 @@ export async function fetchUsers(
   search: Partial<UserManagementSearch>,
   signal?: AbortSignal
 ) {
-  const response = await apiClient.get<ApiResult<PagedResult<unknown>>>(
-    '/system/user/list',
-    {
+  const page = await unwrap(
+    apiClient.get<ApiResult<PagedResult<unknown>>>('/system/user/list', {
       params: buildUserListQuery(search),
       signal,
-    }
+    })
   )
-
-  const page = response.data.data
   return {
     pageNum: Number(page.pageNum ?? 1),
     pageSize: Number(page.pageSize ?? 10),
@@ -114,67 +111,69 @@ export async function fetchUsers(
 }
 
 export async function fetchUserRoleIds(userId: string) {
-  const response = await apiClient.get<ApiResult<unknown>>(
-    `/system/user/${userId}/roles`
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown>>(`/system/user/${userId}/roles`)
   )
 
-  return toIdList(response.data.data)
+  return toIdList(data)
 }
 
 export async function fetchUserDetail(userId: string) {
-  const response = await apiClient.get<ApiResult<unknown>>(
-    `/system/user/${userId}`
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown>>(`/system/user/${userId}`)
   )
 
-  return normalizeUserEditDetail(response.data.data)
+  return normalizeUserEditDetail(data)
 }
 
 export async function fetchAllRoles() {
-  const response = await apiClient.get<ApiResult<unknown[]>>('/system/role/all')
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown[]>>('/system/role/all')
+  )
 
-  return response.data.data.map(normalizeRoleOption)
+  return data.map(normalizeRoleOption)
 }
 
 export async function createUser(input: UserCreateFormInput) {
-  const response = await apiClient.post<ApiResult<number | string>>(
-    '/system/user',
-    buildUserCreatePayload(input)
+  const data = await unwrap(
+    apiClient.post<ApiResult<number | string>>(
+      '/system/user',
+      buildUserCreatePayload(input)
+    )
   )
 
-  return toId(response.data.data)
+  return toId(data)
 }
 
 export async function updateUser(input: UserUpdateFormInput) {
-  const response = await apiClient.put<ApiResult<null>>(
-    '/system/user',
-    buildUserUpdatePayload(input)
+  return unwrap(
+    apiClient.put<ApiResult<null>>(
+      '/system/user',
+      buildUserUpdatePayload(input)
+    )
   )
-
-  return response.data.data
 }
 
 export async function deleteUsers(userIds: string[]) {
-  const response = await apiClient.delete<ApiResult<null>>(
-    `/system/user/${userIds.join(',')}`
+  return unwrap(
+    apiClient.delete<ApiResult<null>>(`/system/user/${userIds.join(',')}`)
   )
-
-  return response.data.data
 }
 
 export async function changeUserStatus(input: UserStatusUpdateInput) {
-  const response = await apiClient.put<ApiResult<null>>(
-    '/system/user/changeStatus',
-    buildUserStatusPayload(input)
+  return unwrap(
+    apiClient.put<ApiResult<null>>(
+      '/system/user/changeStatus',
+      buildUserStatusPayload(input)
+    )
   )
-
-  return response.data.data
 }
 
 export async function resetUserPassword(input: ResetPasswordFormInput) {
-  const response = await apiClient.put<ApiResult<null>>(
-    '/system/user/resetPwd',
-    buildResetPasswordPayload(input)
+  return unwrap(
+    apiClient.put<ApiResult<null>>(
+      '/system/user/resetPwd',
+      buildResetPasswordPayload(input)
+    )
   )
-
-  return response.data.data
 }

@@ -1,6 +1,6 @@
 import type { ApiResult } from '@/types/api'
 import { getRecord } from '@/lib/api-normalize'
-import { apiClient } from '@/lib/http'
+import { apiClient, unwrap } from '@/lib/http'
 import { toId } from '@/lib/ids'
 import {
   buildMenuCreatePayload,
@@ -71,50 +71,45 @@ function normalizeMenuNode(input: unknown): MenuTreeNode {
 }
 
 export async function fetchMenuTree(search?: Partial<MenuListQuery>) {
-  const response = await apiClient.get<ApiResult<unknown[]>>(
-    '/system/menu/list',
-    {
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown[]>>('/system/menu/list', {
       params: {
         menuName: search?.menuName?.trim() || undefined,
         status: search?.status,
       },
-    }
+    })
   )
 
-  return dedupeMenuTreeRoots(response.data.data.map(normalizeMenuNode))
+  return dedupeMenuTreeRoots(data.map(normalizeMenuNode))
 }
 
 export async function fetchMenuDetail(menuId: string) {
-  const response = await apiClient.get<ApiResult<unknown>>(
-    `/system/menu/${menuId}`
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown>>(`/system/menu/${menuId}`)
   )
 
-  return normalizeMenuNode(response.data.data) as MenuDetail
+  return normalizeMenuNode(data) as MenuDetail
 }
 
 export async function createMenu(input: MenuFormInput) {
-  const response = await apiClient.post<ApiResult<string | number | null>>(
-    '/system/menu',
-    buildMenuCreatePayload(input)
+  const data = await unwrap(
+    apiClient.post<ApiResult<string | number | null>>(
+      '/system/menu',
+      buildMenuCreatePayload(input)
+    )
   )
-
-  const data = response.data.data
   return toId(data)
 }
 
 export async function updateMenu(input: MenuFormInput, target: MenuEditTarget) {
-  const response = await apiClient.put<ApiResult<null>>(
-    '/system/menu',
-    buildMenuUpdatePayload(input, target)
+  return unwrap(
+    apiClient.put<ApiResult<null>>(
+      '/system/menu',
+      buildMenuUpdatePayload(input, target)
+    )
   )
-
-  return response.data.data
 }
 
 export async function deleteMenu(menuId: string) {
-  const response = await apiClient.delete<ApiResult<null>>(
-    `/system/menu/${menuId}`
-  )
-
-  return response.data.data
+  return unwrap(apiClient.delete<ApiResult<null>>(`/system/menu/${menuId}`))
 }

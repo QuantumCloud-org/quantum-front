@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import type { ApiResult } from '@/types/api'
-import { apiClient } from '@/lib/http'
+import { apiClient, unwrap } from '@/lib/http'
 import {
   MOCK_MENU_ROUTERS,
   warnOnUnpairedMockRoutes,
@@ -17,12 +17,11 @@ async function fetchMenuRouters(signal?: AbortSignal) {
     return MOCK_MENU_ROUTERS
   }
 
-  const response = await apiClient.get<ApiResult<BackendMenuRouter[]>>(
-    '/system/menu/getRouters',
-    { signal }
+  return unwrap(
+    apiClient.get<ApiResult<BackendMenuRouter[]>>('/system/menu/getRouters', {
+      signal,
+    })
   )
-
-  return response.data.data
 }
 
 export function navigationQueryOptions(generation: number) {
