@@ -7,6 +7,8 @@
  * literal in production builds, and only an inline comparison lets the bundler
  * dead-code-eliminate the mock branches and fixtures; routing it through a
  * constant here would keep that code in the production output.
+ * `import.meta.env.DEV` gates the lazy devtools imports in app-devtools.tsx the
+ * same way.
  */
 
 export const IS_DEV = import.meta.env.DEV

@@ -73,3 +73,11 @@ test('hand-written memos outside components/ui state why they stay', async () =>
 
   expect(unexplained).toEqual([])
 })
+
+test('the production build ships no devtools code', () => {
+  const devtools = chunks.flatMap((chunk) =>
+    chunk.moduleIds.filter((id) => /@tanstack[\\/]react-\w+-devtools/.test(id))
+  )
+
+  expect(devtools).toEqual([])
+})
