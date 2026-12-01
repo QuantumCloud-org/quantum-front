@@ -2,7 +2,7 @@ import { hasPermission } from '@/app/auth/access'
 import { useAuthStore } from '@/stores/auth-store'
 
 /** Backend permission strings guarding operation logs. */
-export const operLogPermissions = {
+const operLogPermissions = {
   query: 'monitor:operlog:query',
   remove: 'monitor:operlog:remove',
 } as const

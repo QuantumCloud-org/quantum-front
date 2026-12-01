@@ -2,7 +2,7 @@ import { hasPermission } from '@/app/auth/access'
 import { useAuthStore } from '@/stores/auth-store'
 
 /** Backend permission strings guarding dictionaries. */
-export const dictPermissions = {
+const dictPermissions = {
   add: 'system:dict:add',
   detail: 'system:dict:detail',
   edit: 'system:dict:edit',

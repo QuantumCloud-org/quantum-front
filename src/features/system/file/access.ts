@@ -2,7 +2,7 @@ import { hasPermission } from '@/app/auth/access'
 import { useAuthStore } from '@/stores/auth-store'
 
 /** Backend permission strings guarding files. */
-export const filePermissions = {
+const filePermissions = {
   upload: 'system:file:upload',
   remove: 'system:file:remove',
   download: 'system:file:download',

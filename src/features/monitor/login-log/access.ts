@@ -2,7 +2,7 @@ import { hasPermission } from '@/app/auth/access'
 import { useAuthStore } from '@/stores/auth-store'
 
 /** Backend permission strings guarding login logs. */
-export const loginLogPermissions = {
+const loginLogPermissions = {
   remove: 'monitor:loginlog:remove',
 } as const
 

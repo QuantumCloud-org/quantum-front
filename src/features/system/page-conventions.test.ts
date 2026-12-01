@@ -51,4 +51,15 @@ describe('page conventions', () => {
       )
     ).toEqual([])
   })
+
+  test('tree and dict pages only assemble their parts', () => {
+    const oversized = ['menu', 'dept', 'dict']
+      .map((name) => `features/system/${name}/index.tsx`)
+      .filter(
+        (path) =>
+          readFileSync(join(srcRoot, path), 'utf8').split('\n').length > 150
+      )
+
+    expect(oversized).toEqual([])
+  })
 })

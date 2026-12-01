@@ -3,7 +3,7 @@ import type { AuthUser } from '@/types/auth'
 import { useAuthStore } from '@/stores/auth-store'
 
 /** Backend permission strings guarding user management. */
-export const userPermissions = {
+const userPermissions = {
   add: 'system:user:add',
   edit: 'system:user:edit',
   query: 'system:user:query',

@@ -2,7 +2,7 @@ import { hasPermission } from '@/app/auth/access'
 import { useAuthStore } from '@/stores/auth-store'
 
 /** Backend permission strings guarding online sessions. */
-export const onlinePermissions = {
+const onlinePermissions = {
   forceLogout: 'monitor:online:forceLogout',
 } as const
 

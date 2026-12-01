@@ -3,7 +3,7 @@ import type { AuthUser } from '@/types/auth'
 import { useAuthStore } from '@/stores/auth-store'
 
 /** Backend permission strings guarding role management. */
-export const rolePermissions = {
+const rolePermissions = {
   add: 'system:role:add',
   edit: 'system:role:edit',
   query: 'system:role:query',
@@ -27,7 +27,7 @@ export type RoleManagementAccess = {
 
 const SUPER_ADMIN_ROLE_ID = '1'
 
-export function getRoleManagementAccess(
+function getRoleManagementAccess(
   user: RolePermissionSubject
 ): RoleManagementAccess {
   const canCreateRoles =

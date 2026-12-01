@@ -80,12 +80,6 @@ export function hasAccess(
   return permissionPass && rolePass
 }
 
-export function useAccess(requirement: AccessRequirement) {
-  const user = useAuthStore((state) => state.user)
-
-  return hasAccess(user, requirement)
-}
-
 export function ensureRouteAccess(requirement: RouteAccessRequirement) {
   const user = useAuthStore.getState().user
 
