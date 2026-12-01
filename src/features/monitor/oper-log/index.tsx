@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   queryOptions,
   keepPreviousData,
@@ -6,7 +6,6 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { type ColumnDef, useTable } from '@tanstack/react-table'
 import { useAccess } from '@/app/auth/access'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
@@ -15,7 +14,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
-import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
+import { type NavigateFn } from '@/hooks/use-table-url-state'
 import { Button } from '@/components/ui/button'
 import {
   Tooltip,
@@ -27,10 +26,7 @@ import {
   DataTablePagination,
   SelectionBulkActions,
 } from '@/components/data-table'
-import {
-  serverTableFeatures,
-  type ServerTableFeatures,
-} from '@/components/data-table/server-table-features'
+import { useServerTable } from '@/components/data-table/use-server-table'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { getLogCleanError, logCleanAccess } from '@/features/monitor/log-clean'
@@ -53,8 +49,6 @@ type Props = {
   search: Record<string, unknown>
   navigate: NavigateFn
 }
-
-const paginationColumns: ColumnDef<ServerTableFeatures, OperLog>[] = []
 
 export function OperLogPage({ search, navigate }: Props) {
   const parsed = operLogSearchSchema.parse(search)
@@ -100,14 +94,6 @@ export function OperLogPage({ search, navigate }: Props) {
       endTime: parsed.endTime ?? '',
     })
   }
-
-  const { pagination, onPaginationChange, ensurePageInRange } =
-    useTableUrlState({
-      search: parsed,
-      navigate,
-      pagination: { defaultPage: 1, defaultPageSize: 10 },
-      globalFilter: { enabled: false },
-    })
 
   const query = useMemo(
     () => ({
@@ -164,27 +150,14 @@ export function OperLogPage({ search, navigate }: Props) {
     records: [] as OperLog[],
   }
 
-  const paginationTable = useTable({
-    features: serverTableFeatures,
+  const table = useServerTable({
+    search: parsed,
+    navigate,
     data: page.records,
-    columns: paginationColumns,
-    state: { pagination },
-    manualPagination: true,
-    pageCount: Math.max(page.pages, 1),
-    rowCount: page.total,
-    onPaginationChange,
+    pageCount: page.pages,
+    total: page.total,
+    isPageResolved: logsQuery.isSuccess && !logsQuery.isPlaceholderData,
   })
-
-  useEffect(() => {
-    if (logsQuery.isSuccess && !logsQuery.isPlaceholderData) {
-      ensurePageInRange(Math.max(page.pages, 1), { resetTo: 'last' })
-    }
-  }, [
-    ensurePageInRange,
-    page.pages,
-    logsQuery.isSuccess,
-    logsQuery.isPlaceholderData,
-  ])
 
   function updateSearch(next: Partial<OperLogSearchState>) {
     navigate({
@@ -317,7 +290,7 @@ export function OperLogPage({ search, navigate }: Props) {
           }}
         />
 
-        <DataTablePagination table={paginationTable} className='mt-auto' />
+        <DataTablePagination table={table} className='mt-auto' />
 
         {canRemoveLogs ? (
           <SelectionBulkActions

@@ -19,6 +19,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { DataTablePagination } from '@/components/data-table'
+import { useServerTable } from '@/components/data-table/use-server-table'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { SelectDropdown } from '@/components/select-dropdown'
@@ -36,11 +38,11 @@ import {
   updateDictType,
 } from './api'
 import { DictDataDialog } from './components/dict-data-dialog'
-import { DictDataPagination } from './components/dict-data-pagination'
 import { DictDataTable } from './components/dict-data-table'
 import { DictTypeDialog } from './components/dict-type-dialog'
 import { getStatusBadge } from './dict-status'
 import { type DictData, type DictStatus, type DictType } from './model'
+import { useDictDataPaging } from './use-dict-data-paging'
 
 const statusOptions = [
   { label: '全部状态', value: 'all' },
@@ -76,11 +78,6 @@ export function DictManagementPage() {
 
   const [dataKeyword, setDataKeyword] = useState('')
   const [dataStatus, setDataStatus] = useState('all')
-  const [dataPagination, setDataPagination] = useState({
-    dictType: '',
-    pageNum: 1,
-    pageSize: 10,
-  })
   const [dictDataDialogOpen, setDictDataDialogOpen] = useState(false)
   const [editingData, setEditingData] = useState<DictData | undefined>()
   const [deleteDataTarget, setDeleteDataTarget] = useState<DictData | null>(
@@ -111,11 +108,8 @@ export function DictManagementPage() {
   const selectedType =
     dictTypes.find((item) => item.id === resolvedSelectedTypeId) ?? null
 
-  const { pageSize } = dataPagination
-  const pageNum =
-    selectedType?.dictType === dataPagination.dictType
-      ? dataPagination.pageNum
-      : 1
+  const dataPaging = useDictDataPaging(selectedType?.dictType)
+  const { pageNum, pageSize, setPage: setDataPage } = dataPaging
   const dataQueryParams = useMemo(
     () =>
       selectedType
@@ -140,15 +134,14 @@ export function DictManagementPage() {
 
   const dictData = dictDataQuery.data?.records ?? []
   const dataTotal = dictDataQuery.data?.total ?? 0
-  const dataPageCount = Math.max(1, Math.ceil(dataTotal / pageSize))
-
-  function setDataPage(nextPage: number, nextSize = pageSize) {
-    setDataPagination({
-      dictType: selectedType?.dictType ?? '',
-      pageNum: nextPage,
-      pageSize: nextSize,
-    })
-  }
+  const dataTable = useServerTable({
+    search: dataPaging.search,
+    navigate: dataPaging.navigate,
+    data: dictData,
+    pageCount: Math.ceil(dataTotal / pageSize),
+    total: dataTotal,
+    isPageResolved: dictDataQuery.isSuccess,
+  })
 
   function selectType(id: string | null) {
     setSelectedTypeId(id)
@@ -522,14 +515,7 @@ export function DictManagementPage() {
                     isOpeningEditor={openDataEditor.isPending}
                     onDelete={canRemove ? setDeleteDataTarget : undefined}
                   />
-                  <DictDataPagination
-                    pageNum={pageNum}
-                    pageSize={pageSize}
-                    pageCount={dataPageCount}
-                    total={dataTotal}
-                    disabled={dictDataQuery.isFetching}
-                    onPageChange={setDataPage}
-                  />
+                  <DataTablePagination table={dataTable} />
                 </>
               )}
             </CardContent>

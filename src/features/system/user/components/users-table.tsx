@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   type ColumnVisibilityState,
   type RowSelectionState,
   flexRender,
-  useTable,
 } from '@tanstack/react-table'
 import { useAuthStore } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
-import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
+import { type NavigateFn } from '@/hooks/use-table-url-state'
 import {
   Table,
   TableBody,
@@ -17,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { serverTableFeatures } from '@/components/data-table/server-table-features'
+import { useServerTable } from '@/components/data-table/use-server-table'
 import { userSexOptions, userStatuses } from '../data/data'
 import { type User } from '../data/schema'
 import { type UserManagementSearchState } from '../search-schema'
@@ -33,7 +32,7 @@ const columnFiltersConfig = [
   { columnId: 'phone', searchKey: 'phone', type: 'string' },
   { columnId: 'sex', searchKey: 'sex', type: 'array' },
   { columnId: 'status', searchKey: 'status', type: 'array' },
-] satisfies NonNullable<Parameters<typeof useTableUrlState>[0]['columnFilters']>
+] satisfies NonNullable<Parameters<typeof useServerTable>[0]['columnFilters']>
 
 type DataTableProps = {
   data: User[]
@@ -82,39 +81,22 @@ export function UsersTable({
   const [columnVisibility, setColumnVisibility] =
     useState<ColumnVisibilityState>({})
 
-  const {
-    columnFilters,
-    onColumnFiltersChange,
-    pagination,
-    onPaginationChange,
-    ensurePageInRange,
-  } = useTableUrlState({
+  const table = useServerTable({
     search,
     navigate,
-    pagination: { defaultPage: 1, defaultPageSize: 10 },
-    globalFilter: { enabled: false },
     columnFilters: columnFiltersConfig,
-  })
-
-  const table = useTable({
-    features: serverTableFeatures,
     data,
     columns,
     getRowId: (row) => row.id,
     state: {
-      pagination,
       rowSelection,
-      columnFilters,
       columnVisibility,
     },
-    manualPagination: true,
-    manualFiltering: true,
-    pageCount: Math.max(pageCount, 1),
-    rowCount: total,
+    pageCount,
+    total,
+    isPageResolved,
     enableRowSelection: (row) =>
       isPageResolved && canBulkDeleteUsers && canSelectSystemUser(row.original),
-    onPaginationChange,
-    onColumnFiltersChange,
     onRowSelectionChange: (update) => {
       if (!isPageResolved) return
       setSelection({
@@ -125,11 +107,6 @@ export function UsersTable({
     },
     onColumnVisibilityChange: setColumnVisibility,
   })
-
-  useEffect(() => {
-    if (isPageResolved)
-      ensurePageInRange(Math.max(pageCount, 1), { resetTo: 'last' })
-  }, [pageCount, ensurePageInRange, isPageResolved])
 
   return (
     <div

@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   type ColumnVisibilityState,
   type RowSelectionState,
   flexRender,
-  useTable,
 } from '@tanstack/react-table'
 import { useAuthStore } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
-import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
+import { type NavigateFn } from '@/hooks/use-table-url-state'
 import {
   Table,
   TableBody,
@@ -17,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { serverTableFeatures } from '@/components/data-table/server-table-features'
+import { useServerTable } from '@/components/data-table/use-server-table'
 import { roleStatuses } from '../data'
 import { type Role } from '../model'
 import {
@@ -32,7 +31,7 @@ const columnFiltersConfig = [
   { columnId: 'roleName', searchKey: 'roleName', type: 'string' },
   { columnId: 'roleKey', searchKey: 'roleKey', type: 'string' },
   { columnId: 'status', searchKey: 'status', type: 'array' },
-] satisfies NonNullable<Parameters<typeof useTableUrlState>[0]['columnFilters']>
+] satisfies NonNullable<Parameters<typeof useServerTable>[0]['columnFilters']>
 
 type RolesTableProps = {
   data: Role[]
@@ -81,41 +80,24 @@ export function RolesTable({
   const [columnVisibility, setColumnVisibility] =
     useState<ColumnVisibilityState>({})
 
-  const {
-    columnFilters,
-    onColumnFiltersChange,
-    pagination,
-    onPaginationChange,
-    ensurePageInRange,
-  } = useTableUrlState({
+  const table = useServerTable({
     search,
     navigate,
-    pagination: { defaultPage: 1, defaultPageSize: 10 },
-    globalFilter: { enabled: false },
     columnFilters: columnFiltersConfig,
-  })
-
-  const table = useTable({
-    features: serverTableFeatures,
     data,
     columns,
     getRowId: (row) => row.id,
     state: {
-      pagination,
       rowSelection,
-      columnFilters,
       columnVisibility,
     },
-    manualPagination: true,
-    manualFiltering: true,
-    pageCount: Math.max(pageCount, 1),
-    rowCount: total,
+    pageCount,
+    total,
+    isPageResolved,
     enableRowSelection: (row) =>
       isPageResolved &&
       canBulkDeleteRoles &&
       !isProtectedSystemRole(row.original.id),
-    onPaginationChange,
-    onColumnFiltersChange,
     onRowSelectionChange: (update) => {
       if (!isPageResolved) return
       setSelection({
@@ -126,11 +108,6 @@ export function RolesTable({
     },
     onColumnVisibilityChange: setColumnVisibility,
   })
-
-  useEffect(() => {
-    if (isPageResolved)
-      ensurePageInRange(Math.max(pageCount, 1), { resetTo: 'last' })
-  }, [pageCount, ensurePageInRange, isPageResolved])
 
   return (
     <div
