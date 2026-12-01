@@ -8,7 +8,8 @@
  * dead-code-eliminate the mock branches and fixtures; routing it through a
  * constant here would keep that code in the production output.
  * `import.meta.env.DEV` gates the lazy devtools imports in app-devtools.tsx the
- * same way.
+ * same way: the bundler does not inline IS_DEV across modules, so only the
+ * inline literal lets it drop the devtools chunks.
  */
 
 export const IS_DEV = import.meta.env.DEV

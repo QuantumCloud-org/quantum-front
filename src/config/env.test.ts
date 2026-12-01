@@ -31,12 +31,22 @@ describe('env configuration', () => {
     expect(existsSync(join(root, '.env.produce'))).toBe(false)
   })
 
-  test('import.meta.env is read only in src/config/env.ts or for the mock flag', () => {
+  // Inline reads that production builds must dead-code-eliminate (see env.ts).
+  const inlineExceptions = new Set([
+    'VITE_FEATURE_MOCK',
+    'src/components/app-devtools.tsx:DEV',
+  ])
+
+  test('import.meta.env is read only in src/config/env.ts or inline exceptions', () => {
     const offenders = sourceFiles('src')
       .filter((path) => path !== 'src/config/env.ts')
       .flatMap((path) =>
         [...read(path).matchAll(/import\.meta\.env\.(\w+)/g)]
-          .filter((match) => match[1] !== 'VITE_FEATURE_MOCK')
+          .filter(
+            (match) =>
+              !inlineExceptions.has(match[1]) &&
+              !inlineExceptions.has(`${path}:${match[1]}`)
+          )
           .map((match) => `${path}: ${match[0]}`)
       )
 
