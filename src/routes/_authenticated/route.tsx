@@ -3,27 +3,10 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { bootstrapAuthSession } from '@/app/auth/session'
 import { navigationQueryOptions } from '@/app/navigation/api'
 import { useAuthStore } from '@/stores/auth-store'
+import { getApiErrorMessage } from '@/lib/api-error'
 import { SessionClosedError } from '@/lib/http'
 import { sanitizeRedirect } from '@/lib/sanitize-redirect'
 import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
-
-function getErrorMessage(error: unknown) {
-  if (!isAxiosError(error)) {
-    return undefined
-  }
-
-  const payload = error.response?.data
-  if (
-    payload &&
-    typeof payload === 'object' &&
-    'message' in payload &&
-    typeof payload.message === 'string'
-  ) {
-    return payload.message
-  }
-
-  return undefined
-}
 
 export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async ({ context, location }) => {
@@ -47,7 +30,7 @@ export const Route = createFileRoute('/_authenticated')({
             to: '/403',
             search: {
               redirect: sanitizeRedirect(location.href),
-              message: getErrorMessage(error) || '账号已被禁用',
+              message: getApiErrorMessage(error, '账号已被禁用'),
             },
           })
         }

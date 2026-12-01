@@ -1,6 +1,4 @@
-import type { AxiosError } from 'axios'
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import type { ApiResult } from '@/types/api'
 import { Activity, Database, HardDrive, RefreshCw, Server } from 'lucide-react'
 import {
   Bar,
@@ -11,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -37,13 +36,6 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { fetchServerInfo } from './api'
 import { buildServerOverview, toUsageChartData } from './model'
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return (
-    (error as AxiosError<ApiResult<unknown>>)?.response?.data?.message ??
-    fallback
-  )
-}
 
 function getUsageVariant(
   usage: number
@@ -169,7 +161,7 @@ export function ServerMonitorPage() {
           <Alert variant='destructive'>
             <AlertTitle>服务监控加载失败</AlertTitle>
             <AlertDescription>
-              {getErrorMessage(serverQuery.error, '请稍后重试')}
+              {getApiErrorMessage(serverQuery.error, '请稍后重试')}
             </AlertDescription>
           </Alert>
         ) : null}

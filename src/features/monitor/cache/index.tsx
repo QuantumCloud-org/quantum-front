@@ -1,7 +1,5 @@
 import { startTransition, useState } from 'react'
-import type { AxiosError } from 'axios'
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import type { ApiResult } from '@/types/api'
 import { Database, RefreshCw, Server, ShieldCheck } from 'lucide-react'
 import {
   Bar,
@@ -12,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -38,13 +37,6 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { fetchCacheDetail, fetchCacheStats } from './api'
 import { buildCacheOverview, parseHitRate, type CacheStat } from './model'
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return (
-    (error as AxiosError<ApiResult<unknown>>)?.response?.data?.message ??
-    fallback
-  )
-}
 
 function getHitRateVariant(
   hitRate: number
@@ -169,7 +161,7 @@ export function CacheMonitorPage() {
           <Alert variant='destructive'>
             <AlertTitle>缓存统计加载失败</AlertTitle>
             <AlertDescription>
-              {getErrorMessage(cacheListQuery.error, '请稍后重试')}
+              {getApiErrorMessage(cacheListQuery.error, '请稍后重试')}
             </AlertDescription>
           </Alert>
         ) : null}
@@ -298,7 +290,7 @@ export function CacheMonitorPage() {
                 <Alert variant='destructive' className='sm:col-span-2'>
                   <AlertTitle>缓存详情加载失败</AlertTitle>
                   <AlertDescription>
-                    {getErrorMessage(cacheDetailQuery.error, '请稍后重试')}
+                    {getApiErrorMessage(cacheDetailQuery.error, '请稍后重试')}
                   </AlertDescription>
                 </Alert>
               ) : null}

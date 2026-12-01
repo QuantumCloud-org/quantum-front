@@ -1,10 +1,6 @@
-import { AxiosError, isCancel } from 'axios'
-import type { ApiResult } from '@/types/api'
+import { isCancel } from 'axios'
 import { toast } from 'sonner'
-
-type ErrorPayload = ApiResult<unknown> & {
-  title?: string
-}
+import { getApiErrorMessage } from './api-error'
 
 export function handleServerError(error: unknown) {
   if (isCancel(error)) return
@@ -20,10 +16,5 @@ export function handleServerError(error: unknown) {
     errMsg = '未找到内容。'
   }
 
-  if (error instanceof AxiosError) {
-    const responseData = error.response?.data as ErrorPayload | undefined
-    errMsg = responseData?.message || responseData?.title || errMsg
-  }
-
-  toast.error(errMsg)
+  toast.error(getApiErrorMessage(error, errMsg))
 }

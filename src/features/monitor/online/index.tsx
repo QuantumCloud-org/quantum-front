@@ -1,5 +1,4 @@
 import { useDeferredValue, useState } from 'react'
-import type { AxiosError } from 'axios'
 import {
   queryOptions,
   useMutation,
@@ -7,9 +6,9 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { useAccess } from '@/app/auth/access'
-import type { ApiResult } from '@/types/api'
 import { Building2, Monitor, RefreshCw, Trash2, Users } from 'lucide-react'
 import { toast } from 'sonner'
+import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -46,13 +45,6 @@ import {
   type OnlineUser,
   type OnlineUserFilters,
 } from './model'
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return (
-    (error as AxiosError<ApiResult<unknown>>)?.response?.data?.message ??
-    fallback
-  )
-}
 
 function formatTokenId(tokenId: string) {
   if (tokenId.length <= 20) {
@@ -137,7 +129,7 @@ export function OnlineUserPage() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.online() })
     },
     onError: (error) => {
-      toast.error(getErrorMessage(error, '强制下线失败'))
+      toast.error(getApiErrorMessage(error, '强制下线失败'))
     },
   })
 
@@ -224,7 +216,7 @@ export function OnlineUserPage() {
           <Alert variant='destructive'>
             <AlertTitle>在线用户加载失败</AlertTitle>
             <AlertDescription>
-              {getErrorMessage(usersQuery.error, '请稍后重试')}
+              {getApiErrorMessage(usersQuery.error, '请稍后重试')}
             </AlertDescription>
           </Alert>
         ) : null}
