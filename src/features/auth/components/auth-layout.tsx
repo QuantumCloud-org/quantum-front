@@ -1,4 +1,4 @@
-import { APP_TITLE } from '@/config/app'
+import { APP_TITLE } from '@/config/env'
 import { Logo } from '@/assets/logo'
 
 type AuthLayoutProps = {

@@ -4,6 +4,7 @@ import axios, {
   isAxiosError,
   type AxiosResponse,
 } from 'axios'
+import { API_BASE_URL } from '@/config/env'
 import type { ApiResult } from '@/types/api'
 import type { RefreshPayload } from '@/types/auth'
 import { useAuthStore } from '@/stores/auth-store'
@@ -21,7 +22,6 @@ import {
 import { stripBearerPrefix } from './auth-token'
 
 const REQUEST_TIMEOUT = 15000
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || '/api'
 const AUTHORIZATION = 'Authorization'
 const DEVICE_ID = 'X-Device-Id'
 const CAPTCHA_PATH = '/auth/captcha'

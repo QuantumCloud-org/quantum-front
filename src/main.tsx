@@ -7,7 +7,7 @@ import {
 } from '@/app/auth/session'
 import { AppProviders, createAppQueryClient } from '@/app/providers'
 import { createAppRouter } from '@/app/router'
-import { APP_TITLE } from '@/config/app'
+import { APP_TITLE } from '@/config/env'
 import {
   registerAuthSessionSync,
   setAuthFailureHandler,

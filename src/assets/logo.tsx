@@ -1,5 +1,5 @@
 import { type SVGProps } from 'react'
-import { APP_TITLE } from '@/config/app'
+import { APP_TITLE } from '@/config/env'
 import { cn } from '@/lib/utils'
 
 type LogoProps = SVGProps<SVGSVGElement> & {

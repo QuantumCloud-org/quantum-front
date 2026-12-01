@@ -1,6 +1,7 @@
 import { isAxiosError, isCancel } from 'axios'
 import { QueryCache, QueryClient } from '@tanstack/react-query'
 import type { AppRouter } from '@/app/router'
+import { IS_DEV, IS_PROD } from '@/config/env'
 import { toast } from 'sonner'
 import { handleServerError } from '@/lib/handle-server-error'
 
@@ -11,14 +12,13 @@ export function createAppQueryClient(getRouter: GetRouter) {
     defaultOptions: {
       queries: {
         retry: (failureCount, error) => {
-          if (isCancel(error) || import.meta.env.DEV || failureCount > 3)
-            return false
+          if (isCancel(error) || IS_DEV || failureCount > 3) return false
           const status = isAxiosError(error)
             ? error.response?.status
             : undefined
           return status !== 401 && status !== 403
         },
-        refetchOnWindowFocus: import.meta.env.PROD,
+        refetchOnWindowFocus: IS_PROD,
         staleTime: 10_000,
       },
       mutations: {
@@ -36,7 +36,7 @@ export function createAppQueryClient(getRouter: GetRouter) {
         if (!isAxiosError(error) || error.response?.status !== 500) return
         toast.error('服务器内部错误。')
         const router = getRouter()
-        if (import.meta.env.PROD && router) void router.navigate({ to: '/500' })
+        if (IS_PROD && router) void router.navigate({ to: '/500' })
       },
     }),
   })

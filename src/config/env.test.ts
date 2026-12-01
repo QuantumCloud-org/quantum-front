@@ -1,0 +1,45 @@
+import { describe, expect, test } from 'bun:test'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const root = join(import.meta.dir, '../..')
+
+function read(path: string) {
+  return readFileSync(join(root, path), 'utf8')
+}
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap(
+    (entry) => {
+      const path = `${dir}/${entry.name}`
+      if (entry.isDirectory()) return sourceFiles(path)
+      return /\.tsx?$/.test(entry.name) ? [path] : []
+    }
+  )
+}
+
+describe('env configuration', () => {
+  test('vite.config.ts relies on built-in env loading', () => {
+    expect(read('vite.config.ts')).not.toContain('loadCustomEnv')
+  })
+
+  test('env files use Vite mode names', () => {
+    // Existence only: these files may hold deployment values.
+    expect(existsSync(join(root, '.env.development'))).toBe(true)
+    expect(existsSync(join(root, '.env.production'))).toBe(true)
+    expect(existsSync(join(root, '.env.dev'))).toBe(false)
+    expect(existsSync(join(root, '.env.produce'))).toBe(false)
+  })
+
+  test('import.meta.env is read only in src/config/env.ts or for the mock flag', () => {
+    const offenders = sourceFiles('src')
+      .filter((path) => path !== 'src/config/env.ts')
+      .flatMap((path) =>
+        [...read(path).matchAll(/import\.meta\.env\.(\w+)/g)]
+          .filter((match) => match[1] !== 'VITE_FEATURE_MOCK')
+          .map((match) => `${path}: ${match[0]}`)
+      )
+
+    expect(offenders).toEqual([])
+  })
+})

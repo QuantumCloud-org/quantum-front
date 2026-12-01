@@ -1,0 +1,22 @@
+/**
+ * Single read point for `import.meta.env`; other modules import these typed
+ * constants instead.
+ *
+ * Exception: `VITE_FEATURE_MOCK` is compared directly at its call sites
+ * (`import.meta.env.VITE_FEATURE_MOCK === 'true'`). vite.config.ts pins it to a
+ * literal in production builds, and only an inline comparison lets the bundler
+ * dead-code-eliminate the mock branches and fixtures; routing it through a
+ * constant here would keep that code in the production output.
+ */
+
+export const IS_DEV = import.meta.env.DEV
+
+export const IS_PROD = import.meta.env.PROD
+
+export const APP_TITLE =
+  import.meta.env.VITE_APP_TITLE?.trim() || '人才管理系统'
+
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || '/api'
+
+export const DEVTOOLS_ENABLED =
+  IS_DEV && /^(1|true)$/i.test(import.meta.env.VITE_ENABLE_DEVTOOLS ?? '')
