@@ -33,13 +33,32 @@ describe('layer boundaries', () => {
     expect(messages).toHaveLength(1)
   })
 
-  test('a feature cannot import axios', async () => {
+  test('a group root file cannot import another feature', async () => {
     const messages = await restrictedImportMessages(
-      'src/features/system/dict/api.ts',
-      "export { isAxiosError } from 'axios'\n"
+      'src/features/monitor/log-clean.ts',
+      "export { deptTreeSelectQueryOptions } from '@/features/system/dept/api'\n"
     )
 
     expect(messages).toHaveLength(1)
+  })
+
+  test('a sub-feature cannot import a sibling sub-feature', async () => {
+    const messages = await restrictedImportMessages(
+      'src/features/monitor/oper-log/index.tsx',
+      "export * from '@/features/monitor/online/api'\n"
+    )
+
+    expect(messages).toHaveLength(1)
+  })
+
+  test.each([
+    ['src/features/system/dict/api.ts', 'axios'],
+    ['src/features/system/dict/api.ts', 'axios/unsafe/adapters/xhr.js'],
+    ['src/features/monitor/log-clean.ts', 'axios'],
+    ['src/features/monitor/log-clean.ts', 'axios/unsafe/adapters/xhr.js'],
+  ])('%s cannot import %s', async (filePath, source) => {
+    const code = `export * from '${source}'\n`
+    expect(await restrictedImportMessages(filePath, code)).toHaveLength(1)
   })
 
   test.each([
@@ -48,6 +67,11 @@ describe('layer boundaries', () => {
       "export { roleManagementSearchSchema } from '@/features/system/role/search-schema'\n",
     ],
     ['src/features/system/dict/api.ts', "export { cn } from '@/lib/utils'\n"],
+    [
+      'src/features/monitor/oper-log/index.tsx',
+      "export { logCleanAccess } from '@/features/monitor/log-clean'\n",
+    ],
+    ['src/features/monitor/log-clean.ts', "export { cn } from '@/lib/utils'\n"],
     ['src/lib/utils.ts', "export { apiClient } from '@/lib/http'\n"],
     [
       'src/app/router.ts',

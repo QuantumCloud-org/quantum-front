@@ -33,7 +33,7 @@ import {
 } from '@/components/data-table/server-table-features'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
-import { getLogCleanError, logCleanAccess } from '../log-clean'
+import { getLogCleanError, logCleanAccess } from '@/features/monitor/log-clean'
 import {
   cleanOperLog,
   deleteOperLogs,
