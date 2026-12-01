@@ -113,7 +113,7 @@ export function ServerMonitorPage() {
   const overview = server ? buildServerOverview(server) : null
   const usageChartData = server ? toUsageChartData(server) : []
   const diskRows = server
-    ? [...server.sysFiles].sort((left, right) => right.usage - left.usage)
+    ? server.sysFiles.toSorted((left, right) => right.usage - left.usage)
     : []
 
   return (

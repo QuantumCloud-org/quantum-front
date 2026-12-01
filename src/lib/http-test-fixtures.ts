@@ -1,3 +1,5 @@
+// App lib stops at ES2023; this test-only helper runs on Bun, which ships ES2024.
+/// <reference lib="es2024.promise" />
 import {
   AxiosError,
   AxiosHeaders,
@@ -39,9 +41,6 @@ export function apiError(status: number, data: unknown = null) {
 }
 
 export function gate() {
-  let release!: () => void
-  const wait = new Promise<void>((resolve) => {
-    release = resolve
-  })
+  const { promise: wait, resolve: release } = Promise.withResolvers<void>()
   return { wait, release }
 }

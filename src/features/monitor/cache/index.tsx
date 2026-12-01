@@ -72,8 +72,8 @@ function OverviewCard({
 }
 
 function buildChartData(stats: CacheStat[]) {
-  return [...stats]
-    .sort((left, right) => right.hitCount - left.hitCount)
+  return stats
+    .toSorted((left, right) => right.hitCount - left.hitCount)
     .slice(0, 6)
     .map((stat) => ({
       name: stat.name.length > 12 ? `${stat.name.slice(0, 12)}...` : stat.name,
