@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   type ColumnVisibilityState,
   type RowSelectionState,
@@ -51,14 +51,10 @@ export function RolesTable({
   isPageResolved,
 }: RolesTableProps) {
   const { canBulkDeleteRoles, hasRowActions } = useRoleAccess()
-  const columns = useMemo(
-    () =>
-      getRolesColumns({
-        enableBulkActions: canBulkDeleteRoles,
-        enableRowActions: hasRowActions,
-      }),
-    [canBulkDeleteRoles, hasRowActions]
-  )
+  const columns = getRolesColumns({
+    enableBulkActions: canBulkDeleteRoles,
+    enableRowActions: hasRowActions,
+  })
 
   const selectionScope = JSON.stringify(search)
   const [selection, setSelection] = useState<{

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { DynamicIcon, type IconName } from 'lucide-react/dynamic'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -206,21 +206,14 @@ export function MenuIconPicker({
   const [keyword, setKeyword] = useState('')
   const normalizedKeyword = normalizeKeyword(keyword)
 
-  const selectedPreset = useMemo(
-    () => ICON_PRESETS.find((item) => item.name === value),
-    [value]
-  )
+  const selectedPreset = ICON_PRESETS.find((item) => item.name === value)
 
-  const filteredPresets = useMemo(() => {
-    if (!normalizedKeyword) {
-      return ICON_PRESETS
-    }
-
-    return ICON_PRESETS.filter((item) => {
-      const searchText = `${item.name} ${item.label}`.toLowerCase()
-      return searchText.includes(normalizedKeyword)
-    })
-  }, [normalizedKeyword])
+  const filteredPresets = normalizedKeyword
+    ? ICON_PRESETS.filter((item) => {
+        const searchText = `${item.name} ${item.label}`.toLowerCase()
+        return searchText.includes(normalizedKeyword)
+      })
+    : ICON_PRESETS
 
   return (
     <Popover

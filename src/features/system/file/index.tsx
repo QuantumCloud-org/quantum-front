@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   queryOptions,
   keepPreviousData,
@@ -79,16 +79,13 @@ export function FileManagementPage({ search, navigate }: Props) {
     })
   }
 
-  const query = useMemo(
-    () => ({
-      pageNum: parsed.page ?? 1,
-      pageSize: parsed.pageSize ?? 10,
-      originalName: parsed.originalName,
-      extension: parsed.extension,
-      bizType: parsed.bizType,
-    }),
-    [parsed]
-  )
+  const query = {
+    pageNum: parsed.page ?? 1,
+    pageSize: parsed.pageSize ?? 10,
+    originalName: parsed.originalName,
+    extension: parsed.extension,
+    bizType: parsed.bizType,
+  }
 
   const filesQuery = useQuery(
     queryOptions({

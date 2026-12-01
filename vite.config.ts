@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
-import react from '@vitejs/plugin-react'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import { fileURLToPath, URL } from 'node:url'
@@ -28,6 +29,9 @@ export default defineConfig(({ mode }) => {
         autoCodeSplitting: true,
       }),
       react(),
+      // React Compiler auto-memoizes components and hooks; see
+      // @vitejs/plugin-react README "Babel React Compiler".
+      babel({ presets: [reactCompilerPreset()] }),
       tailwindcss(),
     ],
     build: {

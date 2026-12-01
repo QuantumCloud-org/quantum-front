@@ -1,4 +1,3 @@
-import React from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useNavigation } from '@/app/navigation/use-navigation'
 import { ArrowRight, ChevronRight, Laptop, Moon, Sun } from 'lucide-react'
@@ -21,13 +20,10 @@ export function CommandMenu() {
   const { open, setOpen } = useSearch()
   const { navGroups } = useNavigation()
 
-  const runCommand = React.useCallback(
-    (command: () => unknown) => {
-      setOpen(false)
-      command()
-    },
-    [setOpen]
-  )
+  const runCommand = (command: () => unknown) => {
+    setOpen(false)
+    command()
+  }
 
   return (
     <CommandDialog modal open={open} onOpenChange={setOpen}>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -82,9 +82,9 @@ export function CheckableTree({
     () => new Set(nodes.map((node) => node.id))
   )
 
-  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds])
-  const ancestorMap = useMemo(() => getAncestorMap(nodes), [nodes])
-  const nodeMap = useMemo(() => getNodeMap(nodes), [nodes])
+  const selectedSet = new Set(selectedIds)
+  const ancestorMap = getAncestorMap(nodes)
+  const nodeMap = getNodeMap(nodes)
 
   function setChecked(node: CheckableTreeNode, checked: boolean) {
     const next = new Set(selectedSet)

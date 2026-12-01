@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   keepPreviousData,
   queryOptions,
@@ -31,13 +31,10 @@ export function useDictTypes(canReadDetail: boolean) {
     null
   )
 
-  const typeQueryParams = useMemo(
-    () => ({
-      dictName: typeKeyword || undefined,
-      status: normalizeStatusFilter(typeStatus),
-    }),
-    [typeKeyword, typeStatus]
-  )
+  const typeQueryParams = {
+    dictName: typeKeyword || undefined,
+    status: normalizeStatusFilter(typeStatus),
+  }
 
   const typePageQuery = useQuery(
     queryOptions({

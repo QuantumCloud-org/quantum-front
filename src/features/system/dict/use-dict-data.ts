@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   queryOptions,
   useMutation,
@@ -38,19 +38,15 @@ export function useDictData(
 
   const dataPaging = useDictDataPaging(selectedType?.dictType)
   const { pageNum, pageSize, setPage: setDataPage } = dataPaging
-  const dataQueryParams = useMemo(
-    () =>
-      selectedType
-        ? {
-            pageNum,
-            pageSize,
-            dictType: selectedType.dictType,
-            dictLabel: dataKeyword || undefined,
-            status: normalizeStatusFilter(dataStatus),
-          }
-        : null,
-    [dataKeyword, dataStatus, pageNum, pageSize, selectedType]
-  )
+  const dataQueryParams = selectedType
+    ? {
+        pageNum,
+        pageSize,
+        dictType: selectedType.dictType,
+        dictLabel: dataKeyword || undefined,
+        status: normalizeStatusFilter(dataStatus),
+      }
+    : null
 
   const dictDataQuery = useQuery(
     queryOptions({

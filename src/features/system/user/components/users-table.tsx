@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   type ColumnVisibilityState,
   type RowSelectionState,
@@ -55,14 +55,10 @@ export function UsersTable({
   isPageResolved,
 }: DataTableProps) {
   const { canBulkDeleteUsers, hasRowActions } = useUserAccess()
-  const columns = useMemo(
-    () =>
-      getUsersColumns({
-        enableBulkActions: canBulkDeleteUsers,
-        enableRowActions: hasRowActions,
-      }),
-    [canBulkDeleteUsers, hasRowActions]
-  )
+  const columns = getUsersColumns({
+    enableBulkActions: canBulkDeleteUsers,
+    enableRowActions: hasRowActions,
+  })
 
   const selectionScope = JSON.stringify(search)
   const [selection, setSelection] = useState<{

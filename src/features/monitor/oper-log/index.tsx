@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   queryOptions,
   keepPreviousData,
@@ -94,19 +94,16 @@ export function OperLogPage({ search, navigate }: Props) {
     })
   }
 
-  const query = useMemo(
-    () => ({
-      pageNum: parsed.page ?? 1,
-      pageSize: parsed.pageSize ?? 10,
-      title: parsed.title,
-      operName: parsed.operName,
-      businessType: parsed.businessType,
-      status: parsed.status,
-      beginTime: parsed.beginTime,
-      endTime: parsed.endTime,
-    }),
-    [parsed]
-  )
+  const query = {
+    pageNum: parsed.page ?? 1,
+    pageSize: parsed.pageSize ?? 10,
+    title: parsed.title,
+    operName: parsed.operName,
+    businessType: parsed.businessType,
+    status: parsed.status,
+    beginTime: parsed.beginTime,
+    endTime: parsed.endTime,
+  }
 
   const logsQuery = useQuery(
     queryOptions({

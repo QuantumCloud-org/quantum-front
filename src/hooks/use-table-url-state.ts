@@ -1,4 +1,3 @@
-import { useCallback, useMemo } from 'react'
 import type {
   ColumnFiltersState,
   OnChangeFn,
@@ -71,6 +70,10 @@ type UseTableUrlStateReturn = {
 export function useTableUrlState(
   params: UseTableUrlStateParams
 ): UseTableUrlStateReturn {
+  // Calls no React hooks, so React Compiler's infer mode would skip it; opt in
+  // to keep `pagination` and `ensurePageInRange` (an effect dependency in
+  // useServerTable) referentially stable.
+  'use memo'
   const {
     search,
     navigate,
@@ -89,35 +92,33 @@ export function useTableUrlState(
   const trimGlobal = globalFilterCfg?.trim ?? true
 
   // The router owns the committed filters, including history navigation.
-  const columnFilters: ColumnFiltersState = useMemo(() => {
-    const collected: ColumnFiltersState = []
-    for (const cfg of columnFiltersCfg) {
-      const raw = (search as SearchRecord)[cfg.searchKey]
-      const deserialize = cfg.deserialize ?? ((v: unknown) => v)
-      if (cfg.type === 'string') {
-        const value = (deserialize(raw) as string) ?? ''
-        if (typeof value === 'string' && value.trim() !== '') {
-          collected.push({ id: cfg.columnId, value })
-        }
-      } else {
-        // default to array type
-        const value = (deserialize(raw) as unknown[]) ?? []
-        if (Array.isArray(value) && value.length > 0) {
-          collected.push({ id: cfg.columnId, value })
-        }
+  const columnFilters: ColumnFiltersState = []
+  for (const cfg of columnFiltersCfg) {
+    const raw = (search as SearchRecord)[cfg.searchKey]
+    const deserialize = cfg.deserialize ?? ((v: unknown) => v)
+    if (cfg.type === 'string') {
+      const value = (deserialize(raw) as string) ?? ''
+      if (typeof value === 'string' && value.trim() !== '') {
+        columnFilters.push({ id: cfg.columnId, value })
+      }
+    } else {
+      // default to array type
+      const value = (deserialize(raw) as unknown[]) ?? []
+      if (Array.isArray(value) && value.length > 0) {
+        columnFilters.push({ id: cfg.columnId, value })
       }
     }
-    return collected
-  }, [columnFiltersCfg, search])
+  }
 
-  const pagination: PaginationState = useMemo(() => {
-    const rawPage = (search as SearchRecord)[pageKey]
-    const rawPageSize = (search as SearchRecord)[pageSizeKey]
-    const pageNum = typeof rawPage === 'number' ? rawPage : defaultPage
-    const pageSizeNum =
-      typeof rawPageSize === 'number' ? rawPageSize : defaultPageSize
-    return { pageIndex: Math.max(0, pageNum - 1), pageSize: pageSizeNum }
-  }, [search, pageKey, pageSizeKey, defaultPage, defaultPageSize])
+  const rawPage = (search as SearchRecord)[pageKey]
+  const rawPageSize = (search as SearchRecord)[pageSizeKey]
+  const pageNum = typeof rawPage === 'number' ? rawPage : defaultPage
+  const pageSizeNum =
+    typeof rawPageSize === 'number' ? rawPageSize : defaultPageSize
+  const pagination: PaginationState = {
+    pageIndex: Math.max(0, pageNum - 1),
+    pageSize: pageSizeNum,
+  }
 
   const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {
     const next = typeof updater === 'function' ? updater(pagination) : updater
@@ -194,21 +195,21 @@ export function useTableUrlState(
     })
   }
 
-  const ensurePageInRange = useCallback(
-    (pageCount: number, opts?: { resetTo?: 'first' | 'last' }) => {
-      if (pageCount > 0 && pagination.pageIndex >= pageCount) {
-        navigate({
-          replace: true,
-          viewTransition: false,
-          search: (prev) => ({
-            ...prev,
-            [pageKey]: opts?.resetTo === 'last' ? pageCount : undefined,
-          }),
-        })
-      }
-    },
-    [navigate, pageKey, pagination.pageIndex]
-  )
+  const ensurePageInRange = (
+    pageCount: number,
+    opts?: { resetTo?: 'first' | 'last' }
+  ) => {
+    if (pageCount > 0 && pagination.pageIndex >= pageCount) {
+      navigate({
+        replace: true,
+        viewTransition: false,
+        search: (prev) => ({
+          ...prev,
+          [pageKey]: opts?.resetTo === 'last' ? pageCount : undefined,
+        }),
+      })
+    }
+  }
 
   return {
     globalFilter: globalFilterEnabled ? (globalFilter ?? '') : undefined,
