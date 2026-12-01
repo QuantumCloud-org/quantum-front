@@ -1,0 +1,12 @@
+sprint: "2026-12-01-fe-4-config-ci"
+shipped: "2026-12-01T07:01:38.567Z"
+tree_sha: "618c86664579a6fbd8dd3e2633a1cd341d4638ca"
+review: {run: "78338d35-1287-4b4c-b90f-dad881bc7f03", verdict: "PASS"}
+final: {id: "dc10204acd47", command: "npx tsc -b --noEmit", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "vite.config.ts 无 loadCustomEnv / 手写 define；`.env.development`、`.env.production` 存在且旧名不存在；import.meta.env 仅在 src/config/env.ts 与 VITE_FEATURE_MOCK 使用处出现。验证: athe", evidence: ["316d4db2b5f8"]}
+  - {id: AC2, text: "生产构建成功且 mock 代码被消除（产物不含 mock fixture 标识）。验证: athena run --covers AC2 -- npm run build", evidence: ["94069cf4ce52"]}
+  - {id: AC3, text: "skipSession 移除，mock fixture 不再引用 system/asset。验证: athena run --covers AC3 -- bun test src/lib/http.test.ts src/app/mock/session-fixtures.test.ts", evidence: ["f73620f501da"]}
+  - {id: AC4, text: "演示页与 dashboard 显示示例标注；package.json name=quantum-front。验证: athena run --covers AC4,AC5 -- bun test src/config/env.test.ts src/lint/boundaries.test.ts", evidence: ["17def923f85c"]}
+  - {id: AC5, text: "fe-2 P3 四项修复（边界规则新用例、axios/* 拦截）。验证: 同 AC4", evidence: ["17def923f85c"]}
+  - {id: AC6, text: "typecheck。验证: athena run --covers AC6 -- npx tsc -b --noEmit", evidence: ["dc10204acd47"]}

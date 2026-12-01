@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "run": "78338d35-1287-4b4c-b90f-dad881bc7f03",
+  "scope": "implementation",
+  "base_commit": "c3c536c",
+  "tree_sha": "618c86664579a6fbd8dd3e2633a1cd341d4638ca",
+  "ignore": [],
+  "packet_sha": "1e61c6a071d48ce29138e849db29a0806a185fb04482ac0fc9b3d371b18704fc",
+  "ac_sha": "9f6618da82c879d451e1d54817c839333225deaacb938f7abdc8f3644ddacc5d",
+  "output_sha": "7a72cd8ad1e68eea7071f76502d33daba762058f11c547d1bbaa2b02f502da9b",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "vite.config.ts:20",
+      "text": "Vite's loadEnv does not behave exactly like the old hand-written parser. (a) It also loads .env, .env.local and .env.[mode].local. (b) A shell VITE_* value overrides the file value for every key, including VITE_API_BASE_URL in production builds. (c) dotenv-expand expands `$` in values and treats ` #` as the start of a comment. Neither .env nor .env.local exists today, so none of this applies yet, and per the constraint I did not read the env files to check for `$` or `#` in values. The proxy target and the rewrite (/api -> /talent_manger) work the same as before.",
+      "tag": "default-behavior"
+    },
+    {
+      "sev": "P3",
+      "loc": "eslint.config.js:56",
+      "text": "The boundary rules only match `@/features/...` alias imports, so relative paths get around them. Linting `export * from '../online/api'` in monitor/oper-log/index.tsx gives 0 errors, and so does `export * from '../system/dept/api'` in monitor/log-clean.ts. The group-root file system/versioned-edits.test.ts imports ./dept/api, ./menu/api and ./role/api; the same imports written as aliases would be blocked. This gap existed before this change, but the new rule \"group root files may only import their group root\" does not hold for relative imports.",
+      "tag": "guard-scope"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/app/mock/session-fixtures.ts:25",
+      "text": "The comment says the permissions are \"exactly what the demoed system/user page needs\". The user page also checks system:role:query, system:user:resetPwd, system:user:export and system:user:import, which the fixture user does not have. Also, features/system/user has no USE_MOCK short-circuit, so with VITE_FEATURE_MOCK=true the demo page still sends real list/detail requests to the backend.",
+      "tag": "other"
+    },
+    {
+      "sev": "P3",
+      "loc": "packet:—",
+      "text": "The AC2 evidence only shows that `npm run build` exited 0; it does not check that the fixtures are gone from the bundle. I checked by hand: `VITE_FEATURE_MOCK=true npx vite build --outDir /tmp/...` produced output with 0 matches for demo.user, 900001, 演示用户管理员, MOCK_MENU_ROUTERS and user-operator. Vite 8.3.8's definePlugin lets a user define override the env replacement, so the production pin works. Consider adding a test that asserts the fixtures are absent.",
+      "tag": "test-gap"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-01T07:01:38.432Z"
+}

@@ -29,12 +29,13 @@ items:
     ac: ["AC1 useServerTable 替代 4 种表格写法", "AC2 dialog context / bulk actions / TreeParentPicker 泛型化，旧副本删除", "AC3 toNullableText 6 份收敛", "AC4 menu/dept/dict 拆分对齐 user 结构", "AC5 每 feature access.ts 集中权限常量"]
   - slug: fe-4-config-ci
     title: "env 标准化 + 包名 + 演示页标注 + 遗留 D-001"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "2026-12-01-fe-4-config-ci"
     path: Refactor
     depends_on: []
     write_set: ["vite.config.ts", ".env*", "src/config/**", "package.json", "src/lib/http.ts", "src/lib/mock/**"]
     ac: ["AC1 loadEnv + 标准 env 文件名，env 读取单点", "AC3 skipSession 处置、mock 404 fixture 清理", "AC4 演示页标注为示例（D23）", "AC5 package.json name=quantum-front"]
+    done: {"after":"4ed1fe2","review":"78338d35-1287-4b4c-b90f-dad881bc7f03"}
   - slug: fe-5-deps-upstream
     title: "依赖小版本升级 + ui/ Tailwind 规范类名"
     status: pending
