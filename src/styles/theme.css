@@ -64,6 +64,18 @@
   --chart-5: oklch(0.645 0.246 16.439);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+
+  *:active {
+    scale: none !important;
+  }
+}
+
 @theme {
   /*
    * Damped spring step response sampled at 25 even points.
