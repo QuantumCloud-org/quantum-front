@@ -14,7 +14,7 @@ skip_runtime_verify: false
 
 # === 路由审议 (v9.9.0) ===
 route_confidence: 0.0
-route_history: ["2026-12-01 shipped 2026-12-01-fe-3-page-unify","2026-12-01 Refactor 2026-12-governance/fe-3-page-unify","2026-12-01 shipped 2026-12-01-fe-9-file-dedupe","2026-12-01 Feature 2026-12-governance/fe-9-file-dedupe","2026-12-01 shipped 2026-12-01-fe-6-modern-web","2026-12-01 Refactor 2026-12-governance/fe-6-modern-web","2026-12-01 shipped 2026-12-01-fe-4-config-ci","2026-12-01 Refactor 2026-12-governance/fe-4-config-ci","2026-12-01 shipped 2026-12-01-fe-2-boundaries","2026-12-01 Refactor 2026-12-governance/fe-2-boundaries"]
+route_history: ["2026-12-01 Feature 2026-12-governance/fe-10-password","2026-12-01 shipped 2026-12-01-fe-3-page-unify","2026-12-01 Refactor 2026-12-governance/fe-3-page-unify","2026-12-01 shipped 2026-12-01-fe-9-file-dedupe","2026-12-01 Feature 2026-12-governance/fe-9-file-dedupe","2026-12-01 shipped 2026-12-01-fe-6-modern-web","2026-12-01 Refactor 2026-12-governance/fe-6-modern-web","2026-12-01 shipped 2026-12-01-fe-4-config-ci","2026-12-01 Refactor 2026-12-governance/fe-4-config-ci","2026-12-01 shipped 2026-12-01-fe-2-boundaries"]
 plan_model: ""
 
 # === 平台与版本 ===
@@ -73,7 +73,7 @@ pointers:
   latest_cleanup: ""
 
 # === PACE 联动字段 ===
-next_action: ""
+next_action: "paused 2026-12-01-fe-10-password"
 last_subagent: "generator"
 last_subagent_at: "2026-07-09"
 active_worktrees: []

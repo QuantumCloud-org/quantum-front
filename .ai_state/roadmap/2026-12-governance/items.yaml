@@ -98,12 +98,13 @@ items:
     done: {"after":"9ea2f70","review":"0a666bb5-b2f0-4ef3-b3fc-38c08d00ec0a"}
   - slug: fe-10-password
     title: "首次登录强制改密页 + 个人中心改密（D19）"
-    status: pending
-    sprint: ""
+    status: "paused"
+    sprint: "2026-12-01-fe-10-password"
     path: Feature
     depends_on: [fe-2-boundaries]
     write_set: ["src/features/settings/**", "src/app/auth/**", "src/routes/**", "src/lib/http.ts"]
     ac: ["AC1 后端返回强制改密错误码时跳转改密页且不可绕过", "AC2 个人中心改密表单（旧密码/新密码/确认，强度校验与后端一致）", "AC3 成功后重新登录"]
+    deferred: {"reason":"paused","resume_when":"用户导入新 init.sql 后与 be-13 一起做 AC5 运行时验证"}
   - slug: fe-11-cleanup
     title: "收尾清理：全量基线后删除全部测试、tsconfig 合并为单一 tsconfig.json、knip 死代码、.ai_state 清理（D26）"
     status: pending
