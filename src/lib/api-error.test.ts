@@ -46,4 +46,22 @@ describe('getApiErrorMessage', () => {
     )
     expect(getApiErrorMessage(axiosErrorWith(null), FALLBACK)).toBe(FALLBACK)
   })
+  test('falls back when the message is not a string', () => {
+    for (const message of [42, { text: '错误' }, ['错误'], true]) {
+      const error = axiosErrorWith({ code: 400, message })
+      expect(getApiErrorMessage(error, FALLBACK)).toBe(FALLBACK)
+    }
+  })
+
+  test('falls back when a blob download fails with a Blob body', () => {
+    const body = new Blob(
+      [JSON.stringify({ code: 500, message: '导出失败' })],
+      {
+        type: 'application/json',
+      }
+    )
+    expect(getApiErrorMessage(axiosErrorWith(body, 500), FALLBACK)).toBe(
+      FALLBACK
+    )
+  })
 })

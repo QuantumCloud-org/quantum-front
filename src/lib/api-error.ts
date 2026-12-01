@@ -14,5 +14,7 @@ export function isApiError<T = ApiResult<unknown> | undefined>(
 /** Reads the backend `ApiResult.message` from a failed request, or returns the fallback. */
 export function getApiErrorMessage(err: unknown, fallback: string) {
   if (!isAxiosError<ApiResult<unknown> | undefined>(err)) return fallback
-  return err.response?.data?.message || fallback
+  // Blob/HTML bodies or malformed payloads may carry a non-string message.
+  const message: unknown = err.response?.data?.message
+  return typeof message === 'string' && message !== '' ? message : fallback
 }
