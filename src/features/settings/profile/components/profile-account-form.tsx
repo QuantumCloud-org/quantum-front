@@ -22,6 +22,7 @@ import {
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { isApiError } from '@/lib/api-error'
+import { formatDateTime } from '@/lib/format'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -57,7 +58,6 @@ import {
   type ProfileFormValues,
 } from '../profile-account-model'
 import {
-  formatDateTime,
   formatText,
   formatUserSex,
   formatUserStatus,

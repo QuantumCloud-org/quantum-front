@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/format'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,7 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { getStatusBadge } from '../dict-status'
-import { formatDateTime, type DictData } from '../model'
+import { type DictData } from '../model'
 
 function getDefaultBadge(isDefault: DictData['isDefault']) {
   return isDefault === 'Y'

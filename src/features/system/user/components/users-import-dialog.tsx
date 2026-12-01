@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@/types/api'
 import { isApiError } from '@/lib/api-error'
+import { formatCount } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -87,8 +88,7 @@ export function UsersImportDialog({ onClose }: { onClose: () => void }) {
         <DialogHeader>
           <DialogTitle>导入用户</DialogTitle>
           <DialogDescription>
-            支持 Excel，每次最多导入 {USER_IMPORT_LIMIT.toLocaleString('en-US')}{' '}
-            行数据。
+            支持 Excel，每次最多导入 {formatCount(USER_IMPORT_LIMIT)} 行数据。
           </DialogDescription>
         </DialogHeader>
         <form

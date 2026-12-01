@@ -12,6 +12,7 @@ import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { BookOpenText, Plus, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { getApiErrorMessage } from '@/lib/api-error'
+import { formatDateTime } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -39,12 +40,7 @@ import { DictDataPagination } from './components/dict-data-pagination'
 import { DictDataTable } from './components/dict-data-table'
 import { DictTypeDialog } from './components/dict-type-dialog'
 import { getStatusBadge } from './dict-status'
-import {
-  formatDateTime,
-  type DictData,
-  type DictStatus,
-  type DictType,
-} from './model'
+import { type DictData, type DictStatus, type DictType } from './model'
 
 const statusOptions = [
   { label: '全部状态', value: 'all' },

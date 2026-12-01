@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
+import { formatCount } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import type { UserManagementSearch } from '../model'
 import { exportUsers, USER_EXPORT_LIMIT } from '../transfer-api'
@@ -48,7 +49,7 @@ export function UsersPrimaryButtons({
         >
           {exportMutation.isPending
             ? '导出中…'
-            : `导出用户（最多 ${USER_EXPORT_LIMIT.toLocaleString('en-US')} 行）`}
+            : `导出用户（最多 ${formatCount(USER_EXPORT_LIMIT)} 行）`}
         </Button>
       )}
       {canCreateUsers && (

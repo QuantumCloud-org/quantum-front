@@ -1,4 +1,5 @@
 import { type ColumnDef } from '@tanstack/react-table'
+import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -13,27 +14,6 @@ import {
 import { type User } from '../data/schema'
 import { isProtectedSystemUser } from '../user-guards'
 import { DataTableRowActions } from './data-table-row-actions'
-
-function formatDateTimeCell(value: string | null) {
-  if (!value) {
-    return '未记录'
-  }
-
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) {
-    return value
-  }
-
-  return date.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  })
-}
 
 const usersColumns: ColumnDef<ServerTableFeatures, User>[] = [
   {
@@ -190,7 +170,7 @@ const usersColumns: ColumnDef<ServerTableFeatures, User>[] = [
     ),
     cell: ({ row }) => (
       <div className='min-w-40 text-sm'>
-        {formatDateTimeCell(row.original.loginDate)}
+        {formatDateTime(row.original.loginDate)}
       </div>
     ),
     meta: {
@@ -205,7 +185,7 @@ const usersColumns: ColumnDef<ServerTableFeatures, User>[] = [
     ),
     cell: ({ row }) => (
       <div className='min-w-40 text-sm'>
-        {formatDateTimeCell(row.original.createTime)}
+        {formatDateTime(row.original.createTime)}
       </div>
     ),
     meta: {
