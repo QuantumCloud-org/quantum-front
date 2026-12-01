@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ApiResult } from '@/types/api'
@@ -56,19 +56,29 @@ function RequiredFormLabel({ children }: { children: string }) {
 export function DictTypeDialog({
   open,
   onOpenChange,
+  ...formProps
+}: DictTypeDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className='sm:max-w-[520px]'>
+        <DictTypeDialogForm onOpenChange={onOpenChange} {...formProps} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+// Mounted inside DialogContent, so each opening starts a fresh form.
+function DictTypeDialogForm({
+  onOpenChange,
   initialData,
   isSaving,
   onSubmit,
-}: DictTypeDialogProps) {
+}: Omit<DictTypeDialogProps, 'open'>) {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const form = useForm<DictTypeFormValues, undefined, DictTypeForm>({
     resolver: zodResolver(dictTypeFormSchema),
     defaultValues: buildDictTypeFormDefaults(initialData),
   })
-
-  useEffect(() => {
-    form.reset(buildDictTypeFormDefaults(initialData))
-  }, [form, initialData, open])
 
   async function handleSubmit(values: DictTypeForm) {
     form.clearErrors()
@@ -115,103 +125,32 @@ export function DictTypeDialog({
   const isEditing = Boolean(initialData?.id)
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) {
-          setSubmitError(null)
-        }
-        onOpenChange(nextOpen)
-      }}
-    >
-      <DialogContent className='sm:max-w-[520px]'>
-        <DialogHeader>
-          <DialogTitle>
-            {isEditing ? '编辑字典分组' : '新增字典分组'}
-          </DialogTitle>
-          <DialogDescription>
-            分组编码会作为右侧字典项的归属标识，创建后建议保持稳定。
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <DialogHeader>
+        <DialogTitle>{isEditing ? '编辑字典分组' : '新增字典分组'}</DialogTitle>
+        <DialogDescription>
+          分组编码会作为右侧字典项的归属标识，创建后建议保持稳定。
+        </DialogDescription>
+      </DialogHeader>
 
-        <Form {...form}>
-          <form
-            id='dict-type-form'
-            onSubmit={(event) => {
-              void form.handleSubmit(handleSubmit)(event)
-            }}
-            className='space-y-4'
-          >
-            <div className='grid gap-4 md:grid-cols-2'>
-              <FormField
-                control={form.control}
-                name='dictName'
-                render={({ field }) => (
-                  <FormItem>
-                    <RequiredFormLabel>分组名称</RequiredFormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder='例如：产业领域'
-                        disabled={isSaving}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='dictType'
-                render={({ field }) => (
-                  <FormItem>
-                    <RequiredFormLabel>分组编码</RequiredFormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder='例如：industry_field'
-                        disabled={isSaving || isEditing}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='status'
-                render={({ field }) => (
-                  <FormItem>
-                    <RequiredFormLabel>分组状态</RequiredFormLabel>
-                    <SelectDropdown
-                      isControlled
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      items={[
-                        { label: '正常', value: '1' },
-                        { label: '停用', value: '0' },
-                      ]}
-                      disabled={isSaving}
-                      className='w-full'
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
+      <Form {...form}>
+        <form
+          id='dict-type-form'
+          onSubmit={(event) => {
+            void form.handleSubmit(handleSubmit)(event)
+          }}
+          className='space-y-4'
+        >
+          <div className='grid gap-4 md:grid-cols-2'>
             <FormField
               control={form.control}
-              name='remark'
+              name='dictName'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>备注</FormLabel>
+                  <RequiredFormLabel>分组名称</RequiredFormLabel>
                   <FormControl>
-                    <Textarea
-                      rows={4}
-                      placeholder='补充分组说明，方便后续维护'
+                    <Input
+                      placeholder='例如：产业领域'
                       disabled={isSaving}
                       {...field}
                     />
@@ -221,31 +160,90 @@ export function DictTypeDialog({
               )}
             />
 
-            <p
-              className={cn(
-                'min-h-4 text-right text-xs text-destructive',
-                !submitError && 'text-transparent select-none'
+            <FormField
+              control={form.control}
+              name='dictType'
+              render={({ field }) => (
+                <FormItem>
+                  <RequiredFormLabel>分组编码</RequiredFormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder='例如：industry_field'
+                      disabled={isSaving || isEditing}
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
               )}
-            >
-              {submitError || '\u00A0'}
-            </p>
-          </form>
-        </Form>
+            />
 
-        <DialogFooter>
-          <Button
-            type='button'
-            variant='outline'
-            onClick={() => onOpenChange(false)}
-            disabled={isSaving}
+            <FormField
+              control={form.control}
+              name='status'
+              render={({ field }) => (
+                <FormItem>
+                  <RequiredFormLabel>分组状态</RequiredFormLabel>
+                  <SelectDropdown
+                    isControlled
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    items={[
+                      { label: '正常', value: '1' },
+                      { label: '停用', value: '0' },
+                    ]}
+                    disabled={isSaving}
+                    className='w-full'
+                  />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <FormField
+            control={form.control}
+            name='remark'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>备注</FormLabel>
+                <FormControl>
+                  <Textarea
+                    rows={4}
+                    placeholder='补充分组说明，方便后续维护'
+                    disabled={isSaving}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <p
+            className={cn(
+              'min-h-4 text-right text-xs text-destructive',
+              !submitError && 'text-transparent select-none'
+            )}
           >
-            取消
-          </Button>
-          <Button form='dict-type-form' type='submit' disabled={isSaving}>
-            {isEditing ? '保存分组' : '创建分组'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+            {submitError || '\u00A0'}
+          </p>
+        </form>
+      </Form>
+
+      <DialogFooter>
+        <Button
+          type='button'
+          variant='outline'
+          onClick={() => onOpenChange(false)}
+          disabled={isSaving}
+        >
+          取消
+        </Button>
+        <Button form='dict-type-form' type='submit' disabled={isSaving}>
+          {isEditing ? '保存分组' : '创建分组'}
+        </Button>
+      </DialogFooter>
+    </>
   )
 }

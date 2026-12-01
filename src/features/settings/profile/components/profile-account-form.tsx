@@ -178,6 +178,11 @@ export function ProfileAccountForm() {
       sex: '0',
       remark: '',
     },
+    // While editing, refetched profiles must not overwrite the draft.
+    values:
+      isEditing || !profileQuery.data
+        ? undefined
+        : buildProfileFormValues(profileQuery.data),
   })
 
   useEffect(() => {
@@ -192,11 +197,7 @@ export function ProfileAccountForm() {
     )
       return
     current.setUser(profileQuery.data)
-
-    if (!isEditing) {
-      form.reset(buildProfileFormValues(profileQuery.data))
-    }
-  }, [profileQuery.data, generation, form, isEditing])
+  }, [profileQuery.data, generation])
 
   const user = profileQuery.data
 

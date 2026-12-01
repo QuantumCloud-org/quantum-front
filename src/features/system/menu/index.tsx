@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -31,6 +31,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { SelectDropdown } from '@/components/select-dropdown'
+import { editFormValues } from '@/features/system/edit-form-values'
 import {
   createMenu,
   deleteMenu,
@@ -84,9 +85,11 @@ export function MenuManagementPage() {
   const [draftParentMenuId, setDraftParentMenuId] = useState('0')
   const [submitError, setSubmitError] = useState<string | null>(null)
 
+  // Detail refetches flow in through RHF `values`; editFormValues holds a draft.
+  const [formValues, setFormValues] = useState(buildMenuFormDefaults)
   const form = useForm<MenuFormValues, undefined, MenuForm>({
     resolver: zodResolver(menuFormSchema),
-    defaultValues: buildMenuFormDefaults(),
+    values: formValues,
   })
 
   const draftId = useWatch({ control: form.control, name: 'id' })
@@ -129,34 +132,18 @@ export function MenuManagementPage() {
       ? undefined
       : findMenuById(menuTree, resolvedSelectedMenuId)
 
-  useEffect(() => {
-    if (menuTree.length > 0 || isCreating) {
-      return
-    }
-
-    form.reset(buildMenuFormDefaults())
-  }, [form, isCreating, menuTree.length])
-
-  useEffect(() => {
-    if (
-      isCreating ||
-      !menuDetailQuery.data ||
-      (isDirty && draftId === menuDetailQuery.data.menuId)
-    ) {
-      return
-    }
-
-    form.reset(
-      buildMenuFormDefaults(menuDetailQuery.data, selectedMenu?.parentId)
-    )
-  }, [
-    menuDetailQuery.data,
-    draftId,
-    form,
-    isCreating,
+  const incomingFormValues = isCreating
+    ? undefined
+    : menuDetailQuery.data
+      ? buildMenuFormDefaults(menuDetailQuery.data, selectedMenu?.parentId)
+      : menuTree.length === 0
+        ? buildMenuFormDefaults()
+        : undefined
+  const nextFormValues = editFormValues(formValues, incomingFormValues, {
     isDirty,
-    selectedMenu?.parentId,
-  ])
+    id: draftId,
+  })
+  if (nextFormValues !== formValues) setFormValues(nextFormValues)
 
   const createMutation = useMutation({
     onError: () => {
@@ -357,19 +344,10 @@ export function MenuManagementPage() {
     setSubmitError(null)
     form.clearErrors()
     setDraftParentMenuId(parentMenuId)
-    form.reset(buildMenuFormDefaults(undefined, parentMenuId))
-    form.setValue('parentId', parentMenuId, {
-      shouldDirty: false,
-      shouldTouch: false,
+    setFormValues({
+      ...buildMenuFormDefaults(undefined, parentMenuId),
+      orderNum: String(findNextMenuOrderNum(menuTree, parentMenuId)),
     })
-    form.setValue(
-      'orderNum',
-      String(findNextMenuOrderNum(menuTree, parentMenuId)),
-      {
-        shouldDirty: false,
-        shouldTouch: false,
-      }
-    )
     setIsCreating(true)
   }
 

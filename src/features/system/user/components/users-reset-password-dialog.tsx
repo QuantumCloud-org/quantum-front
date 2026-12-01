@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -33,8 +32,6 @@ import { type User } from '../data/schema'
 
 const resetPasswordSchema = z
   .object({
-    userId: z.string(),
-    version: z.string().nullable(),
     password: z
       .string()
       .min(8, '密码长度至少为 8 位。')
@@ -65,8 +62,6 @@ export function UsersResetPasswordDialog({
   const form = useForm<ResetPasswordForm>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: {
-      userId: currentRow.id,
-      version: null,
       password: '',
       confirmPassword: '',
     },
@@ -80,15 +75,6 @@ export function UsersResetPasswordDialog({
       staleTime: 0,
     })
   )
-
-  useEffect(() => {
-    form.reset({
-      userId: currentRow.id,
-      version: detailQuery.data?.version ?? null,
-      password: '',
-      confirmPassword: '',
-    })
-  }, [currentRow.id, detailQuery.data?.version, form, open])
 
   const mutation = useMutation({
     mutationFn: resetUserPassword,
@@ -128,13 +114,17 @@ export function UsersResetPasswordDialog({
             id='user-reset-password-form'
             onSubmit={(event) => {
               void form.handleSubmit((values) => {
-                if (values.version === null) {
+                // Read the version at submit time so the reset targets the
+                // record as last fetched, without re-initialising typed input.
+                const version = detailQuery.data?.version
+                if (version === undefined) {
                   return
                 }
 
                 mutation.mutate({
                   ...values,
-                  version: values.version,
+                  userId: currentRow.id,
+                  version,
                 })
               })(event)
             }}

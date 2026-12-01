@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -32,6 +32,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { SelectDropdown } from '@/components/select-dropdown'
+import { editFormValues } from '@/features/system/edit-form-values'
 import {
   createDept,
   deleteDept,
@@ -82,9 +83,11 @@ export function DepartmentManagementPage() {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [draftParentDeptId, setDraftParentDeptId] = useState('0')
   const [submitError, setSubmitError] = useState<string | null>(null)
+  // Detail refetches flow in through RHF `values`; editFormValues holds a draft.
+  const [formValues, setFormValues] = useState(buildDeptFormDefaults)
   const form = useForm<DeptFormValues, undefined, DeptForm>({
     resolver: zodResolver(deptFormSchema),
-    defaultValues: buildDeptFormDefaults(),
+    values: formValues,
   })
   const draftId = useWatch({ control: form.control, name: 'id' })
   const draftVersion = useWatch({ control: form.control, name: 'version' })
@@ -120,34 +123,18 @@ export function DepartmentManagementPage() {
       ? undefined
       : findDeptById(deptTree, resolvedSelectedDeptId)
 
-  useEffect(() => {
-    if (deptTree.length > 0 || isCreating) {
-      return
-    }
-
-    form.reset(buildDeptFormDefaults())
-  }, [deptTree.length, form, isCreating])
-
-  useEffect(() => {
-    if (
-      isCreating ||
-      !deptDetailQuery.data ||
-      (isDirty && draftId === deptDetailQuery.data.deptId)
-    ) {
-      return
-    }
-
-    form.reset(
-      buildDeptFormDefaults(deptDetailQuery.data, selectedDept?.parentId)
-    )
-  }, [
-    deptDetailQuery.data,
-    draftId,
-    form,
-    isCreating,
+  const incomingFormValues = isCreating
+    ? undefined
+    : deptDetailQuery.data
+      ? buildDeptFormDefaults(deptDetailQuery.data, selectedDept?.parentId)
+      : deptTree.length === 0
+        ? buildDeptFormDefaults()
+        : undefined
+  const nextFormValues = editFormValues(formValues, incomingFormValues, {
     isDirty,
-    selectedDept?.parentId,
-  ])
+    id: draftId,
+  })
+  if (nextFormValues !== formValues) setFormValues(nextFormValues)
 
   const createMutation = useMutation({
     onError: () => {
@@ -322,11 +309,7 @@ export function DepartmentManagementPage() {
     setSubmitError(null)
     form.clearErrors()
     setDraftParentDeptId(parentDeptId)
-    form.reset(buildDeptFormDefaults(undefined, parentDeptId))
-    form.setValue('parentId', parentDeptId, {
-      shouldDirty: false,
-      shouldTouch: false,
-    })
+    setFormValues(buildDeptFormDefaults(undefined, parentDeptId))
     setIsCreating(true)
   }
 
