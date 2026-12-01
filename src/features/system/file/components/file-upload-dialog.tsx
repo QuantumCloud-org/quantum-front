@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { getApiErrorMessage } from '@/lib/api-error'
+import { hashFileInWorker } from '@/lib/hash/hash-file'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,12 +14,24 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { uploadFile } from '../api'
+import { checkFileExists, instantUpload, uploadFile } from '../api'
 import {
   BIZ_TYPE_OPTIONS,
   MAX_UPLOAD_SIZE_MB,
   getUploadRejectionReason,
 } from '../model'
+import {
+  type UploadFlowApi,
+  type UploadProgress,
+  uploadWithDedupe,
+} from '../upload-flow'
+
+const uploadFlowApi: UploadFlowApi = {
+  hash: hashFileInWorker,
+  check: checkFileExists,
+  instant: instantUpload,
+  upload: uploadFile,
+}
 
 type Props = {
   open: boolean
@@ -40,12 +53,15 @@ export function FileUploadDialog({
   const [bizType, setBizType] = useState<string>(defaultBizType)
   const [bizId, setBizId] = useState<string>(defaultBizId ?? '')
   const [dragOver, setDragOver] = useState(false)
-  const [progress, setProgress] = useState(0)
+  const [progress, setProgress] = useState<UploadProgress>({
+    phase: 'hashing',
+    percent: 0,
+  })
   const [uploading, setUploading] = useState(false)
 
   function resetState() {
     setFile(null)
-    setProgress(0)
+    setProgress({ phase: 'hashing', percent: 0 })
     setUploading(false)
     setBizType(defaultBizType)
     setBizId(defaultBizId ?? '')
@@ -71,7 +87,7 @@ export function FileUploadDialog({
     }
     try {
       setUploading(true)
-      await uploadFile({
+      await uploadWithDedupe(uploadFlowApi, {
         file,
         bizType,
         bizId: bizId.trim() || undefined,
@@ -173,11 +189,11 @@ export function FileUploadDialog({
             <div className='h-2 flex-1 overflow-hidden rounded-full bg-muted'>
               <div
                 className='h-full bg-primary transition-all'
-                style={{ width: `${progress}%` }}
+                style={{ width: `${progress.percent}%` }}
               />
             </div>
             <span className='w-10 text-right text-xs text-muted-foreground'>
-              {progress}%
+              {progress.percent}%
             </span>
           </div>
         ) : null}
@@ -196,7 +212,11 @@ export function FileUploadDialog({
             }}
             disabled={uploading || !file}
           >
-            {uploading ? '上传中…' : '上传'}
+            {uploading
+              ? progress.phase === 'hashing'
+                ? '校验中…'
+                : '上传中…'
+              : '上传'}
           </Button>
         </DialogFooter>
       </DialogContent>
