@@ -30,6 +30,49 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          // Long-term-cacheable vendor chunks: these libraries change far less
+          // often than app code, so splitting them out keeps their hashes
+          // stable across app deploys. Higher priority wins when a module
+          // matches several groups (e.g. recharts depends on react).
+          // `$initial` limits tanstack/radix to the first-screen graph; their
+          // lazy-route-only parts (react-table, dialogs, ...) would otherwise
+          // be preloaded with it.
+          codeSplitting: {
+            groups: [
+              {
+                name: 'vendor-react',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 40,
+              },
+              {
+                name: 'vendor-tanstack',
+                test: /node_modules[\\/]@tanstack[\\/]/,
+                priority: 30,
+                tags: ['$initial'],
+              },
+              {
+                name: 'vendor-radix',
+                test: /node_modules[\\/]@radix-ui[\\/]/,
+                priority: 20,
+                tags: ['$initial'],
+              },
+              {
+                name: 'vendor-recharts',
+                test: /node_modules[\\/]recharts[\\/]/,
+                priority: 10,
+                // Pulling recharts' dependencies in would also capture clsx,
+                // which `cn` shares with the first screen, and drag this chunk
+                // into the entry's static graph.
+                includeDependenciesRecursively: false,
+              },
+            ],
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -3,17 +3,30 @@ import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 setDefaultTimeout(300_000)
 
+// Entry chunk gzip size at main@d678dd1 before vendor grouping (vite reports kB = 1000 B).
+const baselineEntryGzipBytes = 80_160
+const vendorGroups = [
+  'vendor-react',
+  'vendor-tanstack',
+  'vendor-radix',
+  'vendor-recharts',
+]
 const fixtureMarkers = ['demo.user', '演示用户管理员', 'MOCK_MENU_ROUTERS']
 const previousMockFlag = process.env.VITE_FEATURE_MOCK
+const previousNodeEnv = process.env.NODE_ENV
 let outDir: string
 let chunks: Rolldown.OutputChunk[]
 
 beforeAll(async () => {
   outDir = await mkdtemp(join(tmpdir(), 'quantum-build-'))
   process.env.VITE_FEATURE_MOCK = 'true'
+  // bun test sets NODE_ENV=test, which Vite keeps and which makes React
+  // resolve its development builds; match the `vite build` CLI instead.
+  process.env.NODE_ENV = 'production'
   const result = await build({
     mode: 'production',
     logLevel: 'silent',
@@ -28,6 +41,8 @@ beforeAll(async () => {
 afterAll(async () => {
   if (previousMockFlag === undefined) delete process.env.VITE_FEATURE_MOCK
   else process.env.VITE_FEATURE_MOCK = previousMockFlag
+  if (previousNodeEnv === undefined) delete process.env.NODE_ENV
+  else process.env.NODE_ENV = previousNodeEnv
   await rm(outDir, { recursive: true, force: true })
 })
 
@@ -113,4 +128,12 @@ test('fonts are self-hosted with their licenses', async () => {
   expect(external).toEqual([])
   expect(fonts.some((name) => name.endsWith('.woff2'))).toBe(true)
   expect(fonts.some((name) => /^OFL.*\.txt$/.test(name))).toBe(true)
+})
+
+test('the entry stays within the gzip baseline and vendor groups exist', () => {
+  const entryGzipBytes = gzipSync(entryChunk().code).length
+  const names = chunks.map((chunk) => chunk.name)
+
+  expect(entryGzipBytes).toBeLessThanOrEqual(baselineEntryGzipBytes)
+  for (const group of vendorGroups) expect(names).toContain(group)
 })
