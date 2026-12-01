@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { DemoBadge } from '@/components/demo-badge'
 import { AuthLayout } from '../components/auth-layout'
 import { ForgotPasswordForm } from './components/forgot-password-form'
 
@@ -15,7 +16,10 @@ export function ForgotPassword() {
     <AuthLayout>
       <Card className='gap-4'>
         <CardHeader>
-          <CardTitle className='text-lg tracking-tight'>找回密码</CardTitle>
+          <CardTitle className='flex items-center gap-2 text-lg tracking-tight'>
+            找回密码
+            <DemoBadge />
+          </CardTitle>
           <CardDescription>
             请输入注册邮箱，
             <br />

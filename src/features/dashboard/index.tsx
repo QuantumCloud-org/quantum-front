@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { DemoBadge } from '@/components/demo-badge'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { Analytics } from './components/analytics'
@@ -29,7 +30,10 @@ export function Dashboard() {
       {/* ===== Main ===== */}
       <Main>
         <div className='mb-2 flex items-center justify-between space-y-2'>
-          <h1 className='text-2xl font-bold tracking-tight'>仪表盘</h1>
+          <h1 className='flex items-center gap-2 text-2xl font-bold tracking-tight'>
+            仪表盘
+            <DemoBadge />
+          </h1>
           <div className='flex items-center space-x-2'>
             <Button>导出</Button>
           </div>

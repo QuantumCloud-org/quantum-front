@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { DemoBadge } from '@/components/demo-badge'
 import { AuthLayout } from '../components/auth-layout'
 import { SignUpForm } from './components/sign-up-form'
 
@@ -15,7 +16,10 @@ export function SignUp() {
     <AuthLayout>
       <Card className='gap-4'>
         <CardHeader>
-          <CardTitle className='text-lg tracking-tight'>创建账号</CardTitle>
+          <CardTitle className='flex items-center gap-2 text-lg tracking-tight'>
+            创建账号
+            <DemoBadge />
+          </CardTitle>
           <CardDescription>
             请输入邮箱和密码以创建账号。
             <br />

@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { DemoBadge } from '@/components/demo-badge'
 import { AuthLayout } from '../components/auth-layout'
 import { OtpForm } from './components/otp-form'
 
@@ -15,7 +16,10 @@ export function Otp() {
     <AuthLayout>
       <Card className='gap-4'>
         <CardHeader>
-          <CardTitle className='text-base tracking-tight'>双重验证</CardTitle>
+          <CardTitle className='flex items-center gap-2 text-base tracking-tight'>
+            双重验证
+            <DemoBadge />
+          </CardTitle>
           <CardDescription>
             请输入验证码。
             <br />

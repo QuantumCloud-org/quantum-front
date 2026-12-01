@@ -48,4 +48,13 @@ describe('project metadata', () => {
   test('package name is quantum-front', () => {
     expect(JSON.parse(read('package.json')).name).toBe('quantum-front')
   })
+
+  test.each([
+    'src/features/auth/sign-up/index.tsx',
+    'src/features/auth/otp/index.tsx',
+    'src/features/auth/forgot-password/index.tsx',
+    'src/features/dashboard/index.tsx',
+  ])('%s is marked as a demo', (path) => {
+    expect(read(path)).toContain('<DemoBadge')
+  })
 })
