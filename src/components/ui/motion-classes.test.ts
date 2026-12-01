@@ -50,6 +50,7 @@ describe('press feedback classes', () => {
       'group-enabled/switch:group-active/switch:scale-x-115'
     )
     expect(thumb.props.className).toContain('ease-spring')
+    expect(thumb.props.className).toContain('motion-reduce:scale-none')
   })
 
   test('checkbox scales to 0.92 and pops its check in', () => {
@@ -59,6 +60,18 @@ describe('press feedback classes', () => {
     expect(root.props.className).toContain('active:not-disabled:scale-92')
     expect(root.props.className).toContain('ease-spring')
     expect(indicator.props.className).toContain('starting:scale-50')
+  })
+
+  test('bulk actions toolbar uses motion tokens and skips hover scale under reduced motion', () => {
+    const text = readFileSync(
+      join(import.meta.dir, '../data-table/bulk-actions.tsx'),
+      'utf8'
+    )
+
+    expect(text).not.toContain('transition-all')
+    expect(text).not.toContain('duration-300')
+    expect(text).toContain('duration-base')
+    expect(text).toContain('motion-reduce:hover:scale-none')
   })
 
   test('ui components list transition properties explicitly', () => {
