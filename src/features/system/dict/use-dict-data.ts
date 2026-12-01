@@ -23,7 +23,7 @@ import { useDictDataPaging } from './use-dict-data-paging'
 
 type DictDataAccess = { canReadDetail: boolean; canListData: boolean }
 
-/** Dict data page query; keeps the previous page shown while the next loads. */
+/** Dict data page query; keeps the previous page shown while the next page of the same type loads. */
 export function dictDataPageQuery(
   params: DictDataListQuery | null,
   canListData: boolean
@@ -32,7 +32,13 @@ export function dictDataPageQuery(
     queryKey: queryKeys.dictData(params ?? undefined),
     queryFn: ({ signal }) => fetchDictDataPage(params!, signal),
     enabled: Boolean(params && canListData),
-    placeholderData: keepPreviousData,
+    // Only page/filter changes within one dict type reuse the previous rows;
+    // switching type must not show (and allow acting on) another type's items.
+    placeholderData: (previous, previousQuery) =>
+      (previousQuery?.queryKey[3] as DictDataListQuery | undefined)
+        ?.dictType === params?.dictType
+        ? keepPreviousData(previous)
+        : undefined,
   })
 }
 

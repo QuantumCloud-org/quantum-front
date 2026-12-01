@@ -18,3 +18,16 @@ test('dict data keeps the previous page while the next page loads', () => {
   expect(result.isPlaceholderData).toBe(true)
   expect(result.data).toEqual(firstPageData)
 })
+
+test('switching dict type does not show the previous type as placeholder', () => {
+  const client = new QueryClient()
+  const firstOptions = dictDataPageQuery(firstPage, true)
+  client.setQueryData(firstOptions.queryKey, firstPageData)
+  const observer = new QueryObserver(client, firstOptions)
+
+  observer.setOptions(dictDataPageQuery({ ...firstPage, dictType: 'b' }, true))
+  const result = observer.getCurrentResult()
+
+  expect(result.isPlaceholderData).toBe(false)
+  expect(result.data).toBeUndefined()
+})
