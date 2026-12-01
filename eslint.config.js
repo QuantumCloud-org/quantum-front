@@ -5,6 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig } from 'eslint/config'
 import { readdirSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import tseslint from 'typescript-eslint'
 
 // monitor/system group independent features one level deeper.
@@ -81,12 +82,61 @@ const featureBoundaries = features.map((feature) => {
 })
 
 // Group root files (monitor/log-clean.ts) may only import their group root.
-const groupRootBoundaries = [...featureGroups].map((group) =>
-  featureRestriction(
+// Group root tests are integration tests spanning the group's sub-features.
+const groupRootBoundaries = [...featureGroups].map((group) => ({
+  ...featureRestriction(
     [`src/features/${group}/*.{ts,tsx}`],
     groupRootRegex(group) ?? '$'
-  )
-)
+  ),
+  ignores: [`src/features/${group}/*.test.{ts,tsx}`],
+}))
+
+const featureSet = new Set(features)
+
+// Feature owning a src-relative path: `system/dept` for sub-feature files,
+// `monitor` for group root files, null outside src/features.
+function featureOwner(path) {
+  const [src, root, first, second] = path.split('/')
+  if (src !== 'src' || root !== 'features' || !first) return null
+  if (!featureGroups.has(first)) return first
+  return featureSet.has(`${first}/${second}`) ? `${first}/${second}` : first
+}
+
+// no-restricted-imports only sees the import string, so `../dept/api` slips
+// past the alias patterns; resolve relative imports against the file instead.
+const noRelativeCrossFeature = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    const fileOwner = featureOwner(
+      relative(import.meta.dirname, context.filename)
+    )
+    function check(node) {
+      const source = node.source?.value
+      if (!fileOwner || typeof source !== 'string' || !source.startsWith('.')) {
+        return
+      }
+      const target = relative(
+        import.meta.dirname,
+        join(dirname(context.filename), source)
+      )
+      const targetOwner = featureOwner(target)
+      if (
+        targetOwner === null ||
+        targetOwner === fileOwner ||
+        targetOwner === fileOwner.split('/')[0]
+      ) {
+        return
+      }
+      context.report({ node: node.source, message: crossFeatureMessage })
+    }
+    return {
+      ImportDeclaration: check,
+      ExportNamedDeclaration: check,
+      ExportAllDeclaration: check,
+      ImportExpression: check,
+    }
+  },
+}
 
 export default defineConfig(
   { ignores: ['dist', '.npm-cache', '.tmp', 'src/components/ui'] },
@@ -156,6 +206,15 @@ export default defineConfig(
   },
   ...featureBoundaries,
   ...groupRootBoundaries,
+  {
+    files: ['src/features/**/*.{ts,tsx}'],
+    plugins: {
+      boundaries: {
+        rules: { 'no-relative-cross-feature': noRelativeCrossFeature },
+      },
+    },
+    rules: { 'boundaries/no-relative-cross-feature': 'error' },
+  },
   {
     files: [
       'src/lib/**/*.{ts,tsx}',

@@ -8,7 +8,10 @@ const eslint = new ESLint({ cwd: process.cwd() })
 async function restrictedImportMessages(filePath: string, code: string) {
   const [result] = await eslint.lintText(code, { filePath })
   return result.messages.filter(
-    (message) => message.fatal || message.ruleId === 'no-restricted-imports'
+    (message) =>
+      message.fatal ||
+      message.ruleId === 'no-restricted-imports' ||
+      message.ruleId === 'boundaries/no-relative-cross-feature'
   )
 }
 
@@ -49,6 +52,29 @@ describe('layer boundaries', () => {
     )
 
     expect(messages).toHaveLength(1)
+  })
+
+  test.each([
+    ['src/features/system/role/api.ts', '../dept/api'],
+    ['src/features/system/user/components/users-columns.tsx', '../../role/api'],
+    ['src/features/monitor/log-clean.ts', './online/api'],
+    ['src/features/monitor/log-clean.ts', './online'],
+    ['src/features/dashboard/index.tsx', '../settings'],
+    ['src/features/monitor/cache/index.tsx', '../../system/dept/api'],
+  ])('%s cannot reach another feature via %s', async (filePath, source) => {
+    const code = `export * from '${source}'\n`
+    expect(await restrictedImportMessages(filePath, code)).toHaveLength(1)
+  })
+
+  test.each([
+    ['src/features/system/user/components/users-columns.tsx', '../model'],
+    ['src/features/system/role/api.ts', './model'],
+    ['src/features/monitor/oper-log/index.tsx', '../log-clean'],
+    ['src/features/monitor/log-clean.ts', './log-clean'],
+    ['src/features/dashboard/index.tsx', './components/overview'],
+  ])('%s may import %s within its feature', async (filePath, source) => {
+    const code = `export * from '${source}'\n`
+    expect(await restrictedImportMessages(filePath, code)).toHaveLength(0)
   })
 
   test.each([

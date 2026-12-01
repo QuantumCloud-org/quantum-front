@@ -22,10 +22,12 @@ import type { AuthUser } from '@/types/auth'
  * `admin` role / `*:*:*` permission, which would blanket-pass every guard and
  * defeat the purpose of exercising the real permission branches (see
  * compound/2026-07-06-learning-templates-replicate-fixed-vulnerabilities). The
- * permission list is therefore explicit and scoped to exactly what the demoed
- * `system/user` page needs — including `system:dept:treeselect` for the
- * associated department dropdown, so the "associated action requires its own
- * permission" branch is actually covered.
+ * permission list is therefore explicit and deliberately partial for the
+ * demoed `system/user` page: it grants listing, status changes and deletion,
+ * while create and edit stay hidden because `system:role:query` is missing
+ * (`system:dept:treeselect` alone does not unlock them), and reset password,
+ * import and export are not granted. That keeps the "associated action
+ * requires its own permission" branch visibly covered.
  */
 export const MOCK_DEMO_USER: AuthUser = {
   id: '900001',

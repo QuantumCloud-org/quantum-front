@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { buildDeptFormDefaults } from './dept/model'
+import { buildDeptFormDefaults } from '@/features/system/dept/model'
+import { buildMenuFormDefaults } from '@/features/system/menu/model'
 import { editFormValues } from './edit-form-values'
-import { buildMenuFormDefaults } from './menu/model'
 
 const loaded = buildMenuFormDefaults({
   menuId: '7',
