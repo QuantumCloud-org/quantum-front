@@ -20,7 +20,11 @@ const authUserSchema = z.looseObject({
   roles: z.array(z.string()).default([]),
   permissions: z.array(z.string()).default([]),
   canClearAuditLogs: z.boolean().default(false),
+  pwdResetRequired: z.boolean().optional(),
 })
+
+/** The `/auth/info` user plus whether an admin-set password must be changed first. */
+export type SessionUser = AuthUser & { pwdResetRequired?: boolean }
 
 /**
  * Validates an `/auth/info` payload at the network trust boundary.
@@ -30,10 +34,10 @@ const authUserSchema = z.looseObject({
  * @throws {z.ZodError} When the payload is absent or lacks an identity, so the
  * caller fails closed instead of proceeding with a null user.
  */
-export function parseAuthUser(payload: unknown): AuthUser {
+export function parseAuthUser(payload: unknown): SessionUser {
   // Safe: the schema enforces every field AuthUser requires, and looseObject
   // preserves the optional ones the backend sends verbatim.
-  return authUserSchema.parse(payload) as AuthUser
+  return authUserSchema.parse(payload) as SessionUser
 }
 
 export async function fetchCaptcha() {
@@ -44,7 +48,9 @@ export async function loginByPassword(payload: LoginCommand) {
   return unwrap(apiClient.post<ApiResult<LoginPayload>>('/auth/login', payload))
 }
 
-export async function fetchCurrentUser(signal?: AbortSignal) {
+export async function fetchCurrentUser(
+  signal?: AbortSignal
+): Promise<SessionUser> {
   // Bare import.meta.env comparison (not a helper call) so a production build —
   // where vite pins the flag to 'false' — folds this to `if (false)` and
   // tree-shakes MOCK_DEMO_USER + fixtures out of the bundle. See src/lib/mock.

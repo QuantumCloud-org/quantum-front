@@ -28,6 +28,7 @@ const CAPTCHA_PATH = '/auth/captcha'
 const LOGIN_PATH = '/auth/login'
 const REFRESH_PATH = '/auth/refresh'
 const LOGOUT_PATH = '/auth/logout'
+const PASSWORD_CHANGE_REQUIRED = 40301
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -69,6 +70,18 @@ function isPublicAuthEndpoint(path: string) {
     path.endsWith(CAPTCHA_PATH) ||
     path.endsWith(LOGIN_PATH) ||
     path.endsWith(REFRESH_PATH)
+  )
+}
+
+/** Detects the backend's forced password change rejection (HTTP 403, code 40301). */
+function isPasswordChangeRequired(error: AxiosError) {
+  const body: unknown = error.response?.data
+  return (
+    error.response?.status === 403 &&
+    !!body &&
+    typeof body === 'object' &&
+    'code' in body &&
+    body.code === PASSWORD_CHANGE_REQUIRED
   )
 }
 
@@ -276,6 +289,11 @@ apiClient.interceptors.response.use(
     const config = error.config
     const attempt = config?.authAttempt
     if (attempt) assertCurrentSession(attempt.generation)
+    if (isPasswordChangeRequired(error)) {
+      // The session stays valid; routes redirect to the change page on this flag.
+      useAuthStore.getState().setPasswordChangeRequired(true)
+      throw error
+    }
     if (
       !config ||
       !attempt ||

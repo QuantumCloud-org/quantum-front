@@ -1,7 +1,11 @@
 import { isAxiosError } from 'axios'
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import {
+  CHANGE_PASSWORD_PATH,
+  mustRedirectToPasswordChange,
+} from '@/app/auth/password-change-guard'
 import { bootstrapAuthSession } from '@/app/auth/session'
-import { AuthenticatedLayout } from '@/app/layout/authenticated-layout'
+import { AuthenticatedRoute } from '@/app/layout/authenticated-route'
 import { navigationQueryOptions } from '@/app/navigation/api'
 import { useAuthStore } from '@/stores/auth-store'
 import { getApiErrorMessage } from '@/lib/api-error'
@@ -39,9 +43,23 @@ export const Route = createFileRoute('/_authenticated')({
       }
     }
 
-    await context.queryClient.ensureQueryData(
-      navigationQueryOptions(useAuthStore.getState().sessionGeneration)
-    )
+    if (mustRedirectToPasswordChange(location.pathname)) {
+      throw redirect({ to: CHANGE_PASSWORD_PATH, replace: true })
+    }
+    // The forced change page renders without the menu, which the backend rejects.
+    if (useAuthStore.getState().passwordChangeRequired) return
+
+    try {
+      await context.queryClient.ensureQueryData(
+        navigationQueryOptions(useAuthStore.getState().sessionGeneration)
+      )
+    } catch (error) {
+      // A 40301 from the menu request marks the session mid-flight.
+      if (mustRedirectToPasswordChange(location.pathname)) {
+        throw redirect({ to: CHANGE_PASSWORD_PATH, replace: true })
+      }
+      throw error
+    }
   },
-  component: AuthenticatedLayout,
+  component: AuthenticatedRoute,
 })

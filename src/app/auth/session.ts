@@ -37,6 +37,9 @@ async function restoreSession(generation: number) {
   const user = await fetchCurrentUser()
   assertCurrentSession(generation)
   useAuthStore.getState().setUser(user)
+  useAuthStore
+    .getState()
+    .setPasswordChangeRequired(user.pwdResetRequired === true)
   return user
 }
 

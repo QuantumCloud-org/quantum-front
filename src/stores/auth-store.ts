@@ -18,8 +18,10 @@ type AuthState = PersistedAuthState & {
   sessionId: string
   user: AuthUser | null
   sessionGeneration: number
+  passwordChangeRequired: boolean
   setAccessToken: (token: string, sessionId: string) => void
   setUser: (user: AuthUser) => void
+  setPasswordChangeRequired: (required: boolean) => void
   ensureDeviceId: () => string
   reset: () => void
 }
@@ -70,9 +72,12 @@ export const useAuthStore = create<AuthState>()(
       sessionId: '',
       user: null,
       sessionGeneration: 0,
+      passwordChangeRequired: false,
       setAccessToken: (token, sessionId) =>
         set({ accessToken: stripBearerPrefix(token), sessionId }),
       setUser: (user) => set({ user }),
+      setPasswordChangeRequired: (required) =>
+        set({ passwordChangeRequired: required }),
       ensureDeviceId: () => {
         const existingDeviceId = get().deviceId
         if (existingDeviceId) return existingDeviceId
@@ -87,6 +92,7 @@ export const useAuthStore = create<AuthState>()(
           sessionId: '',
           user: null,
           sessionGeneration: state.sessionGeneration + 1,
+          passwordChangeRequired: false,
         })),
     }),
     {
