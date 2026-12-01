@@ -1,8 +1,8 @@
 import { Outlet, useLocation } from '@tanstack/react-router'
+import { Header } from '@/app/layout/header'
+import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { Separator } from '@/components/ui/separator'
-import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 
 const settingsPageMeta = {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { SignOutDialog } from '@/app/layout/sign-out-dialog'
 import { buildNavigationUser } from '@/app/navigation/registry'
 import { Check, Laptop, Moon, Settings2, Sun } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
@@ -22,7 +23,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { profileDropdownSettingsItems } from '@/components/profile-dropdown-settings-items'
-import { SignOutDialog } from '@/components/sign-out-dialog'
 
 export function ProfileDropdown() {
   const authUser = useAuthStore((state) => state.user)

@@ -2,8 +2,8 @@
  * Local demo mock rule.
  *
  * When `VITE_FEATURE_MOCK=true` is passed to `bun run dev`, the auth/session and
- * menu-router network egress is short-circuited to the fixtures in this
- * directory, so a generated page can be driven end-to-end without a live
+ * menu-router network egress is short-circuited to the fixtures in
+ * `src/app/mock`, so a generated page can be driven end-to-end without a live
  * backend. The flag is injected by vite.config from the shell env (never a
  * committed .env file — see the G4 gate) and is force-pinned to 'false' in
  * production builds.

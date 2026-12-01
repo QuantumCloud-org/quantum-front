@@ -133,7 +133,7 @@ export function warnOnUnpairedMockRoutes(): void {
       `[mock] menu fixture references component(s) not registered in ` +
         `page-registry: ${orphans.join(', ')}. The paired entity module was ` +
         `likely rolled back — regenerate it (scaffold-page-gen) or update ` +
-        `src/lib/mock/session-fixtures.ts. The demo page will 404 until then.`
+        `src/app/mock/session-fixtures.ts. The demo page will 404 until then.`
     )
   }
 }

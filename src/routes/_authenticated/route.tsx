@@ -1,12 +1,12 @@
 import { isAxiosError } from 'axios'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { bootstrapAuthSession } from '@/app/auth/session'
+import { AuthenticatedLayout } from '@/app/layout/authenticated-layout'
 import { navigationQueryOptions } from '@/app/navigation/api'
 import { useAuthStore } from '@/stores/auth-store'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { SessionClosedError } from '@/lib/http'
 import { sanitizeRedirect } from '@/lib/sanitize-redirect'
-import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
 
 export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async ({ context, location }) => {

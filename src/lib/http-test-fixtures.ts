@@ -26,6 +26,18 @@ export function reply(
       )
 }
 
+/** Creates a failed-request error carrying the given HTTP status and body. */
+export function apiError(status: number, data: unknown = null) {
+  const config = { headers: new AxiosHeaders() }
+  return new AxiosError('测试响应', undefined, config, undefined, {
+    config,
+    status,
+    statusText: String(status),
+    data,
+    headers: {},
+  })
+}
+
 export function gate() {
   let release!: () => void
   const wait = new Promise<void>((resolve) => {

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { isAxiosError } from 'axios'
 import type { ApiResult } from '@/types/api'
+import { isApiError } from '@/lib/api-error'
 import { getRecord } from '@/lib/api-normalize'
 import { apiClient } from '@/lib/http'
 import { buildUserListQuery, type UserManagementSearch } from './model'
@@ -43,7 +43,7 @@ export async function importUsers(file: File, updateSupport: boolean) {
     throw new Error(result.message || '导入失败，请检查文件后重试。')
   } catch (error) {
     if (
-      isAxiosError<ApiResult<unknown>>(error) &&
+      isApiError<ApiResult<unknown>>(error) &&
       error.response?.status === 400
     ) {
       const rows = readImportRows(error.response.data)
@@ -74,7 +74,7 @@ export async function exportUsers(search: Partial<UserManagementSearch>) {
       responseType: 'blob',
     })
     .catch((error: unknown) => {
-      const blob = isAxiosError<Blob>(error) ? error.response?.data : undefined
+      const blob = isApiError<Blob>(error) ? error.response?.data : undefined
       if (blob instanceof Blob && blob.type.includes('json'))
         return throwExportError(blob)
       throw error

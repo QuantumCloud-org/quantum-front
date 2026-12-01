@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { queryOptions } from '@tanstack/react-query'
+import { MOCK_DEMO_USER } from '@/app/mock/session-fixtures'
 import type { ApiResult } from '@/types/api'
 import type {
   AuthUser,
@@ -8,7 +9,6 @@ import type {
   LoginPayload,
 } from '@/types/auth'
 import { apiClient, unwrap } from '@/lib/http'
-import { MOCK_DEMO_USER } from '@/lib/mock/session-fixtures'
 import { queryKeys } from '@/lib/query-keys'
 
 // Only the fields the authorization path depends on. Loose so every other

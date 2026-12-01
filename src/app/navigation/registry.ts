@@ -1,13 +1,18 @@
 import { hasAccess } from '@/app/auth/access'
 import type { AuthUser } from '@/types/auth'
 import { LayoutDashboard } from 'lucide-react'
-import type { NavGroup, NavItem, NavLink } from '@/components/layout/types'
 import { normalizeBackendIconName } from './icon-registry'
 import {
   getBackendPageByComponent,
   getBackendPageByPath,
 } from './page-registry'
-import type { BackendMenuRouter, BreadcrumbConfig } from './types'
+import type {
+  BackendMenuRouter,
+  BreadcrumbConfig,
+  NavGroup,
+  NavItem,
+  NavLink,
+} from './types'
 
 const DEFAULT_AVATAR = '/avatars/01.png'
 

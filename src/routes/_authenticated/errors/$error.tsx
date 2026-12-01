@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Header } from '@/components/layout/header'
-import { ProfileDropdown } from '@/components/profile-dropdown'
+import { Header } from '@/app/layout/header'
+import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { Search } from '@/components/search'
 import { ForbiddenError } from '@/features/errors/forbidden'
 import { GeneralError } from '@/features/errors/general-error'

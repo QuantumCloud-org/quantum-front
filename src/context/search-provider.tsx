@@ -8,7 +8,7 @@ import {
 } from 'react'
 
 const CommandMenu = lazy(async () => ({
-  default: (await import('@/components/command-menu')).CommandMenu,
+  default: (await import('@/app/layout/command-menu')).CommandMenu,
 }))
 
 type SearchContextType = {

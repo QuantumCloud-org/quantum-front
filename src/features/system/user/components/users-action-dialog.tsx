@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { deptTreeSelectQueryOptions } from '@/lib/queries/dept-tree-select'
 import { queryKeys } from '@/lib/query-keys'
 import { Button } from '@/components/ui/button'
 import {
@@ -30,7 +31,6 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { PasswordInput } from '@/components/password-input'
 import { SelectDropdown } from '@/components/select-dropdown'
-import { deptTreeSelectQueryOptions } from '@/features/system/dept/api'
 import {
   createUser,
   fetchAllRoles,
@@ -41,12 +41,12 @@ import {
 import { userSexOptions } from '../data/data'
 import { type User, type UserEditDetail } from '../data/schema'
 import { flattenDeptOptions, type FlattenOption } from '../model'
+import { UserUsernameField } from './user-username-field'
 import {
   buildUserActionDefaultValues,
   userActionFormSchema,
   type UserActionForm,
 } from './users-action-dialog-form'
-import { UserUsernameField } from './user-username-field'
 import { UsersRoleMultiSelect } from './users-role-multi-select'
 
 type UserActionDialogProps = {
@@ -296,7 +296,10 @@ export function UsersActionDialog({
                 className='space-y-4 px-0.5'
               >
                 <div className='grid gap-4 md:grid-cols-2'>
-                  <UserUsernameField control={form.control} disabled={isSaving} />
+                  <UserUsernameField
+                    control={form.control}
+                    disabled={isSaving}
+                  />
                   <FormField
                     control={form.control}
                     name='nickname'

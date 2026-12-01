@@ -1,5 +1,7 @@
 import { startTransition, useState } from 'react'
 import { queryOptions, useQuery } from '@tanstack/react-query'
+import { Header } from '@/app/layout/header'
+import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { Database, RefreshCw, Server, ShieldCheck } from 'lucide-react'
 import {
   Bar,
@@ -31,9 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { fetchCacheDetail, fetchCacheStats } from './api'
 import { buildCacheOverview, parseHitRate, type CacheStat } from './model'

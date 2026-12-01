@@ -8,6 +8,8 @@ import {
 } from '@tanstack/react-query'
 import { type ColumnDef, useTable } from '@tanstack/react-table'
 import { useAccess } from '@/app/auth/access'
+import { Header } from '@/app/layout/header'
+import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { RefreshCw, Trash2, Upload as UploadIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { getApiErrorMessage } from '@/lib/api-error'
@@ -28,9 +30,7 @@ import {
   serverTableFeatures,
   type ServerTableFeatures,
 } from '@/components/data-table/server-table-features'
-import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { deleteFiles, fetchBlob, fetchFilePage } from './api'
 import { FilePreviewDialog } from './components/file-preview-dialog'

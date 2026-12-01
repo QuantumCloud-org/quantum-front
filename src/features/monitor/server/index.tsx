@@ -1,4 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
+import { Header } from '@/app/layout/header'
+import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { Activity, Database, HardDrive, RefreshCw, Server } from 'lucide-react'
 import {
   Bar,
@@ -30,9 +32,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { fetchServerInfo } from './api'
 import { buildServerOverview, toUsageChartData } from './model'

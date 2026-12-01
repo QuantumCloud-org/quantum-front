@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { AxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ApiResult } from '@/types/api'
+import { isApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -78,7 +78,7 @@ export function DictTypeDialog({
       await onSubmit(values)
       onOpenChange(false)
     } catch (error) {
-      if (error instanceof AxiosError) {
+      if (isApiError(error)) {
         const message = (error.response?.data as ApiResult<unknown> | undefined)
           ?.message
         const { fieldErrors, generalErrors } =

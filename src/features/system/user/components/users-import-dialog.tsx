@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { isAxiosError } from 'axios'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@/types/api'
+import { isApiError } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -69,7 +69,7 @@ export function UsersImportDialog({ onClose }: { onClose: () => void }) {
       }
     },
     onError: (error) => {
-      const serverMessage = isAxiosError<ApiResult<unknown>>(error)
+      const serverMessage = isApiError<ApiResult<unknown>>(error)
         ? error.response?.data?.message
         : error.message
       setErrorMessage(serverMessage || '导入失败，请检查文件后重试。')

@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { deptTreeSelectQueryOptions } from '@/lib/queries/dept-tree-select'
 import { queryKeys } from '@/lib/query-keys'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,7 +20,6 @@ import {
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SelectDropdown } from '@/components/select-dropdown'
-import { deptTreeSelectQueryOptions } from '@/features/system/dept/api'
 import { fetchRoleDeptIds, updateRoleDataScope } from '../api'
 import { roleDataScopeOptions, type Role, type RoleDataScope } from '../model'
 import { CheckableTree } from './roles-checkable-tree'

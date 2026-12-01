@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import type { AxiosError } from 'axios'
 import {
   queryOptions,
   keepPreviousData,
@@ -8,18 +7,18 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { useAccess } from '@/app/auth/access'
-import type { ApiResult } from '@/types/api'
+import { Header } from '@/app/layout/header'
+import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { BookOpenText, Plus, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
+import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { SelectDropdown } from '@/components/select-dropdown'
 import {
@@ -197,9 +196,7 @@ export function DictManagementPage() {
       })
     },
     onError: (error) => {
-      const message = (error as AxiosError<ApiResult<unknown>>)?.response?.data
-        ?.message
-      toast.error(message || '删除字典分组失败，请重试。')
+      toast.error(getApiErrorMessage(error, '删除字典分组失败，请重试。'))
     },
   })
 
@@ -244,9 +241,7 @@ export function DictManagementPage() {
       })
     },
     onError: (error) => {
-      const message = (error as AxiosError<ApiResult<unknown>>)?.response?.data
-        ?.message
-      toast.error(message || '删除字典项失败，请重试。')
+      toast.error(getApiErrorMessage(error, '删除字典项失败，请重试。'))
     },
   })
 

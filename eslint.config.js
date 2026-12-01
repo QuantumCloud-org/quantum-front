@@ -4,7 +4,47 @@ import pluginQuery from '@tanstack/eslint-plugin-query'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig } from 'eslint/config'
+import { readdirSync } from 'node:fs'
 import tseslint from 'typescript-eslint'
+
+// monitor/system group independent features one level deeper.
+const featureGroups = new Set(['monitor', 'system'])
+
+function listDirs(path) {
+  return readdirSync(new URL(path, import.meta.url), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+}
+
+const features = listDirs('./src/features/').flatMap((name) =>
+  featureGroups.has(name)
+    ? listDirs(`./src/features/${name}/`).map((sub) => `${name}/${sub}`)
+    : [name]
+)
+
+const axiosRestriction = {
+  name: 'axios',
+  message: 'Use the error helpers and types exported from @/lib instead.',
+}
+
+const featureBoundaries = features.map((feature) => ({
+  files: [`src/features/${feature}/**/*.{ts,tsx}`],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [axiosRestriction],
+        patterns: [
+          {
+            regex: `^@/features/(?!${feature}(/|$))`,
+            message:
+              'Features must not import other features; lift shared code to @/lib or @/app.',
+          },
+        ],
+      },
+    ],
+  },
+}))
 
 export default defineConfig(
   { ignores: ['dist', '.npm-cache', '.tmp', 'src/components/ui'] },
@@ -64,6 +104,34 @@ export default defineConfig(
       ],
       // Prevent duplicate imports from the same module
       'no-duplicate-imports': 'error',
+    },
+  },
+  {
+    files: ['src/features/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [axiosRestriction] }],
+    },
+  },
+  ...featureBoundaries,
+  {
+    files: [
+      'src/lib/**/*.{ts,tsx}',
+      'src/components/**/*.{ts,tsx}',
+      'src/hooks/**/*.{ts,tsx}',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/app', '@/app/**', '@/features', '@/features/**'],
+              message:
+                'Shared layers must not depend on @/app or @/features; inject via props or move the module.',
+            },
+          ],
+        },
+      ],
     },
   }
 )

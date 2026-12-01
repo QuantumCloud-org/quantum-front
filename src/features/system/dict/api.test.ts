@@ -1,4 +1,3 @@
-import { AxiosError } from 'axios'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { apiClient } from '@/lib/http'
 import { reply } from '@/lib/http-test-fixtures'
@@ -140,6 +139,8 @@ describe('字典接口', () => {
       version: '3',
     })
     await expect(fetchDictDataDetail('404')).resolves.toBeNull()
-    await expect(fetchDictTypeDetail('403')).rejects.toBeInstanceOf(AxiosError)
+    await expect(fetchDictTypeDetail('403')).rejects.toMatchObject({
+      response: { status: 403 },
+    })
   })
 })

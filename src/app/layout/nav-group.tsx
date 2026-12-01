@@ -1,6 +1,13 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import {
+  type NavigationIcon,
+  type NavCollapsible,
+  type NavItem,
+  type NavLink,
+  type NavGroup as NavGroupProps,
+} from '@/app/navigation/types'
+import {
   BadgeCheck,
   BookOpenText,
   ChevronRight,
@@ -17,11 +24,20 @@ import {
   UsersRound,
   type LucideIcon,
 } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import {
   SidebarGroup,
   SidebarMenu,
@@ -32,22 +48,6 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { Badge } from '../ui/badge'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu'
-import {
-  type NavigationIcon,
-  type NavCollapsible,
-  type NavItem,
-  type NavLink,
-  type NavGroup as NavGroupProps,
-} from './types'
 
 export function NavGroup({ items }: NavGroupProps) {
   const { state, isMobile } = useSidebar()

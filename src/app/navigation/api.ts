@@ -1,10 +1,10 @@
 import { queryOptions } from '@tanstack/react-query'
-import type { ApiResult } from '@/types/api'
-import { apiClient, unwrap } from '@/lib/http'
 import {
   MOCK_MENU_ROUTERS,
   warnOnUnpairedMockRoutes,
-} from '@/lib/mock/session-fixtures'
+} from '@/app/mock/session-fixtures'
+import type { ApiResult } from '@/types/api'
+import { apiClient, unwrap } from '@/lib/http'
 import { queryKeys } from '@/lib/query-keys'
 import type { BackendMenuRouter } from './types'
 

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { AxiosError } from 'axios'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -8,9 +7,12 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+import { Header } from '@/app/layout/header'
+import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import type { ApiResult } from '@/types/api'
 import { FolderPlus, Save, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { isApiError } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -27,9 +29,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TreeView } from '@/components/ui/tree-view'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { SelectDropdown } from '@/components/select-dropdown'
 import {
@@ -239,7 +239,7 @@ export function DepartmentManagementPage() {
   )
 
   function handleSaveError(error: unknown) {
-    if (error instanceof AxiosError) {
+    if (isApiError(error)) {
       const responseData = error.response?.data as
         ApiResult<unknown> | undefined
       const { fieldErrors, generalErrors } = extractDeptServerErrors(
@@ -366,7 +366,11 @@ export function DepartmentManagementPage() {
         return
       }
 
-      if (values.id !== resolvedSelectedDeptId || !values.id || !values.version) {
+      if (
+        values.id !== resolvedSelectedDeptId ||
+        !values.id ||
+        !values.version
+      ) {
         setSubmitError('部门信息缺失，请刷新后重试。')
         return
       }
@@ -631,7 +635,8 @@ export function DepartmentManagementPage() {
                                 <Input
                                   placeholder={
                                     !isCreating
-                                      ? (deptDetailQuery.data?.phone ?? '请输入 11 位手机号')
+                                      ? (deptDetailQuery.data?.phone ??
+                                        '请输入 11 位手机号')
                                       : '请输入 11 位手机号'
                                   }
                                   disabled={isSaving}
@@ -653,7 +658,8 @@ export function DepartmentManagementPage() {
                                 <Input
                                   placeholder={
                                     !isCreating
-                                      ? (deptDetailQuery.data?.email ?? 'name@example.com')
+                                      ? (deptDetailQuery.data?.email ??
+                                        'name@example.com')
                                       : 'name@example.com'
                                   }
                                   disabled={isSaving}

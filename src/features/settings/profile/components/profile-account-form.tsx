@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { z } from 'zod'
-import { AxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -22,6 +21,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
+import { isApiError } from '@/lib/api-error'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -265,7 +265,7 @@ export function ProfileAccountForm() {
       setIsEditing(false)
       toast.success('个人资料已更新。')
     } catch (error) {
-      if (error instanceof AxiosError) {
+      if (isApiError(error)) {
         const responseData = error.response?.data as
           ApiResult<unknown> | undefined
         const { fieldErrors, generalErrors } = extractProfileServerErrors(

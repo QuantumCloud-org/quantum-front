@@ -1,5 +1,5 @@
-import { isAxiosError } from 'axios'
 import type { ApiResult } from '@/types/api'
+import { isApiError } from '@/lib/api-error'
 import { getRecord } from '@/lib/api-normalize'
 import { apiClient, unwrap } from '@/lib/http'
 import { toId } from '@/lib/ids'
@@ -200,7 +200,7 @@ async function fetchDictDetail<T>(
     const data = await unwrap(apiClient.get<ApiResult<unknown>>(path))
     return data == null ? null : normalize(data)
   } catch (error) {
-    if (isAxiosError(error) && error.response?.status === 404) return null
+    if (isApiError(error) && error.response?.status === 404) return null
     throw error
   }
 }

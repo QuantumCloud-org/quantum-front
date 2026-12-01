@@ -1,7 +1,6 @@
-import { isAxiosError } from 'axios'
 import type { ApiResult } from '@/types/api'
 import type { AuthUser } from '@/types/auth'
-import { getApiErrorMessage } from '@/lib/api-error'
+import { getApiErrorMessage, isApiError } from '@/lib/api-error'
 
 /** Checks the authority returned by the current-user endpoint. */
 export function logCleanAccess(
@@ -12,7 +11,7 @@ export function logCleanAccess(
 
 /** Gives a user-facing explanation when log cleanup is denied. */
 export function getLogCleanError(error: unknown) {
-  const response = isAxiosError<ApiResult<unknown>>(error)
+  const response = isApiError<ApiResult<unknown>>(error)
     ? error.response
     : undefined
   if (response?.status === 403 || response?.data?.code === 403) {

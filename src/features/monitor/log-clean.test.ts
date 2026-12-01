@@ -1,6 +1,6 @@
-import { AxiosError, AxiosHeaders } from 'axios'
 import { parseAuthUser } from '@/app/auth/api'
 import { describe, expect, test } from 'bun:test'
+import { apiError } from '@/lib/http-test-fixtures'
 import { getLogCleanError, logCleanAccess } from './log-clean'
 
 describe('日志清空', () => {
@@ -25,13 +25,7 @@ describe('日志清空', () => {
   })
 
   test('403 给出联系超管的提示', () => {
-    const error = new AxiosError('Forbidden', undefined, undefined, undefined, {
-      config: { headers: new AxiosHeaders() },
-      data: { message: '原始权限异常' },
-      headers: {},
-      status: 403,
-      statusText: 'Forbidden',
-    })
+    const error = apiError(403, { message: '原始权限异常' })
     expect(getLogCleanError(error)).toBe(
       '只有超级管理员可以清空日志，请联系超级管理员。'
     )
