@@ -43,3 +43,9 @@ describe('env configuration', () => {
     expect(offenders).toEqual([])
   })
 })
+
+describe('project metadata', () => {
+  test('package name is quantum-front', () => {
+    expect(JSON.parse(read('package.json')).name).toBe('quantum-front')
+  })
+})
