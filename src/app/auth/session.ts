@@ -99,6 +99,12 @@ export async function loginWithPassword(
   }
 }
 
+/** Drops the local session the backend revoked after a password change, in every tab. */
+export function endPasswordChangedSession() {
+  endSession()
+  publishSessionId('')
+}
+
 /** Clears the captured session after its logout request finishes. */
 export function logoutSession() {
   const { sessionGeneration } = useAuthStore.getState()

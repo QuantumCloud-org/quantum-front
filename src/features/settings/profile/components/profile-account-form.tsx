@@ -3,11 +3,13 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { currentUserQueryOptions, updateProfile } from '@/app/auth/api'
 import type { ApiResult } from '@/types/api'
 import {
   Building2,
   CalendarClock,
+  KeyRound,
   Mail,
   MapPin,
   Network,
@@ -352,10 +354,18 @@ export function ProfileAccountForm() {
                   </Button>
                 </>
               ) : (
-                <Button onClick={handleStartEdit}>
-                  <PencilLine />
-                  编辑资料
-                </Button>
+                <>
+                  <Button variant='outline' asChild>
+                    <Link to='/settings/password'>
+                      <KeyRound />
+                      修改密码
+                    </Link>
+                  </Button>
+                  <Button onClick={handleStartEdit}>
+                    <PencilLine />
+                    编辑资料
+                  </Button>
+                </>
               )}
             </div>
           </CardAction>

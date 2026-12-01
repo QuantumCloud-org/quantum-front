@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ChangePasswordForm } from './change-password-form'
 
 export function ForcedPasswordChange() {
   const [open, setOpen] = useDialogState()
@@ -17,7 +18,9 @@ export function ForcedPasswordChange() {
             退出登录
           </Button>
         </CardHeader>
-        <CardContent />
+        <CardContent>
+          <ChangePasswordForm />
+        </CardContent>
       </Card>
       <SignOutDialog open={!!open} onOpenChange={setOpen} />
     </div>

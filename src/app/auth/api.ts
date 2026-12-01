@@ -90,3 +90,15 @@ export interface UpdateProfileCommand {
 export async function updateProfile(payload: UpdateProfileCommand) {
   return unwrap(apiClient.put<ApiResult<null>>('/auth/info', payload))
 }
+
+export interface ChangePasswordCommand {
+  oldPassword: string
+  newPassword: string
+}
+
+/** On success the backend revokes every session of the user, this one included. */
+export async function changeOwnPassword(payload: ChangePasswordCommand) {
+  return unwrap(
+    apiClient.put<ApiResult<null>>('/system/user/profile/password', payload)
+  )
+}
