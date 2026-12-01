@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "run": "7e366973-baa1-4fc1-af05-9b6748e6e28c",
+  "scope": "implementation",
+  "base_commit": "e34cb0c",
+  "tree_sha": "d6a5667cde91571f2da41d84a23a773f2eb45e94",
+  "ignore": [],
+  "packet_sha": "dd2ad361a4663a685aa5f52271671eab6ac74739b55ed09f54a024b7c674c279",
+  "ac_sha": "1c1948b7d38cd95e57b16ee51a87ff2945ba72c8baa130d1066d7e8db539550e",
+  "output_sha": "d9e9d1a1aeee33206bdc9e5425232d0f6ac712fa76ddd0e7edf3892efc67c762",
+  "verdict": "CONCERNS",
+  "findings": [
+    {
+      "sev": "P2",
+      "loc": "src/components/ui/sidebar.tsx:479",
+      "text": "SidebarMenuButton puts `ease-spring` (a linear() curve that overshoots by about 4.5%) on `transition-[width,height,padding,scale]`, so the spring also drives layout properties. To reproduce, set collapsible=icon and toggle the sidebar. On collapse, width goes from w-full (about 239px) to `size-8!` (32px) and undershoots to about 23px, so overflow-hidden briefly clips the 16px icon. On expand, the width overshoots the container by about 9px, which can briefly show a horizontal scrollbar in SidebarContent (overflow-auto). With size=lg, height goes 48 to 32 and undershoots, which shifts the items below. The sidebar-gap and container use ease-out and are fine. Fix: use ease-spring for `scale` only and ease-out for width/height/padding.",
+      "tag": "ui"
+    },
+    {
+      "sev": "P2",
+      "loc": "src/app/router.ts:11",
+      "text": "`defaultViewTransition: true` also covers navigations that only change search params. src/hooks/use-table-url-state.ts:125/147/183 call navigate for pagination, global filter and column filters, and router-core router.js:491-505 calls document.startViewTransition for every commit. So every page change or filter change cross-fades the whole document for 200ms. During that time the ::view-transition overlay takes hit-testing, so a quick second \"next page\" click is dropped. The object form `{types: fn}` falls back to an unconditional transition when the browser lacks :active-view-transition-type, so it is not a reliable fix. Better fix: pass `viewTransition: false` in the table URL-state navigate calls, or turn the transition on only when the path changes.",
+      "tag": "default-behavior"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/components/ui/switch.tsx:21",
+      "text": "The reduced-motion rule `*:active{scale:none!important}` (theme.css:540) only matches the pressed element and its ancestors. The Switch thumb is a pointer-events-none child, so under reduce it still gets scale-x 115% (it jumps instantly because the duration is 0). design:— says reduced motion should disable scale. Fix: add `motion-reduce:scale-none` to the thumb.",
+      "tag": "ui"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/styles/theme.css:578",
+      "text": "The @theme block overrides Tailwind's built-in `--ease-in`/`--ease-out`, and theme.css:593-594 changes `--default-transition-duration/timing-function` from 150ms cubic-bezier(.4,0,.2,1) to var(--dur-fast)=120ms with the new ease-out. This changes every `transition*`, `ease-in` and `ease-out` usage across the app, which design does not state. Also, hard-coded animations outside ui/ (src/components/data-table/bulk-actions.tsx:150 `transition-all duration-300 hover:scale-105`) are not covered by reduced motion.",
+      "tag": "default-behavior"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/components/ui/tabs.tsx:407",
+      "text": "The active indicator is `-z-10` inside an `isolate` trigger and its background covers the border-box, so it paints over the trigger's `focus-visible:border-ring`. When the active tab has keyboard focus, the border-color cue disappears. `ring-[3px]` and `outline-1` still show outside, so focus stays visible and this is not blocking.",
+      "tag": "ui"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-01T06:26:42.244Z"
+}

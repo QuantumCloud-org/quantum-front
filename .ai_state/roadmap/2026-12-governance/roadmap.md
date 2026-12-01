@@ -20,5 +20,5 @@ req: "requirements/governance-2026-12.md"
 
 ## 风险
 - DataScope 生效改变非管理员可见数据（D1 已裁定）。
-- Flyway 接管现网库需部署方执行；本地只验 baseline。
+- schema 修正直接改 init.sql，用空库全量执行验证（无线上库，不做迁移）。
 - E2E 加密跨仓契约：信封格式以后端 x-1 design 为准，前端跟随。

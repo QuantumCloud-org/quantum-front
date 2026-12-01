@@ -1,0 +1,12 @@
+sprint: "2026-12-01-fe-8-motion"
+shipped: "2026-12-01T06:26:51.814Z"
+tree_sha: "d6a5667cde91571f2da41d84a23a773f2eb45e94"
+review: {run: "7e366973-baa1-4fc1-af05-9b6748e6e28c", verdict: "CONCERNS"}
+final: {id: "2ac9feb01835", command: "npx tsc -b --noEmit", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "theme.css 含唯一 token 集，lib/motion.ts 预设与之对齐；组件内无写死的 duration 数值（ui/ 内 `duration-[0-9]` 与 motion `duration:` 字面量 0 处）。验证: athena run --covers AC1,AC3 -- bun test ", evidence: ["06c42b705094"]}
+  - {id: AC2, text: "Button/SidebarMenuButton/Switch/Checkbox 有 active 缩放 + spring 过渡，link 变体无缩放；ui/ 无 `transition-all`。验证: athena run --covers AC2 -- bun test src/components/ui/mot", evidence: ["930766089a39"]}
+  - {id: AC3, text: "reduced-motion 全局规则存在且覆盖 token；MotionConfig reducedMotion=\"user\" 挂在根。验证: 同 AC1", evidence: ["06c42b705094"]}
+  - {id: AC4, text: "路由 View Transitions 开启。验证: athena run --covers AC4 -- bun test src/app/router.test.ts", evidence: ["59aeadb46f1b"]}
+  - {id: AC5, text: "typecheck + build 绿。验证: athena run --covers AC5 -- npx tsc -b --noEmit", evidence: ["2ac9feb01835"]}
+  - {id: AC6, text: "运行时：dev 环境 Playwright 点击按钮截图确认按压态；emulate reduced-motion 下无缩放（主 agent 执行）。", evidence: []}

@@ -17,14 +17,14 @@ status: confirmed
 ## 已裁定（用户 2026-12-01「好的」= 全部按推荐）
 | # | 裁定 |
 |---|---|
-| D1 | 修 DataScope 失效；非管理员可见数据收窄属预期行为，上线说明 |
-| D2 | 引入 Flyway，baselineOnMigrate 接管现有库 |
+| D1 | 修 DataScope 失效；非管理员可见数据收窄属预期行为 |
+| D2 | ~~引入 Flyway~~ 作废（用户 2026-12-01：本项目是基础开发框架，无线上库，不做迁移）。`deploy/init.sql` 为唯一 schema 源，结构修正直接改 init.sql；migrations/ 并入后删除 |
 | D3 | 先 JDBC `options=-c TimeZone=Asia/Shanghai` 固定时区；timestamptz 延后 |
 | D4 | 只在关联表（user_role / role_menu）加 FK |
 | D5 | 保留显式 `Result`，删 ResponseAdvice 自动包装 |
 | D6 | 前端 env 文件改 Vite 标准名 + loadEnv |
 | D7 | 前端 CI 用 GitHub Actions（远端 github.com/QuantumCloud-org） |
-| D8 | dev 明文凭证外部化为环境变量；轮换由用户执行 |
+| D8 | ~~凭证外部化~~ 作废（用户 2026-12-01：dev 明文凭证先保持现状） |
 | D9 | 开 React Compiler（单刀） |
 | D10 | 开虚拟线程；审计池保持有界 |
 | D11 | Spring Boot 4.1.2 → 4.2.0 |
