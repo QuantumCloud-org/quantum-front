@@ -11,3 +11,4 @@
 | sprints/2026-12-01-fe-4-config-ci/ | archive/sprints/2026-12/2026-12-01-fe-4-config-ci/ |
 | sprints/2026-12-01-fe-6-modern-web/ | archive/sprints/2026-12/2026-12-01-fe-6-modern-web/ |
 | sprints/2026-12-01-fe-9-file-dedupe/ | archive/sprints/2026-12/2026-12-01-fe-9-file-dedupe/ |
+| sprints/2026-12-01-fe-3-page-unify/ | archive/sprints/2026-12/2026-12-01-fe-3-page-unify/ |

@@ -21,12 +21,13 @@ items:
     done: {"after":"d60a8dd","review":"625071a2-9e75-4198-9368-7343939bf531"}
   - slug: fe-3-page-unify
     title: "表格/对话框/选择器/权限常量统一，大页拆分"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "2026-12-01-fe-3-page-unify"
     path: Refactor
     depends_on: [fe-2-boundaries]
     write_set: ["src/features/**", "src/components/**", "src/hooks/**", "src/lib/**"]
     ac: ["AC1 useServerTable 替代 4 种表格写法", "AC2 dialog context / bulk actions / TreeParentPicker 泛型化，旧副本删除", "AC3 toNullableText 6 份收敛", "AC4 menu/dept/dict 拆分对齐 user 结构", "AC5 每 feature access.ts 集中权限常量", "AC6 文件上传对话框关闭/取消时中止哈希 Worker 与后续请求（AbortSignal，fe-9 review P2）"]
+    done: {"after":"e9d3063","review":"80a05ad4-b4a4-49e7-9cfd-bae9d4d44bbd"}
   - slug: fe-4-config-ci
     title: "env 标准化 + 包名 + 演示页标注 + 遗留 D-001"
     status: "done"
@@ -60,7 +61,7 @@ items:
     path: Refactor
     depends_on: [fe-6-modern-web]
     write_set: ["vite.config.ts", "index.html", "src/**", "public/fonts/**", "package.json"]
-    ac: ["AC1 首页不同步加载 recharts", "AC2 字体自托管 + preload，无外网字体", "AC3 vendor 分包", "AC4 React Compiler 开启，手写 memo 删除，测试绿"]
+    ac: ["AC1 首页不同步加载 recharts", "AC2 字体自托管 + preload，无外网字体", "AC3 vendor 分包", "AC4 React Compiler 开启，手写 memo 删除，测试绿", "AC5 构建目标覆盖 toSorted（或替换）以兼容 Firefox 114（fe-6 review）", "AC6 dict 字典项查询 placeholderData 防分页闪 0；entity-dialog-context 设行时清掉清行定时器（fe-3 review）"]
   - slug: fe-8-motion
     title: "动效 token + 阻尼按压 + reduced-motion + View Transitions"
     status: "done"

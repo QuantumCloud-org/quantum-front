@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "run": "80a05ad4-b4a4-49e7-9cfd-bae9d4d44bbd",
+  "scope": "implementation",
+  "base_commit": "52ed7e0",
+  "tree_sha": "fe30393ccc1b2cfb7855188233c4107409808373",
+  "ignore": [],
+  "packet_sha": "46f47de85ba019f55fc22f3d72d3d7e98302ec6b6b86f27264e55d776b45e1f2",
+  "ac_sha": "24aee040431bd4a1f4dd2a035f4c22162954ace2863c3dc2e68f36a9bd13eaa1",
+  "output_sha": "441e0782008363f9c2c6f763107822a205dbff1af7d32c3c41fabb92063edfde",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "src/components/entity-dialog-context.tsx:60",
+      "text": "关闭对话框后的 300ms 清行定时器只在 handleOpenChange 里清掉；行操作直接调 setCurrentRow+setOpen（user/role data-table-row-actions.tsx:71-72,119-120）。如果关闭 A 后 300ms 内打开 B 的编辑/删除，定时器到点把 currentRow 置为 null，B 的对话框随之卸载。行不会被换成旧行 A（对话框按行 id 设 key），所以不会误操作旧行。旧 users-/roles-dialogs 本来就有这个问题，本刀只是原样搬进了公共实现；可在 setCurrentRow 时顺手清掉定时器。",
+      "tag": "other"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/features/system/dict/use-dict-data.ts:57",
+      "text": "旧的 DictDataPagination 在 isFetching 时整体禁用。改用 DataTablePagination 后不再禁用，而字典项查询没有 placeholderData，翻页加载期间 total 暂时是 0、页数是 1，分页条会闪成\"共 0 条\"。ensurePageInRange 受 isSuccess 门控，不会误把页码重置。log 已接受页大小档位的差异，这一点没有写进去。",
+      "tag": "ui"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-01T08:23:52.730Z"
+}
