@@ -9,43 +9,44 @@ import type { AuthUser } from '@/types/auth'
  * being demoed. The `MOCK_MENU_ROUTERS` leaf `component` must resolve in
  * page-registry.tsx AND its `meta.permission` must be held by `MOCK_DEMO_USER`,
  * otherwise the dynamic route's `beforeLoad` 404s (component not in registry) or
- * 403s (permission missing). When the paired entity module is rolled back — as
- * S4 did after verifying `system/asset` — this fixture points at a page that no
- * longer exists; `warnOnUnpairedMockRoutes()` surfaces that loudly at runtime.
+ * 403s (permission missing). The fixture currently pairs with `system/user`, a
+ * permanent page. When a paired entity module is rolled back, this fixture
+ * points at a page that no longer exists; `warnOnUnpairedMockRoutes()` surfaces
+ * that loudly at runtime.
  * To reuse this mock scaffolding for a new entity, regenerate the entity module
  * (scaffold-page-gen, with its own api.ts USE_MOCK short-circuit + mock.ts) and
  * update the three coupled points below in lockstep. See
- * docs/ai/convention-pack/conventions.md ("会话 / 导航层 mock").
+ * .ai_state/docs/ai/convention-pack/conventions.md ("会话 / 导航层 mock").
  *
  * The demo user is deliberately NOT a super admin. `access.ts` short-circuits
  * `admin` role / `*:*:*` permission, which would blanket-pass every guard and
  * defeat the purpose of exercising the real permission branches (see
  * compound/2026-07-06-learning-templates-replicate-fixed-vulnerabilities). The
  * permission list is therefore explicit and scoped to exactly what the demoed
- * `system/asset` page needs — including `system:dept:treeselect` for the
+ * `system/user` page needs — including `system:dept:treeselect` for the
  * associated department dropdown, so the "associated action requires its own
  * permission" branch is actually covered.
  */
 export const MOCK_DEMO_USER: AuthUser = {
   id: '900001',
-  username: 'demo.asset',
-  nickname: '演示资产专员',
-  email: 'demo.asset@example.com',
-  deptName: '资产管理部',
+  username: 'demo.user',
+  nickname: '演示用户管理员',
+  email: 'demo.user@example.com',
+  deptName: '综合管理部',
   status: 1,
-  roles: ['asset-operator'],
+  roles: ['user-operator'],
   permissions: [
-    'system:asset:list',
-    'system:asset:query',
-    'system:asset:add',
-    'system:asset:edit',
-    'system:asset:remove',
+    'system:user:list',
+    'system:user:query',
+    'system:user:add',
+    'system:user:edit',
+    'system:user:remove',
     'system:dept:treeselect',
   ],
 }
 
 /**
- * Menu routers for the demo. The `asset` node's `component` must match the
+ * Menu routers for the demo. The `user` node's `component` must match the
  * `backendComponent` registered in page-registry.tsx exactly, and its
  * `meta.permission` must be one the demo user holds, or the dynamic route's
  * `beforeLoad` redirects to /403.
@@ -58,13 +59,13 @@ export const MOCK_MENU_ROUTERS: BackendMenuRouter[] = [
     meta: { title: '系统管理', icon: 'Settings' },
     children: [
       {
-        name: 'Asset',
-        path: 'asset',
-        component: 'system/asset/index',
+        name: 'User',
+        path: 'user',
+        component: 'system/user/index',
         meta: {
-          title: '资产管理',
-          icon: 'Package',
-          permission: 'system:asset:list',
+          title: '用户管理',
+          icon: 'Users',
+          permission: 'system:user:list',
         },
       },
     ],

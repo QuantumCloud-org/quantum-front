@@ -261,7 +261,6 @@ describe('S17 HTTP recovery', () => {
     ['/auth/captcha', 200],
     ['/auth/login', 200],
     ['/auth/refresh', 401],
-    ['/public/status', 401],
   ] as const)(
     '%s preserves its %i response across a session change',
     async (path, status) => {
@@ -283,7 +282,6 @@ describe('S17 HTTP recovery', () => {
 
       const pending = apiClient.request({
         url: path,
-        skipSession: path === '/public/status',
         signal: caller.signal,
       })
       await sent.wait

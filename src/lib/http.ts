@@ -31,8 +31,6 @@ const LOGOUT_PATH = '/auth/logout'
 
 declare module 'axios' {
   interface AxiosRequestConfig {
-    /** Sends a public request without a bearer token or session-based recovery. */
-    skipSession?: boolean
     authAttempt?: {
       generation: number
       token: string
@@ -225,7 +223,7 @@ export function withAuthTransition<T>(
 
 apiClient.interceptors.request.use((config) => {
   const path = requestPath(config.url)
-  if (config.skipSession || isPublicAuthEndpoint(path)) {
+  if (isPublicAuthEndpoint(path)) {
     delete config.authAttempt
     config.headers.delete(AUTHORIZATION)
     config.headers.set(DEVICE_ID, useAuthStore.getState().ensureDeviceId())

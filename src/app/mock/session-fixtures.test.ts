@@ -1,7 +1,9 @@
+import { isSupportedBackendComponent } from '@/app/navigation/page-registry'
 import type { BackendMenuRouter } from '@/app/navigation/types'
 import { describe, expect, spyOn, test } from 'bun:test'
 import {
   findUnpairedRouteComponents,
+  MOCK_MENU_ROUTERS,
   warnOnUnpairedMockRoutes,
 } from './session-fixtures'
 
@@ -44,20 +46,37 @@ describe('findUnpairedRouteComponents', () => {
   })
 })
 
+describe('MOCK_MENU_ROUTERS', () => {
+  test('every leaf resolves in page-registry', () => {
+    expect(
+      findUnpairedRouteComponents(
+        MOCK_MENU_ROUTERS,
+        isSupportedBackendComponent
+      )
+    ).toEqual([])
+  })
+})
+
 describe('warnOnUnpairedMockRoutes', () => {
   test('warns once per orphan and dedups repeated calls', () => {
     const spy = spyOn(console, 'warn').mockImplementation(() => {})
+    // The shipped fixtures are paired, so append an orphan leaf to exercise the
+    // warning path. Three calls must produce exactly one warn — the dedup Set
+    // suppresses the rest.
+    MOCK_MENU_ROUTERS.push({
+      name: 'Ghost',
+      path: 'ghost',
+      component: 'system/ghost/index',
+    })
     try {
-      // The current fixtures reference the rolled-back `system/asset/index`, an
-      // orphan (see the pairing contract in session-fixtures.ts). Three calls
-      // must produce exactly one warn — the dedup Set suppresses the rest.
       warnOnUnpairedMockRoutes()
       warnOnUnpairedMockRoutes()
       warnOnUnpairedMockRoutes()
 
       expect(spy.mock.calls.length).toBe(1)
-      expect(String(spy.mock.calls[0][0])).toContain('system/asset/index')
+      expect(String(spy.mock.calls[0][0])).toContain('system/ghost/index')
     } finally {
+      MOCK_MENU_ROUTERS.pop()
       spy.mockRestore()
     }
   })
