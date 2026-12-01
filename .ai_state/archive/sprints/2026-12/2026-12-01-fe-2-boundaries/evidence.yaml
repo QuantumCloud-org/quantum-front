@@ -1,0 +1,12 @@
+sprint: "2026-12-01-fe-2-boundaries"
+shipped: "2026-12-01T06:45:26.006Z"
+tree_sha: "c4f07295ae9c65449a30c2af912a69fa69a37d3e"
+review: {run: "625071a2-9e75-4198-9368-7343939bf531", verdict: "PASS"}
+final: {id: "d6b6b89c01b3", command: "bun test src/lint/boundaries.test.ts", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "三条边界规则生效，`npx eslint .` 0 error。验证: athena run --covers AC1 -- npx eslint .", evidence: ["d6b6b89c01b3"]}
+  - {id: AC2, text: "违例全部修复，且有守卫测试证明规则会拦截（构造违例样例走 ESLint API）。验证: athena run --covers AC2 -- bun test src/lint/boundaries.test.ts", evidence: ["f0088ef19bdb","d6b6b89c01b3"]}
+  - {id: AC3, text: "sidebar 过渡与表格导航不触发 view transition。验证: athena run --covers AC3,AC4 -- bun test src/components/ui/motion-classes.test.ts src/hooks/use-table-url-state.test.ts", evidence: ["69f7f95412c4"]}
+  - {id: AC4, text: "Switch thumb reduced-motion、bulk-actions 改 token。验证: 同 AC3", evidence: ["69f7f95412c4"]}
+  - {id: AC5, text: "getApiErrorMessage 非 string message 回退、Blob 用例。验证: athena run --covers AC5 -- bun test src/lib/api-error.test.ts", evidence: ["2e38b1d472e4"]}
+  - {id: AC6, text: "typecheck。验证: athena run --covers AC6 -- npx tsc -b --noEmit", evidence: ["56a3d971bbf3"]}

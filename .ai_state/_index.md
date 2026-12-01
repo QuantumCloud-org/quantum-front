@@ -14,7 +14,7 @@ skip_runtime_verify: false
 
 # === 路由审议 (v9.9.0) ===
 route_confidence: 0.0
-route_history: ["2026-12-01 shipped 2026-12-01-fe-8-motion","2026-12-01 Feature 2026-12-governance/fe-8-motion","2026-12-01 shipped 2026-12-01-fe-1-errors","2026-12-01 Refactor 2026-12-governance/fe-1-errors","2026-11-18 shipped 2026-11-front-upgrade-audit","2026-11-18 System 2026-11-front-upgrade-audit"]
+route_history: ["2026-12-01 shipped 2026-12-01-fe-2-boundaries","2026-12-01 Refactor 2026-12-governance/fe-2-boundaries","2026-12-01 shipped 2026-12-01-fe-8-motion","2026-12-01 Feature 2026-12-governance/fe-8-motion","2026-12-01 shipped 2026-12-01-fe-1-errors","2026-12-01 Refactor 2026-12-governance/fe-1-errors","2026-11-18 shipped 2026-11-front-upgrade-audit","2026-11-18 System 2026-11-front-upgrade-audit"]
 plan_model: ""
 
 # === 平台与版本 ===

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "run": "625071a2-9e75-4198-9368-7343939bf531",
+  "scope": "implementation",
+  "base_commit": "47a8c5e",
+  "tree_sha": "c4f07295ae9c65449a30c2af912a69fa69a37d3e",
+  "ignore": [],
+  "packet_sha": "39b50278a40af59d956de929a48b18bb07bfa1ad7f6a21e2f27c6a07dda053fe",
+  "ac_sha": "d464762762b19d4801e696fbd287d97789cb4f3aadfce4b90265ef610fabc444",
+  "output_sha": "8389d2e2328a5ae2750d403c1ac758dcad5c7285d054da9c50b66734a8e25de9",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "src/features/monitor/oper-log/index.tsx:190",
+      "text": "筛选用的 updateSearch 只改 search，但没传 `viewTransition: false`；src/features/monitor/login-log/index.tsx:175 与 src/features/system/file/index.tsx:163 同样如此。支持 :active-view-transition-type 的浏览器由 router 的 types 守卫拦住；其余浏览器（startViewTransition 存在、types 选择器不支持，见 router-core 1.171.39 router.ts:2454-2476）在提交筛选时仍会整页过渡。log 写的\"表格导航已显式关闭\"只覆盖 use-table-url-state",
+      "tag": "guard-scope"
+    },
+    {
+      "sev": "P3",
+      "loc": "eslint.config.js:18",
+      "text": "feature 单元只展开 monitor/system 的子目录，分组根目录下的文件（如 src/features/monitor/log-clean.ts）不受跨 feature 规则约束：用 ESLint API lintText 检查 `export ... from '@/features/system/dept/api'`，结果 0 条报错。另一方面，子 feature 用别名引用同组共享文件会被误拦：在 monitor/cache 里 `from '@/features/monitor/log-clean'` 报 1 条 error，目前的代码都用 `../log-clean` 相对路径，所以没触发。新增分组目录也必须手动加进 featureGroups，否则整个分组会被当成一个 feature",
+      "tag": "guard-scope"
+    },
+    {
+      "sev": "P3",
+      "loc": "eslint.config.js:24",
+      "text": "axios 限制用的是 paths（精确匹配），`axios/*` 这类子路径不会被拦：lintText `export * from 'axios/unsafe/x'`（文件 src/features/system/user/index.tsx）结果 0 条报错",
+      "tag": "denylist"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/app/mock/session-fixtures.ts:18",
+      "text": "注释还在引用已删除的 docs/ai/convention-pack/conventions.md。删除提交 fdd31ca 是用户手动删的，不在设计的允许写集内，也没记进 log；.ai_state/_index.md:105,118 也留着失效引用",
+      "tag": "other"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-01T06:45:25.884Z"
+}

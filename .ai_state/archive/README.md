@@ -7,3 +7,4 @@
 | sprints/2026-11-front-upgrade-audit/ | archive/sprints/2026-11/2026-11-front-upgrade-audit/ |
 | sprints/2026-12-01-fe-1-errors/ | archive/sprints/2026-12/2026-12-01-fe-1-errors/ |
 | sprints/2026-12-01-fe-8-motion/ | archive/sprints/2026-12/2026-12-01-fe-8-motion/ |
+| sprints/2026-12-01-fe-2-boundaries/ | archive/sprints/2026-12/2026-12-01-fe-2-boundaries/ |

@@ -12,12 +12,13 @@ items:
     done: {"after":"6ffce34","review":"6f1bc54b-fe15-4bf1-a9e9-81715410b204"}
   - slug: fe-2-boundaries
     title: "分层边界 lint + 修分层反转/跨 feature 引用"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "2026-12-01-fe-2-boundaries"
     path: Refactor
     depends_on: [fe-1-errors]
     write_set: ["eslint.config.js", "src/**"]
     ac: ["AC1 no-restricted-imports 规则：features 互不 import、lib/components 不依赖 app/features、features 不直接 import axios", "AC2 eslint 全绿"]
+    done: {"after":"d60a8dd","review":"625071a2-9e75-4198-9368-7343939bf531"}
   - slug: fe-3-page-unify
     title: "表格/对话框/选择器/权限常量统一，大页拆分"
     status: pending
@@ -27,13 +28,13 @@ items:
     write_set: ["src/features/**", "src/components/**", "src/hooks/**", "src/lib/**"]
     ac: ["AC1 useServerTable 替代 4 种表格写法", "AC2 dialog context / bulk actions / TreeParentPicker 泛型化，旧副本删除", "AC3 toNullableText 6 份收敛", "AC4 menu/dept/dict 拆分对齐 user 结构", "AC5 每 feature access.ts 集中权限常量"]
   - slug: fe-4-config-ci
-    title: "env 标准化 + GitHub Actions CI + 包名 + 遗留 D-001"
+    title: "env 标准化 + 包名 + 演示页标注 + 遗留 D-001"
     status: pending
     sprint: ""
     path: Refactor
     depends_on: []
-    write_set: ["vite.config.ts", ".env*", "src/config/**", ".github/**", "package.json", "src/lib/http.ts", "src/lib/mock/**"]
-    ac: ["AC1 loadEnv + 标准 env 文件名，env 读取单点", "AC2 CI 跑 build/lint/test/产物 mock grep", "AC3 skipSession 处置、mock 404 fixture 清理"]
+    write_set: ["vite.config.ts", ".env*", "src/config/**", "package.json", "src/lib/http.ts", "src/lib/mock/**"]
+    ac: ["AC1 loadEnv + 标准 env 文件名，env 读取单点", "AC3 skipSession 处置、mock 404 fixture 清理", "AC4 演示页标注为示例（D23）", "AC5 package.json name=quantum-front"]
   - slug: fe-5-deps-upstream
     title: "依赖小版本升级 + ui/ Tailwind 规范类名"
     status: pending
@@ -83,3 +84,19 @@ items:
     depends_on: [fe-7-perf]
     write_set: ["index.html", "netlify.toml"]
     ac: ["AC1 SPA 下发 CSP，无外链字体"]
+  - slug: fe-9-file-dedupe
+    title: "上传前计算 SHA-256 秒传（D16）"
+    status: pending
+    sprint: ""
+    path: Feature
+    depends_on: [fe-2-boundaries]
+    write_set: ["src/features/system/file/**", "src/lib/**", "package.json", "bun.lock"]
+    ac: ["AC1 上传前 Worker 内流式计算 SHA-256（hash-wasm），大文件不阻塞主线程", "AC2 命中则不传字节直接复用，未命中走原上传", "AC3 进度显示含哈希阶段"]
+  - slug: fe-10-password
+    title: "首次登录强制改密页 + 个人中心改密（D19）"
+    status: pending
+    sprint: ""
+    path: Feature
+    depends_on: [fe-2-boundaries]
+    write_set: ["src/features/settings/**", "src/app/auth/**", "src/routes/**", "src/lib/http.ts"]
+    ac: ["AC1 后端返回强制改密错误码时跳转改密页且不可绕过", "AC2 个人中心改密表单（旧密码/新密码/确认，强度校验与后端一致）", "AC3 成功后重新登录"]
