@@ -56,12 +56,13 @@ items:
     done: {"after":"08e46fa","review":"469f7fd5-24b0-4775-a7da-9e8fd296170e"}
   - slug: fe-7-perf
     title: "性能：懒加载/字体自托管/分包/React Compiler"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "2026-12-01-fe-7-perf"
     path: Refactor
     depends_on: [fe-6-modern-web]
     write_set: ["vite.config.ts", "index.html", "src/**", "public/fonts/**", "package.json"]
     ac: ["AC1 首页不同步加载 recharts", "AC2 字体自托管 + preload，无外网字体", "AC3 vendor 分包", "AC4 React Compiler 开启，手写 memo 删除，测试绿", "AC5 构建目标覆盖 toSorted（或替换）以兼容 Firefox 114（fe-6 review）", "AC6 dict 字典项查询 placeholderData 防分页闪 0；entity-dialog-context 设行时清掉清行定时器（fe-3 review）"]
+    done: {"after":"761c659","review":"7e4ae55d-de46-4f36-ab70-2b87964205f1"}
   - slug: fe-8-motion
     title: "动效 token + 阻尼按压 + reduced-motion + View Transitions"
     status: "done"

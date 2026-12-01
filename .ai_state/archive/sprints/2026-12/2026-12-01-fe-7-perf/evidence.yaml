@@ -1,0 +1,13 @@
+sprint: "2026-12-01-fe-7-perf"
+shipped: "2026-12-01T09:28:04.697Z"
+tree_sha: "f1350af17625508e132df151c2376a82511af422"
+review: {run: "7e4ae55d-de46-4f36-ab70-2b87964205f1", verdict: "PASS"}
+final: {id: "b4c5c78212d5", command: "npx tsc -b --noEmit", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "生产构建首屏不预加载 recharts（index.html 的 modulepreload / 入口静态依赖不含 recharts 块）。验证: athena run --covers AC1,AC2,AC3,AC6 -- bun test src/config/build-output.test.ts", evidence: ["bf453b16bb20"]}
+  - {id: AC2, text: "产物与 index.html 无 fonts.googleapis.com / fonts.gstatic.com；public/fonts 含 woff2 与许可证。验证: 同 AC1", evidence: ["bf453b16bb20"]}
+  - {id: AC3, text: "入口 JS gzip ≤ 80.16 kB（基线），vendor 分组块存在。验证: 同 AC1", evidence: ["bf453b16bb20"]}
+  - {id: AC4, text: "React Compiler 启用（构建产物含编译器运行时标识），非 ui/ 手写 useMemo/useCallback 仅剩注明理由者。验证: athena run --covers AC4,AC5 -- bun test src/config/react-compiler.test.ts", evidence: ["facb91db3c25"]}
+  - {id: AC5, text: "生产产物不含 devtools 代码。验证: 同 AC4", evidence: ["facb91db3c25"]}
+  - {id: AC6, text: "toSorted 兼容处理完成；dict placeholderData 与 dialog 定时器修复有测试。验证: 同 AC1 + athena run --covers AC6 -- bun test src/components/entity-dialog-context.test.tsx src/feature", evidence: ["e06abff757e6"]}
+  - {id: AC7, text: "typecheck。验证: athena run --covers AC7 -- npx tsc -b --noEmit", evidence: ["b4c5c78212d5"]}

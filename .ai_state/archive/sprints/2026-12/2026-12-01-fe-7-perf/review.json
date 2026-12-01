@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "run": "7e4ae55d-de46-4f36-ab70-2b87964205f1",
+  "scope": "implementation",
+  "base_commit": "d678dd1",
+  "tree_sha": "f1350af17625508e132df151c2376a82511af422",
+  "ignore": [],
+  "packet_sha": "1429c215aabf1bcc980156f044e9a71abb410ae44eecbef67bf9267f33074e6a",
+  "ac_sha": "293ffe83ef1cdcc97f9369961787e2ef1552ee149dbc9b2a3ea9336dc12ffc3e",
+  "output_sha": "e3c06c3e9c8fa1ff354e2a00f2642d34114ea95bb615f3603af572a4836e2ef5",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "src/config/build-output.test.ts:24",
+      "text": "在同一 bun 进程中把 vite build 与 dict 测试一起跑（`bun test src/config/build-output.test.ts src/features/system/dict`）会得到 7 pass / 2 fail / 2 errors：dict api/use-dict-data 文件里 follow-redirects 加载时抛 \"TypeError: First argument must be an Error object\"（index.js:656，Error.captureStackTrace）。分开运行（packet 里的 evidence 命令）和完整 `bun test`（246 pass）都通过，所以这是跨文件环境污染，不是 dict 修复本身的问题；未确认 base 上是否已存在。",
+      "tag": "test-gap"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-01T09:28:04.573Z"
+}
