@@ -163,6 +163,7 @@ export function FileManagementPage({ search, navigate }: Props) {
     navigate({
       search: (prev) => ({ ...prev, ...next }),
       replace: true,
+      viewTransition: false,
     })
   }
 

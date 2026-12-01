@@ -190,6 +190,7 @@ export function OperLogPage({ search, navigate }: Props) {
     navigate({
       search: (prev) => ({ ...prev, ...next }),
       replace: true,
+      viewTransition: false,
     })
   }
 
