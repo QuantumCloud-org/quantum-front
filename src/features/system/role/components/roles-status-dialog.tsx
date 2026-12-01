@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
-import { handleServerError } from '@/lib/handle-server-error'
 import { queryKeys } from '@/lib/query-keys'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { changeRoleStatus } from '../api'
@@ -31,7 +30,6 @@ export function RolesStatusDialog({
         queryKey: queryKeys.roleList(),
       })
     },
-    onError: handleServerError,
   })
 
   const handleConfirm = () => {

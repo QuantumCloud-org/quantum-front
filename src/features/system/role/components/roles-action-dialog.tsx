@@ -8,7 +8,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { handleServerError } from '@/lib/handle-server-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Button } from '@/components/ui/button'
 import {
@@ -139,7 +138,6 @@ export function RolesActionDialog({
         queryKey: queryKeys.roleList(),
       })
     },
-    onError: handleServerError,
   })
 
   const updateMutation = useMutation({
@@ -160,7 +158,6 @@ export function RolesActionDialog({
         }),
       ])
     },
-    onError: handleServerError,
   })
 
   const [initialValues, setInitialValues] = useState<RoleActionForm | null>(

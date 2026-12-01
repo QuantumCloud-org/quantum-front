@@ -8,7 +8,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { handleServerError } from '@/lib/handle-server-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Button } from '@/components/ui/button'
 import {
@@ -155,7 +154,6 @@ export function UsersActionDialog({
         queryKey: queryKeys.userList(),
       })
     },
-    onError: handleServerError,
   })
 
   const updateMutation = useMutation({
@@ -175,7 +173,6 @@ export function UsersActionDialog({
         }),
       ])
     },
-    onError: handleServerError,
   })
 
   const [initialValues, setInitialValues] = useState<UserActionForm | null>(

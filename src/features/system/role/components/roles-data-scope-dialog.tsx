@@ -6,7 +6,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { handleServerError } from '@/lib/handle-server-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Button } from '@/components/ui/button'
 import {
@@ -76,7 +75,6 @@ export function RolesDataScopeDialog({
         queryKey: queryKeys.roleList(),
       })
     },
-    onError: handleServerError,
   })
 
   const handleSubmit = () => {
