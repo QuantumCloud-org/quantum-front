@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react'
 import { Box, ChevronRight, Folder } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
+import { spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -131,7 +132,7 @@ function InternalTreeItem({
                 <motion.div
                   initial={false}
                   animate={{ rotate: isOpen ? 90 : 0 }}
-                  transition={{ duration: 0.12 }}
+                  transition={spring}
                 >
                   <ChevronRight className='h-4 w-4' />
                 </motion.div>
@@ -165,7 +166,7 @@ function InternalTreeItem({
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.12 }}
+                transition={spring}
                 className='overflow-hidden'
               >
                 <div className='space-y-0.5'>

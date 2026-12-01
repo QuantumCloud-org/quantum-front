@@ -82,10 +82,10 @@
   overflow: hidden;
 }
 .CollapsibleContent[data-state='open'] {
-  animation: slideDown 300ms ease-out;
+  animation: slideDown var(--dur-base) var(--ease-out);
 }
 .CollapsibleContent[data-state='closed'] {
-  animation: slideUp 300ms ease-out;
+  animation: slideUp var(--dur-fast) var(--ease-in);
 }
 
 @keyframes slideDown {

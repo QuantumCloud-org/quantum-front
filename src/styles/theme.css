@@ -32,6 +32,10 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
+
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
 }
 
 .dark {
@@ -58,6 +62,43 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
+}
+
+@theme {
+  /*
+   * Damped spring step response sampled at 25 even points.
+   * Damping ratio 0.7, natural frequency 10 rad per curve length,
+   * ~4.5% overshoot, settled by the end. Mirrored by `spring` in src/lib/motion.ts.
+   */
+  --ease-spring: linear(
+    0,
+    0.071,
+    0.231,
+    0.42,
+    0.601,
+    0.753,
+    0.871,
+    0.953,
+    1.005,
+    1.033,
+    1.045,
+    1.045,
+    1.04,
+    1.032,
+    1.023,
+    1.015,
+    1.009,
+    1.004,
+    1.001,
+    0.999,
+    0.998,
+    0.998,
+    0.998,
+    0.998,
+    1
+  );
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
 }
 
 @theme inline {
@@ -99,4 +140,10 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  --transition-duration-fast: var(--dur-fast);
+  --transition-duration-base: var(--dur-base);
+  --transition-duration-slow: var(--dur-slow);
+  --default-transition-duration: var(--dur-fast);
+  --default-transition-timing-function: var(--ease-out);
 }
