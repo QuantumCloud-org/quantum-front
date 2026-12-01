@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { Button } from '@/components/ui/button'
@@ -8,13 +9,25 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DemoBadge } from '@/components/demo-badge'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
-import { Analytics } from './components/analytics'
-import { Overview } from './components/overview'
 import { RecentSales } from './components/recent-sales'
+
+// recharts is the heaviest dashboard dependency; load the chart panels on
+// demand so it stays out of the route's static graph.
+const Overview = lazy(() =>
+  import('./components/overview').then((module) => ({
+    default: module.Overview,
+  }))
+)
+const Analytics = lazy(() =>
+  import('./components/analytics').then((module) => ({
+    default: module.Analytics,
+  }))
+)
 
 export function Dashboard() {
   return (
@@ -161,7 +174,11 @@ export function Dashboard() {
                   <CardTitle>概览</CardTitle>
                 </CardHeader>
                 <CardContent className='ps-2'>
-                  <Overview />
+                  <Suspense
+                    fallback={<Skeleton className='h-[350px] w-full' />}
+                  >
+                    <Overview />
+                  </Suspense>
                 </CardContent>
               </Card>
               <Card className='col-span-1 lg:col-span-3'>
@@ -176,7 +193,9 @@ export function Dashboard() {
             </div>
           </TabsContent>
           <TabsContent value='analytics' className='space-y-4'>
-            <Analytics />
+            <Suspense fallback={<Skeleton className='h-[300px] w-full' />}>
+              <Analytics />
+            </Suspense>
           </TabsContent>
         </Tabs>
       </Main>

@@ -1,4 +1,4 @@
-import { build } from 'vite'
+import { build, type Rolldown } from 'vite'
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -9,9 +9,20 @@ setDefaultTimeout(300_000)
 const fixtureMarkers = ['demo.user', '演示用户管理员', 'MOCK_MENU_ROUTERS']
 const previousMockFlag = process.env.VITE_FEATURE_MOCK
 let outDir: string
+let chunks: Rolldown.OutputChunk[]
 
 beforeAll(async () => {
   outDir = await mkdtemp(join(tmpdir(), 'quantum-build-'))
+  process.env.VITE_FEATURE_MOCK = 'true'
+  const result = await build({
+    mode: 'production',
+    logLevel: 'silent',
+    build: { outDir, emptyOutDir: true },
+  })
+  const [output] = Array.isArray(result) ? result : [result]
+  chunks = (output as Rolldown.RolldownOutput).output.filter(
+    (item): item is Rolldown.OutputChunk => item.type === 'chunk'
+  )
 })
 
 afterAll(async () => {
@@ -20,14 +31,39 @@ afterAll(async () => {
   await rm(outDir, { recursive: true, force: true })
 })
 
-test('a production build drops mock fixtures even with the mock flag set', async () => {
-  process.env.VITE_FEATURE_MOCK = 'true'
-  await build({
-    mode: 'production',
-    logLevel: 'silent',
-    build: { outDir, emptyOutDir: true },
-  })
+function chunkByFile(fileName: string) {
+  const chunk = chunks.find((item) => item.fileName === fileName)
+  if (!chunk) throw new Error(`missing chunk ${fileName}`)
+  return chunk
+}
 
+// File names of a chunk plus everything it imports statically, i.e. what the
+// browser must fetch before the chunk can run.
+function staticClosure(root: Rolldown.OutputChunk) {
+  const seen = new Set<string>()
+  const pending = [root.fileName]
+  while (pending.length) {
+    const fileName = pending.pop()!
+    if (seen.has(fileName)) continue
+    seen.add(fileName)
+    pending.push(...chunkByFile(fileName).imports)
+  }
+  return seen
+}
+
+function chunksContaining(pathPart: string) {
+  return chunks.filter((chunk) =>
+    chunk.moduleIds.some((id) => id.includes(pathPart))
+  )
+}
+
+function entryChunk() {
+  const entry = chunks.find((chunk) => chunk.isEntry)
+  if (!entry) throw new Error('missing entry chunk')
+  return entry
+}
+
+test('a production build drops mock fixtures even with the mock flag set', async () => {
   const files = await readdir(outDir, { recursive: true, withFileTypes: true })
   const leaks: string[] = []
   for (const file of files.filter((entry) => entry.isFile())) {
@@ -40,4 +76,24 @@ test('a production build drops mock fixtures even with the mock flag set', async
 
   expect(files.length).toBeGreaterThan(0)
   expect(leaks).toEqual([])
+})
+
+test('recharts stays out of the first-screen and dashboard static graph', async () => {
+  const recharts = chunksContaining('/node_modules/recharts/').map(
+    (chunk) => chunk.fileName
+  )
+  const [dashboard] = chunksContaining('/src/features/dashboard/index.tsx')
+  const html = await readFile(join(outDir, 'index.html'), 'utf8')
+  const preloads = [
+    ...html.matchAll(/rel="modulepreload"[^>]*href="\/([^"]+)"/g),
+  ].map((match) => match[1])
+
+  expect(recharts.length).toBeGreaterThan(0)
+  expect(dashboard).toBeDefined()
+  expect(preloads.length).toBeGreaterThan(0)
+  for (const fileName of recharts) {
+    expect(preloads).not.toContain(fileName)
+    expect(staticClosure(entryChunk())).not.toContain(fileName)
+    expect(staticClosure(dashboard)).not.toContain(fileName)
+  }
 })
