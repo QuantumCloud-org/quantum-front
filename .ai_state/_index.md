@@ -7,14 +7,14 @@ version: "9.9.0"
 path: ""  # Hotfix | Bugfix | Quick | Feature | Refactor | System
 stage: ""  # 无进行中 sprint (S4 状态 bridge 落 quantum-backend .ai_state)
 current_sprint_slug: ""
-current_roadmap_slug: ""
+current_roadmap_slug: "2026-12-governance"
 skip_polish: false
 skip_architecture_check: false
 skip_runtime_verify: false
 
 # === 路由审议 (v9.9.0) ===
 route_confidence: 0.0
-route_history: ["2026-11-18 shipped 2026-11-front-upgrade-audit","2026-11-18 System 2026-11-front-upgrade-audit"]
+route_history: ["2026-12-01 shipped 2026-12-01-fe-1-errors","2026-12-01 Refactor 2026-12-governance/fe-1-errors","2026-11-18 shipped 2026-11-front-upgrade-audit","2026-11-18 System 2026-11-front-upgrade-audit"]
 plan_model: ""
 
 # === 平台与版本 ===

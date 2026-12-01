@@ -1,0 +1,84 @@
+roadmap_slug: 2026-12-governance
+created: 2026-12-01
+items:
+  - slug: fe-1-errors
+    title: "错误处理收敛 + 修 data.msg（P0-7）"
+    status: "done"
+    sprint: "2026-12-01-fe-1-errors"
+    path: Refactor
+    depends_on: []
+    write_set: ["src/lib/**", "src/features/**", "src/app/providers/**", "src/routes/**"]
+    ac: ["AC1 4 处 data.msg 改读 message，有单测", "AC2 错误信息提取只剩 lib 一处 getApiErrorMessage", "AC3 删除冗余 mutation onError 与 204 死分支", "AC4 lib/http 提供 unwrap，13 个 api.ts 迁移"]
+    done: {"after":"6ffce34","review":"6f1bc54b-fe15-4bf1-a9e9-81715410b204"}
+  - slug: fe-2-boundaries
+    title: "分层边界 lint + 修分层反转/跨 feature 引用"
+    status: pending
+    sprint: ""
+    path: Refactor
+    depends_on: [fe-1-errors]
+    write_set: ["eslint.config.js", "src/**"]
+    ac: ["AC1 no-restricted-imports 规则：features 互不 import、lib/components 不依赖 app/features、features 不直接 import axios", "AC2 eslint 全绿"]
+  - slug: fe-3-page-unify
+    title: "表格/对话框/选择器/权限常量统一，大页拆分"
+    status: pending
+    sprint: ""
+    path: Refactor
+    depends_on: [fe-2-boundaries]
+    write_set: ["src/features/**", "src/components/**", "src/hooks/**", "src/lib/**"]
+    ac: ["AC1 useServerTable 替代 4 种表格写法", "AC2 dialog context / bulk actions / TreeParentPicker 泛型化，旧副本删除", "AC3 toNullableText 6 份收敛", "AC4 menu/dept/dict 拆分对齐 user 结构", "AC5 每 feature access.ts 集中权限常量"]
+  - slug: fe-4-config-ci
+    title: "env 标准化 + GitHub Actions CI + 包名 + 遗留 D-001"
+    status: pending
+    sprint: ""
+    path: Refactor
+    depends_on: []
+    write_set: ["vite.config.ts", ".env*", "src/config/**", ".github/**", "package.json", "src/lib/http.ts", "src/lib/mock/**"]
+    ac: ["AC1 loadEnv + 标准 env 文件名，env 读取单点", "AC2 CI 跑 build/lint/test/产物 mock grep", "AC3 skipSession 处置、mock 404 fixture 清理"]
+  - slug: fe-5-deps-upstream
+    title: "依赖小版本升级 + ui/ Tailwind 规范类名"
+    status: pending
+    sprint: ""
+    path: Refactor
+    depends_on: [fe-8-motion]
+    write_set: ["package.json", "bun.lock", "src/components/ui/**"]
+    ac: ["AC1 bun outdated 无 minor/patch 落后（TS7 除外）", "AC2 build/test 绿"]
+  - slug: fe-6-modern-web
+    title: "Modern Web Guidance 现代写法"
+    status: pending
+    sprint: ""
+    path: Refactor
+    depends_on: []
+    write_set: ["src/**"]
+    ac: ["AC1 legacy-scan 0 finding", "AC2 lib/format 缓存 Intl 格式化器，4 处迁移", "AC3 header 改 IntersectionObserver", "AC4 effect 同步表单改 RHF values；watch→useWatch"]
+  - slug: fe-7-perf
+    title: "性能：懒加载/字体自托管/分包/React Compiler"
+    status: pending
+    sprint: ""
+    path: Refactor
+    depends_on: [fe-6-modern-web]
+    write_set: ["vite.config.ts", "index.html", "src/**", "public/fonts/**", "package.json"]
+    ac: ["AC1 首页不同步加载 recharts", "AC2 字体自托管 + preload，无外网字体", "AC3 vendor 分包", "AC4 React Compiler 开启，手写 memo 删除，测试绿"]
+  - slug: fe-8-motion
+    title: "动效 token + 阻尼按压 + reduced-motion + View Transitions"
+    status: pending
+    sprint: ""
+    path: Feature
+    depends_on: []
+    write_set: ["src/styles/**", "src/lib/motion.ts", "src/components/ui/**", "src/app/**"]
+    ac: ["AC1 theme.css 单一时长/弹簧 token", "AC2 Button/SidebarMenuButton/Switch/Checkbox 按压回弹", "AC3 prefers-reduced-motion 全局生效 + MotionConfig", "AC4 路由 View Transitions"]
+  - slug: x-1-e2e-crypto-fe
+    title: "E2E 加密前端侧（WebCrypto 握手+信封）"
+    status: pending
+    sprint: ""
+    path: System
+    depends_on: [fe-1-errors]
+    write_set: ["src/lib/http.ts", "src/lib/crypto/**", "src/stores/**"]
+    ac: ["AC1 业务接口载荷为密文", "AC2 401 重放/409 重试重新生成 nonce", "AC3 白名单接口明文", "AC4 解密失败重握手"]
+  - slug: x-2-transport-fe
+    title: "传输加固前端侧：CSP"
+    status: pending
+    sprint: ""
+    path: Refactor
+    depends_on: [fe-7-perf]
+    write_set: ["index.html", "netlify.toml"]
+    ac: ["AC1 SPA 下发 CSP，无外链字体"]

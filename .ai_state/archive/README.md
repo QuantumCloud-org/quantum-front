@@ -5,3 +5,4 @@
 | 旧路径 | 新路径 |
 |---|---|
 | sprints/2026-11-front-upgrade-audit/ | archive/sprints/2026-11/2026-11-front-upgrade-audit/ |
+| sprints/2026-12-01-fe-1-errors/ | archive/sprints/2026-12/2026-12-01-fe-1-errors/ |

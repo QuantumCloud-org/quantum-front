@@ -1,0 +1,11 @@
+sprint: "2026-12-01-fe-1-errors"
+shipped: "2026-12-01T06:08:36.691Z"
+tree_sha: "0c5f027f54a4877a2111c09443e784592594e75e"
+review: {run: "6f1bc54b-fe15-4bf1-a9e9-81715410b204", verdict: "PASS"}
+final: {id: "eb7f15599e17", command: "npx tsc -b --noEmit", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "4 处原 `.msg` 位置显示后端 `message`；`rg \"data\\??\\.msg\" src` 0 命中。验证: athena run --covers AC1,AC2 -- bun test src/lib/api-error.test.ts", evidence: ["909b7aee8ce1"]}
+  - {id: AC2, text: "错误信息提取只剩 `lib/api-error.ts` 一处；monitor 本地 getErrorMessage 删除。验证: 同 AC1（测试含各错误形态用例）", evidence: ["909b7aee8ce1"]}
+  - {id: AC3, text: "显式 `onError: handleServerError` 0 处，`handle-server-error.ts` 无 204 分支；全局 mutation onError 覆盖。验证: athena run --covers AC3 -- bun test src/app/providers", evidence: ["00814082754d"]}
+  - {id: AC4, text: "13 个 api.ts 改用 `unwrap`，`rg \"\\.data\\.data\" src --glob '!*.test.ts'` 仅剩 http.ts 内部。验证: athena run --covers AC4 -- bun test src/lib/http.test.ts", evidence: ["04d0a4351aa6"]}
+  - {id: AC5, text: "typecheck + lint 绿。验证: athena run --covers AC5 -- bunx tsc -b --noEmit", evidence: ["eb7f15599e17"]}
