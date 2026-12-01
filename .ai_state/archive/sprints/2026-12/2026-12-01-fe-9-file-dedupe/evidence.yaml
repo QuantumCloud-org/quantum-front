@@ -1,0 +1,10 @@
+sprint: "2026-12-01-fe-9-file-dedupe"
+shipped: "2026-12-01T07:47:43.917Z"
+tree_sha: "a47694faaed7474efc3280eb96fc373d70a9a97f"
+review: {run: "0a666bb5-b2f0-4ef3-b3fc-38c08d00ec0a", verdict: "CONCERNS"}
+final: {id: "6f13024f7dd1", command: "npx tsc -b --noEmit", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "Worker 内分块计算的 SHA-256 与已知向量一致（空文件、小文件、跨块边界）。验证: athena run --covers AC1 -- bun test src/lib/hash/sha256-file.test.ts", evidence: ["f5055b21a588"]}
+  - {id: AC2, text: "check 命中 → 调 instant 不调 upload；instant 404 → 回退 upload；未命中 → upload。验证: athena run --covers AC2,AC3 -- bun test src/features/system/file/upload-flow.test.ts", evidence: ["23cb2496685a"]}
+  - {id: AC3, text: "进度回调覆盖哈希与上传两阶段。验证: 同 AC2", evidence: ["23cb2496685a"]}
+  - {id: AC4, text: "typecheck + build。验证: athena run --covers AC4 -- npx tsc -b --noEmit", evidence: ["6f13024f7dd1"]}

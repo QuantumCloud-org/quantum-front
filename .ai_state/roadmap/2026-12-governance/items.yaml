@@ -26,7 +26,7 @@ items:
     path: Refactor
     depends_on: [fe-2-boundaries]
     write_set: ["src/features/**", "src/components/**", "src/hooks/**", "src/lib/**"]
-    ac: ["AC1 useServerTable 替代 4 种表格写法", "AC2 dialog context / bulk actions / TreeParentPicker 泛型化，旧副本删除", "AC3 toNullableText 6 份收敛", "AC4 menu/dept/dict 拆分对齐 user 结构", "AC5 每 feature access.ts 集中权限常量"]
+    ac: ["AC1 useServerTable 替代 4 种表格写法", "AC2 dialog context / bulk actions / TreeParentPicker 泛型化，旧副本删除", "AC3 toNullableText 6 份收敛", "AC4 menu/dept/dict 拆分对齐 user 结构", "AC5 每 feature access.ts 集中权限常量", "AC6 文件上传对话框关闭/取消时中止哈希 Worker 与后续请求（AbortSignal，fe-9 review P2）"]
   - slug: fe-4-config-ci
     title: "env 标准化 + 包名 + 演示页标注 + 遗留 D-001"
     status: "done"
@@ -85,15 +85,16 @@ items:
     path: Refactor
     depends_on: [fe-7-perf]
     write_set: ["index.html", "netlify.toml"]
-    ac: ["AC1 SPA 下发 CSP，无外链字体"]
+    ac: ["AC1 SPA 下发 CSP，无外链字体", "AC2 CSP 放行 script-src wasm-unsafe-eval 与 worker-src self（hash-wasm Worker）"]
   - slug: fe-9-file-dedupe
     title: "上传前计算 SHA-256 秒传（D16）"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "2026-12-01-fe-9-file-dedupe"
     path: Feature
     depends_on: [fe-2-boundaries]
     write_set: ["src/features/system/file/**", "src/lib/**", "package.json", "bun.lock"]
     ac: ["AC1 上传前 Worker 内流式计算 SHA-256（hash-wasm），大文件不阻塞主线程", "AC2 命中则不传字节直接复用，未命中走原上传", "AC3 进度显示含哈希阶段"]
+    done: {"after":"9ea2f70","review":"0a666bb5-b2f0-4ef3-b3fc-38c08d00ec0a"}
   - slug: fe-10-password
     title: "首次登录强制改密页 + 个人中心改密（D19）"
     status: pending

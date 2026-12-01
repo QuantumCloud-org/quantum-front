@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "run": "0a666bb5-b2f0-4ef3-b3fc-38c08d00ec0a",
+  "scope": "implementation",
+  "base_commit": "0b08249",
+  "tree_sha": "a47694faaed7474efc3280eb96fc373d70a9a97f",
+  "ignore": [],
+  "packet_sha": "ab0c06474bc22daa51ee2e8a5f4c512a50996c16b1ea393988ee0ec426ece189",
+  "ac_sha": "7da62ce0354d9f04e8286f7a2250b3c0833619fb57ffadf305d16f08b8995a8a",
+  "output_sha": "db360c25029f115dfe5d270ab7fc7ba75323a84799b623153f2078dd619c89c5",
+  "verdict": "CONCERNS",
+  "findings": [
+    {
+      "sev": "P2",
+      "loc": "src/features/system/file/components/file-upload-dialog.tsx:90",
+      "text": "关闭或取消对话框时不会取消流程，外部也没有任何地方调用 Worker 的 terminate。hash-file.ts:8 只在 done、error、onerror 时 terminate，uploadWithDedupe 也不接收 AbortSignal。复现：选一个大文件（如 1.5GB），点击「上传」，显示「校验中」时按 Esc。Worker 会继续按 4MB 分块读到结束，随后 check/instant/upload 仍在后台执行，对话框关闭后才弹出成功 toast 并触发 onUploaded。Worker 最终会释放，不算永久泄漏，但没有满足「关闭/取消时 terminate」的要求。",
+      "tag": "other"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/lib/hash/sha256-file.ts:18",
+      "text": "hash-wasm 会调用 WebAssembly.compile。部署时如果配置了 CSP，必须放行 script-src 'wasm-unsafe-eval' 和 worker-src 'self'。已用 vite build 验证：生产构建把 Worker 单独输出为同源文件 assets/sha256.worker-*.js。目前仓库里没有 CSP 配置。如果 CSP 拦截，hash 会 reject，整个上传随之失败（upload-flow.ts:33 没有回退到普通上传）。建议在部署文档中注明这一点，或在哈希失败时改走直接上传。",
+      "tag": "security"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/lib/hash/sha256-file.test.ts:1",
+      "text": "AC1 要求「Worker 内」计算，但测试只在 bun 主线程中直接调用 sha256File。hash-file.ts（消息协议、terminate、onerror/error 分支）和 sha256.worker.ts 都没有测试覆盖。",
+      "tag": "test-gap"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-01T07:47:43.742Z"
+}
