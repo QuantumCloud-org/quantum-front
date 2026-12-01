@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { AxiosError } from 'axios'
 import {
   queryOptions,
   keepPreviousData,
@@ -11,6 +10,7 @@ import { type ColumnDef, useTable } from '@tanstack/react-table'
 import { useAccess } from '@/app/auth/access'
 import { RefreshCw, Trash2, Upload as UploadIcon } from 'lucide-react'
 import { toast } from 'sonner'
+import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
 import { Button } from '@/components/ui/button'
@@ -124,8 +124,7 @@ export function FileManagementPage({ search, navigate }: Props) {
       })
     },
     onError: (err) => {
-      const message =
-        (err as AxiosError<{ msg?: string }>)?.response?.data?.msg ?? '删除失败'
+      const message = getApiErrorMessage(err, '删除失败')
       toast.error(message)
     },
   })

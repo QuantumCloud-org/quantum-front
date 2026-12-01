@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import type { AxiosError } from 'axios'
 import { Upload } from 'lucide-react'
 import { toast } from 'sonner'
+import { getApiErrorMessage } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -82,8 +82,7 @@ export function FileUploadDialog({
       onOpenChange(false)
       onUploaded()
     } catch (err) {
-      const message =
-        (err as AxiosError<{ msg?: string }>)?.response?.data?.msg ?? '上传失败'
+      const message = getApiErrorMessage(err, '上传失败')
       toast.error(message)
     } finally {
       setUploading(false)
