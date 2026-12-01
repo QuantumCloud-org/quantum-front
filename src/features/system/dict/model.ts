@@ -1,3 +1,5 @@
+import { toNullableString } from '@/lib/api-normalize'
+
 export type DictStatus = 0 | 1
 export type DictDefaultFlag = 'Y' | 'N'
 
@@ -72,11 +74,6 @@ function trimOrEmpty(value?: string | null) {
   return value?.trim() ?? ''
 }
 
-function toNullableText(value?: string | null) {
-  const normalized = trimOrEmpty(value)
-  return normalized === '' ? null : normalized
-}
-
 export function buildDictTypeFormDefaults(
   detail?: Partial<DictType>
 ): DictTypeFormInput {
@@ -115,7 +112,7 @@ export function buildDictTypePayload(
     ...(business != null ? { business } : {}),
     dictType: trimOrEmpty(input.dictType),
     status: Number(input.status) === 0 ? 0 : 1,
-    remark: toNullableText(input.remark),
+    remark: toNullableString(input.remark),
   }
 }
 
@@ -126,10 +123,10 @@ export function buildDictDataPayload(input: DictDataFormInput) {
     dictLabel: trimOrEmpty(input.dictLabel),
     dictValue: trimOrEmpty(input.dictValue),
     dictSort: Number(trimOrEmpty(input.dictSort) || '0'),
-    cssClass: toNullableText(input.cssClass),
-    listClass: toNullableText(input.listClass),
+    cssClass: toNullableString(input.cssClass),
+    listClass: toNullableString(input.listClass),
     isDefault: input.isDefault === 'Y' ? 'Y' : 'N',
     status: Number(input.status) === 0 ? 0 : 1,
-    remark: toNullableText(input.remark),
+    remark: toNullableString(input.remark),
   }
 }

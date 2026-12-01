@@ -1,3 +1,4 @@
+import { toNullableString } from '@/lib/api-normalize'
 import { toId } from '@/lib/ids'
 
 type DeptStatus = 0 | 1
@@ -53,11 +54,6 @@ function trimOrEmpty(value?: string | null) {
   return value?.trim() ?? ''
 }
 
-function toNullableText(value?: string | null) {
-  const normalized = trimOrEmpty(value)
-  return normalized === '' ? null : normalized
-}
-
 function toRequiredText(value?: string | null) {
   const normalized = trimOrEmpty(value)
   return normalized === '' ? '0' : normalized
@@ -92,9 +88,9 @@ export function buildDeptCreatePayload(input: DeptFormInput) {
     parentId: toRequiredText(input.parentId),
     deptName: trimOrEmpty(input.deptName),
     orderNum: Number(trimOrEmpty(input.orderNum) || '0'),
-    leader: toNullableText(input.leader),
-    phone: toNullableText(input.phone),
-    email: toNullableText(input.email),
+    leader: toNullableString(input.leader),
+    phone: toNullableString(input.phone),
+    email: toNullableString(input.email),
     status: Number(input.status),
   }
 }

@@ -1,6 +1,6 @@
 import type { ApiResult } from '@/types/api'
 import { isApiError } from '@/lib/api-error'
-import { getRecord } from '@/lib/api-normalize'
+import { getRecord, toNullableString } from '@/lib/api-normalize'
 import { apiClient, unwrap } from '@/lib/http'
 import { toId } from '@/lib/ids'
 import {
@@ -17,15 +17,6 @@ import {
   type PagedResult,
 } from './model'
 
-function toNullableText(value: unknown) {
-  if (typeof value !== 'string') {
-    return null
-  }
-
-  const normalized = value.trim()
-  return normalized === '' ? null : normalized
-}
-
 function normalizeStatus(value: unknown): DictStatus {
   return Number(value) === 0 ? 0 : 1
 }
@@ -40,11 +31,11 @@ function normalizeDictType(input: unknown): DictType {
     id: toId(record.id),
     version: toId(record.version),
     dictName: String(record.dictName ?? ''),
-    business: toNullableText(record.business),
+    business: toNullableString(record.business),
     dictType: String(record.dictType ?? ''),
     status: normalizeStatus(record.status),
-    remark: toNullableText(record.remark),
-    createTime: toNullableText(record.createTime),
+    remark: toNullableString(record.remark),
+    createTime: toNullableString(record.createTime),
   }
 }
 
@@ -57,12 +48,12 @@ function normalizeDictData(input: unknown): DictData {
     dictLabel: String(record.dictLabel ?? ''),
     dictValue: String(record.dictValue ?? ''),
     dictSort: Number(record.dictSort ?? 0),
-    cssClass: toNullableText(record.cssClass),
-    listClass: toNullableText(record.listClass),
+    cssClass: toNullableString(record.cssClass),
+    listClass: toNullableString(record.listClass),
     isDefault: normalizeDefaultFlag(record.isDefault),
     status: normalizeStatus(record.status),
-    remark: toNullableText(record.remark),
-    createTime: toNullableText(record.createTime),
+    remark: toNullableString(record.remark),
+    createTime: toNullableString(record.createTime),
   }
 }
 

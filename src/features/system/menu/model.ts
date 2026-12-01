@@ -1,3 +1,4 @@
+import { toNullableString } from '@/lib/api-normalize'
 import { toId } from '@/lib/ids'
 
 export type MenuType = 'M' | 'C' | 'F'
@@ -64,11 +65,6 @@ function trimOrEmpty(value?: string | null) {
   return value?.trim() ?? ''
 }
 
-function toNullableText(value?: string | null) {
-  const normalized = trimOrEmpty(value)
-  return normalized === '' ? null : normalized
-}
-
 function toRequiredText(value?: string | null) {
   const normalized = trimOrEmpty(value)
   return normalized === '' ? '0' : normalized
@@ -79,17 +75,17 @@ export function buildMenuCreatePayload(input: MenuFormInput) {
     parentId: toRequiredText(input.parentId),
     menuName: trimOrEmpty(input.menuName),
     orderNum: Number(trimOrEmpty(input.orderNum) || '0'),
-    path: toNullableText(input.path),
-    component: toNullableText(input.component),
-    queryParam: toNullableText(input.queryParam),
+    path: toNullableString(input.path),
+    component: toNullableString(input.component),
+    queryParam: toNullableString(input.queryParam),
     isFrame: Number(input.isFrame) === 0 ? 0 : 1,
     isCache: Number(input.isCache) === 0 ? 0 : 1,
     menuType: input.menuType,
     visible: Number(input.visible) === 0 ? 0 : 1,
-    perms: toNullableText(input.perms),
-    icon: toNullableText(input.icon),
+    perms: toNullableString(input.perms),
+    icon: toNullableString(input.icon),
     status: Number(input.status) === 0 ? 0 : 1,
-    remark: toNullableText(input.remark),
+    remark: toNullableString(input.remark),
   }
 }
 

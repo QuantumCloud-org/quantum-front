@@ -1,5 +1,5 @@
 import type { ApiResult } from '@/types/api'
-import { getRecord } from '@/lib/api-normalize'
+import { getRecord, toNullableString } from '@/lib/api-normalize'
 import { apiClient, unwrap } from '@/lib/http'
 import { toId } from '@/lib/ids'
 import {
@@ -32,15 +32,6 @@ function normalizeStatus(value: unknown): MenuStatus {
   return Number(value) === 0 ? 0 : 1
 }
 
-function normalizeNullableText(value: unknown) {
-  if (typeof value !== 'string') {
-    return null
-  }
-
-  const normalized = value.trim()
-  return normalized === '' ? null : normalized
-}
-
 function normalizeMenuNode(input: unknown): MenuTreeNode {
   const record = getRecord(input)
   const children = Array.isArray(record.children)
@@ -53,17 +44,17 @@ function normalizeMenuNode(input: unknown): MenuTreeNode {
     parentId: toId(record.parentId) || '0',
     menuName: String(record.menuName ?? record.label ?? ''),
     orderNum: Number(record.orderNum ?? 0),
-    path: normalizeNullableText(record.path),
-    component: normalizeNullableText(record.component),
-    queryParam: normalizeNullableText(record.queryParam),
+    path: toNullableString(record.path),
+    component: toNullableString(record.component),
+    queryParam: toNullableString(record.queryParam),
     isFrame: normalizeBoolFlag(record.isFrame, 1),
     isCache: normalizeBoolFlag(record.isCache, 0),
     menuType: normalizeMenuType(record.menuType),
     visible: normalizeBoolFlag(record.visible, 1),
-    perms: normalizeNullableText(record.perms),
-    icon: normalizeNullableText(record.icon),
+    perms: toNullableString(record.perms),
+    icon: toNullableString(record.icon),
     status: normalizeStatus(record.status),
-    remark: normalizeNullableText(record.remark),
+    remark: toNullableString(record.remark),
     createTime:
       typeof record.createTime === 'string' ? record.createTime : null,
     children,

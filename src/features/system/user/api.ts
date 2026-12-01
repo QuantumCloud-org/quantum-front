@@ -1,5 +1,5 @@
 import type { ApiResult } from '@/types/api'
-import { getRecord } from '@/lib/api-normalize'
+import { getRecord, toNullableString } from '@/lib/api-normalize'
 import { apiClient, unwrap } from '@/lib/http'
 import { toId, toIdList } from '@/lib/ids'
 import type {
@@ -21,10 +21,6 @@ import {
   type UserUpdateFormInput,
 } from './model'
 
-function normalizeNullableText(value: unknown) {
-  return typeof value === 'string' ? value : null
-}
-
 function normalizeUserStatus(value: unknown): 0 | 1 {
   return Number(value ?? 1) === 0 ? 0 : 1
 }
@@ -44,15 +40,15 @@ function normalizeUser(input: unknown): User {
     id: toId(record.id),
     username: String(record.username ?? ''),
     nickname: String(record.nickname ?? ''),
-    deptName: normalizeNullableText(record.deptName),
-    email: normalizeNullableText(record.email),
-    phone: normalizeNullableText(record.phone),
+    deptName: toNullableString(record.deptName),
+    email: toNullableString(record.email),
+    phone: toNullableString(record.phone),
     sex: normalizeUserSex(record.sex),
     status: normalizeUserStatus(record.status),
-    loginIp: normalizeNullableText(record.loginIp),
-    loginDate: normalizeNullableText(record.loginDate),
-    remark: normalizeNullableText(record.remark),
-    createTime: normalizeNullableText(record.createTime),
+    loginIp: toNullableString(record.loginIp),
+    loginDate: toNullableString(record.loginDate),
+    remark: toNullableString(record.remark),
+    createTime: toNullableString(record.createTime),
   }
 }
 
@@ -64,19 +60,19 @@ function normalizeUserEditDetail(input: unknown): UserEditDetail {
     version: toId(record.version),
     username: String(record.username ?? ''),
     nickname: String(record.nickname ?? ''),
-    email: normalizeNullableText(record.email),
-    phone: normalizeNullableText(record.phone),
+    email: toNullableString(record.email),
+    phone: toNullableString(record.phone),
     sex: normalizeUserSex(record.sex),
     deptId:
       record.deptId === null || record.deptId === undefined
         ? null
         : toId(record.deptId),
-    deptName: normalizeNullableText(record.deptName),
+    deptName: toNullableString(record.deptName),
     status: normalizeUserStatus(record.status),
-    remark: normalizeNullableText(record.remark),
-    loginIp: normalizeNullableText(record.loginIp),
-    loginDate: normalizeNullableText(record.loginDate),
-    createTime: normalizeNullableText(record.createTime),
+    remark: toNullableString(record.remark),
+    loginIp: toNullableString(record.loginIp),
+    loginDate: toNullableString(record.loginDate),
+    createTime: toNullableString(record.createTime),
   }
 }
 
