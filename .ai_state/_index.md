@@ -1,12 +1,12 @@
 ---
 schema: athena-state/2
 version: "10.1"
-path: ""
-stage: ""
-sprint: ""
+path: "Refactor"
+stage: "impl"
+sprint: "2026-12-02-fe-11-cleanup"
 roadmap: "2026-12-governance"
-next_action: ""
-route: ["2026-12-02 shipped 2026-12-02-fe-13-page-layout","2026-12-02 Refactor 2026-12-governance/fe-13-page-layout","2026-12-02 shipped 2026-12-02-fe-12-ui-polish"]
+next_action: "write design.md acceptance lines (- ACn:)"
+route: ["2026-12-02 Refactor 2026-12-governance/fe-11-cleanup","2026-12-02 shipped 2026-12-02-fe-13-page-layout","2026-12-02 Refactor 2026-12-governance/fe-13-page-layout"]
 parallel_writers: 1
 exemptions: []
 flags: {}

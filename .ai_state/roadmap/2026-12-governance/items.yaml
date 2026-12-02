@@ -130,8 +130,8 @@ items:
     done: {"after":"bbe6567","review":"04ae2d68-066e-4bcc-b23a-238c636f90af"}
   - slug: fe-11-cleanup
     title: "收尾清理：全量基线后删除全部测试、tsconfig 合并为单一 tsconfig.json、knip 死代码、.ai_state 清理、过度与看不懂的注释清理（D26）"
-    status: pending
-    sprint: ""
+    status: "active"
+    sprint: "2026-12-02-fe-11-cleanup"
     path: Refactor
     depends_on: [fe-5-deps-upstream]
     write_set: ["src/**", "tsconfig*.json", "package.json", "bun.lock", "knip.config.ts", "eslint.config.js", ".ai_state/**"]
