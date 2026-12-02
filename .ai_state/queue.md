@@ -12,7 +12,6 @@
 |---|---|
 | be-13 首次改密 / fe-10 改密页 | 用户在页面上用 admin 完成一次强制改密（新 init.sql 已导入；用户 2026-12-01 暂不改密） |
 | x-1 后端 E2E | 前端 x-1 合入后浏览器联调；**前端 x-1 合入前重启后端须加 `--security.crypto.enabled=false`** |
-| 联调同批 | 秒传二次上传命中、操作日志写入 oper_user_id/dept_id |
 
 ## 下一步（按序）
 1. 前端 x-1-e2e-crypto-fe：协议与跨语言向量以后端 `sprints/2026-12-01-x-1-e2e-crypto-be`（归档后在 archive）log 与 `E2eVectorTest.java` 为唯一来源
@@ -26,7 +25,6 @@
 - 前端联调：主仓未跟踪 `vite.config.local.ts`（已 git exclude）把 /api 代理到 localhost:18080
 - 服务已全部停止（用户要求不占性能，仅测试时启动）
 - 用户本地未提交：后端 application-dev.yml 一处 password（不要提交、不要改）
-- 待用户：GraalVM 升级到最新 25.0.x（D12）
 
 ---
 # Queue
