@@ -251,13 +251,13 @@ export function UserAuthForm({
             登录即同意
             <a
               href='/terms'
-              className='underline-offset-4 hover:text-primary hover:underline'
+              className='underline underline-offset-4 hover:text-primary'
             >
               《服务条款》
             </a>
             <a
               href='/privacy'
-              className='underline-offset-4 hover:text-primary hover:underline'
+              className='underline underline-offset-4 hover:text-primary'
             >
               《隐私政策》
             </a>
