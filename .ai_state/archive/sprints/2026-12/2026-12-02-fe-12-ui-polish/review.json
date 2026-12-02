@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "run": "83b247b1-28d1-467b-b6da-5c5ed7d98e43",
+  "scope": "implementation",
+  "base_commit": "760f6b0",
+  "tree_sha": "4faa7485c26e8abe164a7aff7e300dc5737fde89",
+  "ignore": [],
+  "packet_sha": "fd3993efd96251693e34e0c71a8d3e9ddea930d943a8431f719cb0856525040c",
+  "ac_sha": "f256ef4c709154d10e36d8ac992d2f6af2a99c88d2341c3b3c4a5956be45325d",
+  "output_sha": "3424550ae38951a1ccb286cfc4ce361d063a361bb3980d6b1d604a909e3c7676",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "src/features/system/file/model.ts:94",
+      "text": "normalizeExtensions only strips a leading '.', so a policy entry like 'tar.gz' survives: getUploadAccept emits '.tar.gz' (the picker offers backup.tar.gz) but getFileExtension yields 'gz', which never equals 'tar.gz', so the file is rejected. Failure input: policy allowedExtensions=['tar.gz'], file 'backup.tar.gz'. Suggest dropping or rejecting entries that contain '.', or adding a test that pins this case. The four prior findings are closed: 7a89462 trims the extension; a58fad2 writes T00:00:00/T23:59:59 from the calendar day, and the Sao_Paulo 2018-11-04 case runs in a child process with only the child's env TZ set (verified: in that zone new Date(2018,10,4).getHours()=1; full bun test 350/350 passes); c283925 labels half-open ranges '~ D' or 'D ~', and clearing sets both bounds to '' so submit writes beginTime and endTime as undefined in login-log/oper-log index.tsx:158-159 / 176-177.",
+      "tag": "contract"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-02T03:26:31.099Z"
+}

@@ -110,6 +110,15 @@ items:
     ac: ["AC1 后端返回强制改密错误码时跳转改密页且不可绕过", "AC2 个人中心改密表单（旧密码/新密码/确认，强度校验与后端一致）", "AC3 成功后重新登录"]
     deferred: {"reason":"paused","resume_when":"用户导入新 init.sql 后与 be-13 一起做 AC5 运行时验证"}
     done: {"after":"bb5d798","review":"bba21ac4-db0d-43ab-991f-c261d3b1e4a7"}
+  - slug: fe-12-ui-polish
+    title: "头像下拉加修改密码 + 个人中心改密页美化 + 上传去说明文案、前端按后端白名单直接拦截（用户 2026-12-02）"
+    status: "done"
+    sprint: "2026-12-02-fe-12-ui-polish"
+    path: Feature
+    depends_on: []
+    write_set: ["src/app/layout/**", "src/features/settings/**", "src/features/system/file/**", "src/components/**"]
+    ac: ["AC1 头像下拉含修改密码入口", "AC2 /settings/password 改密页布局优化", "AC3 上传对话框无大小/类型说明文案；选择时按后端白名单与 50MB 拦截并给出错误", "AC4 input accept 与白名单一致"]
+    done: {"after":"bc56497","review":"83b247b1-28d1-467b-b6da-5c5ed7d98e43"}
   - slug: fe-11-cleanup
     title: "收尾清理：全量基线后删除全部测试、tsconfig 合并为单一 tsconfig.json、knip 死代码、.ai_state 清理（D26）"
     status: pending

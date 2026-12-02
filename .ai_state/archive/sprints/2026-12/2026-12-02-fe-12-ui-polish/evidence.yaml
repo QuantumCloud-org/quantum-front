@@ -1,0 +1,15 @@
+sprint: "2026-12-02-fe-12-ui-polish"
+shipped: "2026-12-02T03:26:31.374Z"
+tree_sha: "4faa7485c26e8abe164a7aff7e300dc5737fde89"
+review: {run: "83b247b1-28d1-467b-b6da-5c5ed7d98e43", verdict: "PASS"}
+final: {id: "32d7cc73156a", command: "bun test src/components", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "profile-dropdown 含「修改密码」项并跳转 /settings/password。验证: athena run --covers AC1,AC2 -- bun test src/app/layout src/features/settings", evidence: ["7009723ca782"]}
+  - {id: AC2, text: "改密页结构调整（标题区 + 限宽卡片 + 右对齐按钮），强制改密流程测试不变。验证: 同 AC1", evidence: ["7009723ca782"]}
+  - {id: AC3, text: "上传对话框源码不含大小/类型说明文案；不在白名单的扩展名与 >50MB 被拒，合规文件通过。验证: athena run --covers AC3,AC4 -- bun test src/features/system/file", evidence: ["e02bd2aaeefc","6b2271e2a281"]}
+  - {id: AC4, text: "input accept 与白名单常量一致。验证: 同 AC3", evidence: ["e02bd2aaeefc","6b2271e2a281"]}
+  - {id: AC7, text: "上传对话框无业务类型/业务 ID 字段（固定 other、无 bizId）；列表无业务类型筛选，「关联业务」列无 bizId 显示「自主上传」。验证: athena run --covers AC7 -- bun test src/features/system/file", evidence: ["e02bd2aaeefc","6b2271e2a281"]}
+  - {id: AC8, text: "全局日历/时间控件统一（D28）：ui/calendar（react-day-picker v10 + date-fns zh-CN）、DatePicker、DateRangePicker（预设 今天/最近7天/最近30天/本月，整天范围）；src 无原生 date/time 输入（守卫测试）。验证: athena r", evidence: ["b4ed1830b7a4","32d7cc73156a"]}
+  - {id: AC9, text: "用户导入/导出不显示也不写死行数上限，超限显示后端提示。验证: athena run --covers AC9 -- bun test src/features/system/user", evidence: ["983d24f90a92"]}
+  - {id: AC5, text: "typecheck。验证: athena run --covers AC5 -- npx tsc -b --noEmit", evidence: ["e6038f1407a2"]}
+  - {id: AC6, text: "浏览器截图核对三处 UI（主 agent）。", evidence: []}
