@@ -67,10 +67,14 @@ export function ChangePasswordForm() {
             )}
           />
         ))}
-        <Button type='submit' disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting && <Loader2 className='animate-spin' />}
-          修改密码
-        </Button>
+        <div className='flex justify-end pt-2'>
+          <Button type='submit' disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting && (
+              <Loader2 className='animate-spin' />
+            )}
+            修改密码
+          </Button>
+        </div>
       </form>
     </Form>
   )
