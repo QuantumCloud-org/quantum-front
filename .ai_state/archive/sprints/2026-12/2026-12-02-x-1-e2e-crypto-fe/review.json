@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "run": "039228fe-0dbb-402f-904c-3ebd197b9d53",
+  "scope": "implementation",
+  "base_commit": "fa06cd2",
+  "tree_sha": "4f4ea4f1c586df5c795a9a9022a000c3a53b9132",
+  "ignore": [],
+  "packet_sha": "1c5397ca94d4af687f3b98344a9ace8a631dbe2227bc172a8e6723fa26671370",
+  "ac_sha": "dcb7a241861d206ccd44b1a370cfba2daeeaaab429c263427fbe340f1ca4b7d9",
+  "output_sha": "219b4a042baea2d4b79f6023256c5f510736f7396e4399057881079fb39b1567",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "src/lib/crypto/e2e-transport.ts:188",
+      "text": "加密请求收到明文 HTTP 400 且 code 属 40010..40013 时仍保留原 response，getApiErrorMessage 会展示其中未经认证的 message。复现：路径上伪造 400 {\"code\":40010,\"message\":\"phish\"}，mutation 的 toast 显示 \"phish\"。协议规定这类回复本就是明文，影响只限于这段提示文案，不会触发刷新、40301 或重试（40011 仅重握手一次）；可考虑对这些码改用固定文案。",
+      "tag": "security"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-02T02:04:44.190Z"
+}

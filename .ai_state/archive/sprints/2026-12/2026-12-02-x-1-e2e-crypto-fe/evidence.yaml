@@ -1,0 +1,12 @@
+sprint: "2026-12-02-x-1-e2e-crypto-fe"
+shipped: "2026-12-02T02:04:44.477Z"
+tree_sha: "4f4ea4f1c586df5c795a9a9022a000c3a53b9132"
+review: {run: "039228fe-0dbb-402f-904c-3ebd197b9d53", verdict: "PASS"}
+final: {id: "46fcc9dddf0a", command: "npx tsc -b --noEmit", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "跨语言向量全部一致（key、请求 ct、空明文 ct、响应解密、签名验证 true、篡改签名验证 false）。验证: athena run --covers AC1 -- bun test src/lib/crypto/e2e-primitives.test.ts", evidence: ["a2104e70d4ce"]}
+  - {id: AC2, text: "握手验签失败中止且不发业务请求；单飞握手；40011 重握手后重试一次。验证: athena run --covers AC2,AC3,AC4 -- bun test src/lib/crypto/e2e-session.test.ts src/lib/http.test.ts", evidence: ["c7a832033fc9"]}
+  - {id: AC3, text: "非白名单请求全部加密（头、body/X-E2E-Ct、AAD 用实际发送的路径+query），白名单明文；401 重放/409 重试/40011 重试均换新 nonce/iv。验证: 同 AC2", evidence: ["c7a832033fc9"]}
+  - {id: AC4, text: "加密响应正确解密后 40301/401/错误消息逻辑照常工作。验证: 同 AC2", evidence: ["c7a832033fc9"]}
+  - {id: AC5, text: "typecheck + build。验证: athena run --covers AC5 -- npx tsc -b --noEmit", evidence: ["46fcc9dddf0a"]}
+  - {id: AC6, text: "运行时：本地后端开启加密，浏览器 Network 中业务接口载荷为密文、登录/列表/增删改/上传下载全通（主 agent 执行，同时完成后端 x-1 AC7）。", evidence: []}

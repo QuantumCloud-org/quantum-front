@@ -74,12 +74,13 @@ items:
     done: {"after":"f4d311f","review":"7e366973-baa1-4fc1-af05-9b6748e6e28c"}
   - slug: x-1-e2e-crypto-fe
     title: "E2E 加密前端侧（WebCrypto 握手+信封）"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "2026-12-02-x-1-e2e-crypto-fe"
     path: System
     depends_on: [fe-1-errors]
     write_set: ["src/lib/http.ts", "src/lib/crypto/**", "src/stores/**"]
     ac: ["AC1 业务接口载荷为密文", "AC2 401 重放/409 重试重新生成 nonce", "AC3 白名单接口明文", "AC4 解密失败重握手"]
+    done: {"after":"c01345c","review":"039228fe-0dbb-402f-904c-3ebd197b9d53"}
   - slug: x-2-transport-fe
     title: "传输加固前端侧：CSP"
     status: pending
@@ -87,7 +88,7 @@ items:
     path: Refactor
     depends_on: [fe-7-perf]
     write_set: ["index.html", "netlify.toml"]
-    ac: ["AC1 SPA 下发 CSP，无外链字体", "AC2 CSP 放行 script-src wasm-unsafe-eval 与 worker-src self（hash-wasm Worker）"]
+    ac: ["AC1 SPA 下发 CSP，无外链字体", "AC2 CSP 放行 script-src wasm-unsafe-eval 与 worker-src self（hash-wasm Worker）", "AC3 明文 400+40010..40013 协议错误改固定文案，不展示服务端 message（x-1-fe 复审 P3）"]
   - slug: fe-9-file-dedupe
     title: "上传前计算 SHA-256 秒传（D16）"
     status: "done"
