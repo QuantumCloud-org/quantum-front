@@ -76,6 +76,28 @@ describe('getUploadRejectionReason', () => {
   })
 })
 
+describe('extension rule shared with the backend', () => {
+  const archives: UploadPolicy = {
+    maxSizeMb: 2,
+    allowedExtensions: ['gz', 'pdf'],
+    forbiddenExtensions: [],
+  }
+
+  test('uses the trimmed, lower-cased segment after the last dot', () => {
+    for (const name of ['backup.tar.gz', 'A.TAR.GZ', 'a.pdf ', '.pdf']) {
+      expect(getUploadRejectionReason(fileLike(name), archives)).toBeNull()
+    }
+  })
+
+  test('treats no dot or a trailing dot as no extension', () => {
+    for (const name of ['README', 'a.', 'a. ']) {
+      expect(getUploadRejectionReason(fileLike(name), archives)).toBe(
+        '不支持的文件类型'
+      )
+    }
+  })
+})
+
 describe('forbidden extensions', () => {
   const openPolicy: UploadPolicy = {
     maxSizeMb: 2,

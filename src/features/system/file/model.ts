@@ -126,14 +126,20 @@ export function getUploadAccept(policy: UploadPolicy) {
   return policy.allowedExtensions.map((extension) => `.${extension}`).join(',')
 }
 
-/** Trailing extension in lowercase, or '' when the name carries none. */
+/**
+ * Same rule as the backend (be-4): the trimmed, lower-cased text after the
+ * last '.'; '' when there is no '.' or nothing follows it.
+ */
 function getFileExtension(name: string) {
   const lastDot = name.lastIndexOf('.')
-  if (lastDot === -1 || lastDot === name.length - 1) {
+  if (lastDot === -1) {
     return ''
   }
 
-  return name.slice(lastDot + 1).toLowerCase()
+  return name
+    .slice(lastDot + 1)
+    .trim()
+    .toLowerCase()
 }
 
 /**
