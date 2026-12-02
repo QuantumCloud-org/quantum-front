@@ -3,7 +3,6 @@ import {
   formatDateRangeLabel,
   getPresetRange,
   parseDateRangeParams,
-  serializeDateTime,
   toDateRangeParams,
 } from './date-range'
 
@@ -45,10 +44,28 @@ describe('getPresetRange', () => {
 })
 
 describe('serialization', () => {
-  test('writes local time with zero-padded fields', () => {
-    expect(serializeDateTime(new Date(2026, 0, 5, 3, 4, 5))).toBe(
-      '2026-01-05T03:04:05'
-    )
+  test('zero-pads the calendar day', () => {
+    const day = new Date(2026, 0, 5)
+    expect(toDateRangeParams({ from: day, to: day })).toEqual({
+      beginTime: '2026-01-05T00:00:00',
+      endTime: '2026-01-05T23:59:59',
+    })
+  })
+
+  test('keeps whole-day bounds on a day whose midnight DST skips', () => {
+    // In this zone 2018-11-04 00:00 did not exist; the Date lands on 01:00.
+    const previous = process.env.TZ
+    process.env.TZ = 'America/Sao_Paulo'
+    try {
+      const day = new Date(2018, 10, 4)
+      expect(toDateRangeParams({ from: day, to: day })).toEqual({
+        beginTime: '2018-11-04T00:00:00',
+        endTime: '2018-11-04T23:59:59',
+      })
+    } finally {
+      if (previous === undefined) delete process.env.TZ
+      else process.env.TZ = previous
+    }
   })
 
   test('widens a picked range to whole days', () => {

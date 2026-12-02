@@ -20,17 +20,6 @@ function startOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }
 
-function endOfDay(date: Date) {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    23,
-    59,
-    59
-  )
-}
-
 function addDays(date: Date, days: number) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
 }
@@ -59,14 +48,12 @@ export function getPresetRange(key: DateRangePresetKey, now: Date): DayRange {
   }
 }
 
-/** Local time as `YYYY-MM-DDTHH:mm:ss`, the format log APIs accept. */
-export function serializeDateTime(date: Date) {
-  return `${formatDay(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
-}
-
 /**
- * Widens a picked range to whole days: begin at 00:00:00, end at 23:59:59.
- * A range with only a start day covers that single day.
+ * Widens a picked range to whole days: begin at 00:00:00, end at 23:59:59,
+ * in the `YYYY-MM-DDTHH:mm:ss` format the log APIs accept. The times are
+ * written from the calendar day, not the Date's wall clock, so a midnight
+ * skipped by DST cannot shift them. A range with only a start day covers
+ * that single day.
  */
 export function toDateRangeParams(range: DayRange | undefined): {
   beginTime?: string
@@ -74,8 +61,8 @@ export function toDateRangeParams(range: DayRange | undefined): {
 } {
   if (!range?.from) return {}
   return {
-    beginTime: serializeDateTime(startOfDay(range.from)),
-    endTime: serializeDateTime(endOfDay(range.to ?? range.from)),
+    beginTime: `${formatDay(range.from)}T00:00:00`,
+    endTime: `${formatDay(range.to ?? range.from)}T23:59:59`,
   }
 }
 
