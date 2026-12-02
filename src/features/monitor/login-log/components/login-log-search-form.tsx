@@ -1,5 +1,10 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  parseDateRangeParams,
+  toDateRangeParams,
+} from '@/components/date-range'
+import { DateRangePicker } from '@/components/date-range-picker'
 
 export type LoginLogSearchFormState = {
   username: string
@@ -45,17 +50,13 @@ export function LoginLogSearchForm({
         <option value='0'>成功</option>
         <option value='1'>失败</option>
       </select>
-      <Input
-        type='datetime-local'
-        className='w-52'
-        value={value.beginTime}
-        onChange={(e) => onChange({ ...value, beginTime: e.target.value })}
-      />
-      <Input
-        type='datetime-local'
-        className='w-52'
-        value={value.endTime}
-        onChange={(e) => onChange({ ...value, endTime: e.target.value })}
+      <DateRangePicker
+        className='w-64'
+        value={parseDateRangeParams(value.beginTime, value.endTime)}
+        onChange={(range) => {
+          const { beginTime = '', endTime = '' } = toDateRangeParams(range)
+          onChange({ ...value, beginTime, endTime })
+        }}
       />
       <Button size='sm' onClick={onSubmit}>
         查询

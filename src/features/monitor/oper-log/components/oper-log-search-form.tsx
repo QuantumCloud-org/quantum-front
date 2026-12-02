@@ -1,5 +1,10 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  parseDateRangeParams,
+  toDateRangeParams,
+} from '@/components/date-range'
+import { DateRangePicker } from '@/components/date-range-picker'
 import { BUSINESS_TYPE_OPTIONS } from '../data/business-type'
 
 export type OperLogSearchFormState = {
@@ -59,17 +64,13 @@ export function OperLogSearchForm({
         <option value='0'>正常</option>
         <option value='1'>异常</option>
       </select>
-      <Input
-        type='datetime-local'
-        className='w-52'
-        value={value.beginTime}
-        onChange={(e) => onChange({ ...value, beginTime: e.target.value })}
-      />
-      <Input
-        type='datetime-local'
-        className='w-52'
-        value={value.endTime}
-        onChange={(e) => onChange({ ...value, endTime: e.target.value })}
+      <DateRangePicker
+        className='w-64'
+        value={parseDateRangeParams(value.beginTime, value.endTime)}
+        onChange={(range) => {
+          const { beginTime = '', endTime = '' } = toDateRangeParams(range)
+          onChange({ ...value, beginTime, endTime })
+        }}
       />
       <Button size='sm' onClick={onSubmit}>
         查询
