@@ -133,3 +133,11 @@ export function toUsageChartData(server: ServerInfo) {
     { name: 'JVM', usage: server.jvm.usage },
   ]
 }
+
+export function getUsageVariant(
+  usage: number
+): 'default' | 'secondary' | 'destructive' {
+  if (usage >= 80) return 'destructive'
+  if (usage >= 50) return 'secondary'
+  return 'default'
+}
