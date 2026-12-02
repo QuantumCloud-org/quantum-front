@@ -13,7 +13,7 @@ import {
   createDictType,
   deleteDictTypes,
   fetchDictTypeDetail,
-  fetchDictTypePage,
+  fetchDictTypes,
   updateDictType,
 } from './api'
 import { normalizeStatusFilter } from './dict-status'
@@ -36,15 +36,15 @@ export function useDictTypes(canReadDetail: boolean) {
     status: normalizeStatusFilter(typeStatus),
   }
 
-  const typePageQuery = useQuery(
+  const typesQuery = useQuery(
     queryOptions({
       queryKey: queryKeys.dictTypes(typeQueryParams),
-      queryFn: () => fetchDictTypePage(typeQueryParams),
+      queryFn: () => fetchDictTypes(typeQueryParams),
       placeholderData: keepPreviousData,
     })
   )
 
-  const dictTypes = typePageQuery.data?.records ?? []
+  const dictTypes = typesQuery.data ?? []
   const resolvedSelectedTypeId =
     selectedTypeId && dictTypes.some((item) => item.id === selectedTypeId)
       ? selectedTypeId
@@ -117,7 +117,7 @@ export function useDictTypes(canReadDetail: boolean) {
     typeStatus,
     setTypeStatus,
     dictTypes,
-    isPending: typePageQuery.isPending,
+    isPending: typesQuery.isPending,
     resolvedSelectedTypeId,
     selectedType,
     setSelectedTypeId,

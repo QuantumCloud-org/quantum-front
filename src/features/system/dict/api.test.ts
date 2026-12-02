@@ -7,6 +7,7 @@ import {
   fetchDictDataDetail,
   fetchDictDataPage,
   fetchDictTypeDetail,
+  fetchDictTypes,
   updateDictData,
   updateDictType,
 } from './api'
@@ -121,6 +122,31 @@ describe('字典接口', () => {
       total: 21,
       records: [{ ...dataFields, id, version: '2', createTime: null }],
     })
+  })
+
+  test('字典分组按常规页大小逐页取全，不截断', async () => {
+    const pageSizes = new Set<number>()
+    apiClient.defaults.adapter = (config) => {
+      const { pageNum, pageSize } = config.params as {
+        pageNum: number
+        pageSize: number
+      }
+      pageSizes.add(pageSize)
+      const start = (pageNum - 1) * pageSize
+      const records = Array.from(
+        { length: Math.max(0, Math.min(pageSize, 250 - start)) },
+        (_, i) => ({ id: String(start + i + 1), dictName: '分组' })
+      )
+      return reply(config, 200, {
+        code: 200,
+        data: { pageNum, pageSize, total: 250, pages: 3, records },
+      })
+    }
+    const types = await fetchDictTypes({ dictName: '分组' })
+    expect(types.map((type) => type.id)).toEqual(
+      Array.from({ length: 250 }, (_, i) => String(i + 1))
+    )
+    expect([...pageSizes]).toEqual([100])
   })
 
   test('按 ID 仅把空响应或 404 转为空结果', async () => {

@@ -57,25 +57,36 @@ function normalizeDictData(input: unknown): DictData {
   }
 }
 
-export async function fetchDictTypePage(query?: Partial<DictTypeListQuery>) {
-  const page = await unwrap(
+const DICT_TYPE_PAGE_SIZE = 100
+
+async function fetchDictTypePage(
+  pageNum: number,
+  query?: Partial<DictTypeListQuery>
+) {
+  return unwrap(
     apiClient.get<ApiResult<PagedResult<unknown>>>('/system/dict/type/list', {
       params: {
-        pageNum: 1,
-        pageSize: 2000,
+        pageNum,
+        pageSize: DICT_TYPE_PAGE_SIZE,
         dictName: query?.dictName?.trim() || undefined,
         dictType: query?.dictType?.trim() || undefined,
         status: query?.status,
       },
     })
   )
-  return {
-    pageNum: Number(page.pageNum ?? 1),
-    pageSize: Number(page.pageSize ?? 2000),
-    total: Number(page.total ?? 0),
-    pages: Number(page.pages ?? 0),
-    records: (page.records ?? []).map(normalizeDictType),
-  } satisfies PagedResult<DictType>
+}
+
+/** Every matching dict type, read page by page so none are cut off. */
+export async function fetchDictTypes(query?: Partial<DictTypeListQuery>) {
+  const first = await fetchDictTypePage(1, query)
+  const rest = await Promise.all(
+    Array.from({ length: Number(first.pages ?? 1) - 1 }, (_, i) =>
+      fetchDictTypePage(i + 2, query)
+    )
+  )
+  return [first, ...rest]
+    .flatMap((page) => page.records ?? [])
+    .map(normalizeDictType)
 }
 
 export async function createDictType(input: DictTypeFormInput) {
