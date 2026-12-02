@@ -7,7 +7,7 @@ roadmap: "2026-12-governance"
 item: "fe-10-password"
 base_commit: "095195b"
 review_ignore: []
-status: "paused"
+status: "active"
 resume_when: "用户导入新 init.sql 后与 be-13 一起做 AC5 运行时验证"
 paused_stage: "impl"
 ---

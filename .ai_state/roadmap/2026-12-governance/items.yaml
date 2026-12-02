@@ -102,13 +102,14 @@ items:
     done: {"after":"9ea2f70","review":"0a666bb5-b2f0-4ef3-b3fc-38c08d00ec0a"}
   - slug: fe-10-password
     title: "首次登录强制改密页 + 个人中心改密（D19）"
-    status: "paused"
+    status: "done"
     sprint: "2026-12-01-fe-10-password"
     path: Feature
     depends_on: [fe-2-boundaries]
     write_set: ["src/features/settings/**", "src/app/auth/**", "src/routes/**", "src/lib/http.ts"]
     ac: ["AC1 后端返回强制改密错误码时跳转改密页且不可绕过", "AC2 个人中心改密表单（旧密码/新密码/确认，强度校验与后端一致）", "AC3 成功后重新登录"]
     deferred: {"reason":"paused","resume_when":"用户导入新 init.sql 后与 be-13 一起做 AC5 运行时验证"}
+    done: {"after":"bb5d798","review":"bba21ac4-db0d-43ab-991f-c261d3b1e4a7"}
   - slug: fe-11-cleanup
     title: "收尾清理：全量基线后删除全部测试、tsconfig 合并为单一 tsconfig.json、knip 死代码、.ai_state 清理（D26）"
     status: pending
@@ -116,4 +117,4 @@ items:
     path: Refactor
     depends_on: [fe-5-deps-upstream]
     write_set: ["src/**", "tsconfig*.json", "package.json", "bun.lock", "knip.config.ts", "eslint.config.js", ".ai_state/**"]
-    ac: ["AC1 删除前 bun test 全量通过并留证", "AC2 无 *.test.* 与测试专用文件，无 test 脚本与测试依赖", "AC3 仅 tsconfig.json 一个 TS 配置，tsc 与 vite build 成功", "AC4 knip 无未用文件/导出", "AC5 athena tidy 完成，worktree 与本地临时文件清除"]
+    ac: ["AC1 删除前 bun test 全量通过并留证", "AC2 无 *.test.* 与测试专用文件，无 test 脚本与测试依赖", "AC3 仅 tsconfig.json 一个 TS 配置，tsc 与 vite build 成功", "AC4 knip 无未用文件/导出", "AC5 athena tidy 完成，worktree 与本地临时文件清除", "AC6 登录页协议链接恢复常驻下划线（WCAG 1.4.1，fe-10 复审 P3）"]

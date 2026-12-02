@@ -16,3 +16,4 @@
 | sprints/2026-12-02-x-1-e2e-crypto-fe/ | archive/sprints/2026-12/2026-12-02-x-1-e2e-crypto-fe/ |
 | sprints/2026-12-02-x-2-transport-fe/ | archive/sprints/2026-12/2026-12-02-x-2-transport-fe/ |
 | sprints/2026-12-02-fe-5-deps-upstream/ | archive/sprints/2026-12/2026-12-02-fe-5-deps-upstream/ |
+| sprints/2026-12-01-fe-10-password/ | archive/sprints/2026-12/2026-12-01-fe-10-password/ |

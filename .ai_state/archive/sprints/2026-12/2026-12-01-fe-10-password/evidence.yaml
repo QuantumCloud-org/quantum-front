@@ -1,0 +1,11 @@
+sprint: "2026-12-01-fe-10-password"
+shipped: "2026-12-02T02:54:26.964Z"
+tree_sha: "22788b19f57e668f8daf1bfbff9e227ea278eff1"
+review: {run: "bba21ac4-db0d-43ab-991f-c261d3b1e4a7", verdict: "PASS"}
+final: {id: "7f1a570edee1", command: "npx tsc -b --noEmit", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "pwdResetRequired 为真时访问任意受保护路由均重定向到改密页；40301 响应触发同样跳转且不进入 401 刷新。验证: athena run --covers AC1 -- bun test src/app/auth/password-change-guard.test.ts", evidence: ["0c6331db8b31","f91da1496888"]}
+  - {id: AC2, text: "密码 schema 与后端一致（长度、字节上限、确认一致、新旧不同），两处表单共用。验证: athena run --covers AC2 -- bun test src/features/settings/password/password-schema.test.ts", evidence: ["a6e0a7f92497"]}
+  - {id: AC3, text: "改密成功清会话并跳登录；失败显示后端 message。验证: athena run --covers AC3 -- bun test src/features/settings/password/change-password-flow.test.ts", evidence: ["d0698f52126b"]}
+  - {id: AC4, text: "typecheck。验证: athena run --covers AC4 -- npx tsc -b --noEmit", evidence: ["7f1a570edee1"]}
+  - {id: AC5, text: "运行时：用户导入新 init.sql 后，admin 登录被强制改密，改密后重新登录可正常使用（主 agent 与用户联调）。", evidence: []}

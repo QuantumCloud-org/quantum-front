@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "run": "bba21ac4-db0d-43ab-991f-c261d3b1e4a7",
+  "scope": "implementation",
+  "base_commit": "095195b",
+  "tree_sha": "22788b19f57e668f8daf1bfbff9e227ea278eff1",
+  "ignore": [],
+  "packet_sha": "b9b32abb232f9b928285b2173b6f191ff7b6d01d94749c671ffaafb06d867e9e",
+  "ac_sha": "2e94dd1b57b4423ac5f8b96c05be226e283c9c3877e1ca95feb7b43bf7c76daf",
+  "output_sha": "0db90bb89f05b47516da8ce44995b2095eae3cf0a674dfc404b3586d83385d65",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "src/app/layout/authenticated-route.tsx:13",
+      "text": "强制改密路径下 endPasswordChangedSession()（change-password-flow.ts:25）先把 passwordChangeRequired 置 false，导航完成前 AuthenticatedRoute 会把 /change-password 的强制卡片包进完整壳层渲染（侧栏为空、NavUser 显示“当前用户”）。useMenuRouters 在 user 为 null 时 enabled=false，不会发请求，所以功能上安全，只是可能闪一帧。可延期处理：在 navigate 完成前保持卡片布局。evidence:—",
+      "tag": "ui"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/features/auth/sign-in/components/user-auth-form.tsx:253",
+      "text": "服务条款/隐私政策链接去掉了常驻 underline（只在 hover 时出现），颜色与周围 text-muted-foreground 相同，只能靠《》区分（WCAG 1.4.1）。链接仍是 <a href> 可聚焦；记住会话的 FormItem/FormControl/FormLabel 结构没变，label 关联保持。evidence:—",
+      "tag": "ui"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/features/auth/sign-in/index.tsx:1",
+      "text": "bb5d798 与 6e1a406（src/styles/index.css）不在 design 允许写集（src/features/settings/**、src/app/auth/**、src/app/layout/**、src/routes/**…）内，log.md 也没记录 bb5d798。都是无行为影响的样式改动，建议在 log 里补记为已接受偏离。design:—",
+      "tag": "other"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-02T02:54:26.689Z"
+}
