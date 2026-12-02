@@ -19,10 +19,7 @@ import { useServerTable } from '@/components/data-table/use-server-table'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
-import {
-  LogBulkActions,
-  LogPageActions,
-} from '@/features/monitor/components/log-actions'
+import { LogBulkActions, LogPageActions } from '@/features/monitor/log-actions'
 import { getLogCleanError, logCleanAccess } from '@/features/monitor/log-clean'
 import { useOperLogAccess } from './access'
 import {
@@ -33,13 +30,12 @@ import {
 } from './api'
 import { OperLogDetailDrawer } from './components/oper-log-detail-drawer'
 import {
-  fromOperLogSearchForm,
   OperLogSearchForm,
-  toOperLogSearchForm,
   type OperLogSearchFormState,
 } from './components/oper-log-search-form'
 import { OperLogTable } from './components/oper-log-table'
 import { type OperLog } from './model'
+import { fromOperLogSearchForm, toOperLogSearchForm } from './search-form-state'
 import { operLogSearchSchema, type OperLogSearchState } from './search-schema'
 
 type Props = {

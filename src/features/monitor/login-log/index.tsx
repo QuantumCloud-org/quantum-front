@@ -19,10 +19,7 @@ import { useServerTable } from '@/components/data-table/use-server-table'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
-import {
-  LogBulkActions,
-  LogPageActions,
-} from '@/features/monitor/components/log-actions'
+import { LogBulkActions, LogPageActions } from '@/features/monitor/log-actions'
 import { getLogCleanError, logCleanAccess } from '@/features/monitor/log-clean'
 import { useLoginLogAccess } from './access'
 import { cleanLoginLog, deleteLoginLogs, fetchLoginLogPage } from './api'
