@@ -21,5 +21,13 @@ export const APP_TITLE =
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || '/api'
 
+/**
+ * Server E2E signing public key (SPKI DER base64), pinned at build time.
+ * Unset outside production means trust on first use via /crypto/server-key;
+ * unset in production makes every encrypted request fail closed.
+ */
+export const E2E_SERVER_PUBKEY: string =
+  import.meta.env.VITE_E2E_SERVER_PUBKEY?.trim() ?? ''
+
 export const DEVTOOLS_ENABLED =
   IS_DEV && /^(1|true)$/i.test(import.meta.env.VITE_ENABLE_DEVTOOLS ?? '')

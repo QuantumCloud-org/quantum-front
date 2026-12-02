@@ -2,9 +2,10 @@ import axios, {
   AxiosError,
   CanceledError,
   isAxiosError,
+  type AxiosAdapter,
   type AxiosResponse,
 } from 'axios'
-import { API_BASE_URL } from '@/config/env'
+import { API_BASE_URL, E2E_SERVER_PUBKEY, IS_PROD } from '@/config/env'
 import type { ApiResult } from '@/types/api'
 import type { RefreshPayload } from '@/types/auth'
 import { useAuthStore } from '@/stores/auth-store'
@@ -20,6 +21,8 @@ import {
   withSessionCookieLock,
 } from './auth-session-channel'
 import { stripBearerPrefix } from './auth-token'
+import { createE2eSession } from './crypto/e2e-session'
+import { withE2e } from './crypto/e2e-transport'
 
 const REQUEST_TIMEOUT = 15000
 const AUTHORIZATION = 'Authorization'
@@ -49,6 +52,24 @@ const transportOptions = {
 
 export const apiClient = axios.create(transportOptions)
 export const refreshClient = axios.create(transportOptions)
+
+/** Bare client for /crypto/* handshakes; it must bypass the E2E transport. */
+export const e2eHandshakeClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: REQUEST_TIMEOUT,
+})
+
+const e2eSession = createE2eSession({
+  client: e2eHandshakeClient,
+  deviceId: () => useAuthStore.getState().ensureDeviceId(),
+  pinnedServerKey: E2E_SERVER_PUBKEY,
+  // Production must pin the key at build time; never trust it on first use.
+  allowServerKeyFetch: !IS_PROD,
+})
+const networkAdapter: AxiosAdapter = (config) =>
+  axios.getAdapter(axios.defaults.adapter, config)(config)
+apiClient.defaults.adapter = withE2e(networkAdapter, e2eSession)
+refreshClient.defaults.adapter = withE2e(networkAdapter, e2eSession)
 
 refreshClient.interceptors.request.use((config) => {
   config.headers.delete(AUTHORIZATION)

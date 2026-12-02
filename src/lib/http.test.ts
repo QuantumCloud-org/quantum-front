@@ -1,4 +1,4 @@
-import { AxiosError, isCancel, type AxiosAdapter } from 'axios'
+import axios, { AxiosError, isCancel, type AxiosAdapter } from 'axios'
 import type { ApiResult } from '@/types/api'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { useAuthStore } from '@/stores/auth-store'
@@ -6,11 +6,25 @@ import {
   closeSessionRequests,
   setAuthFailureHandler,
 } from './auth-session-channel'
-import { apiClient, refreshClient, refreshAccessToken, unwrap } from './http'
+import { E2eError, createE2eSession } from './crypto/e2e-session'
+import {
+  createFakeE2eServer,
+  type ReceivedRequest,
+  type Reply,
+} from './crypto/e2e-test-server'
+import { withE2e } from './crypto/e2e-transport'
+import {
+  apiClient,
+  e2eHandshakeClient,
+  refreshClient,
+  refreshAccessToken,
+  unwrap,
+} from './http'
 import { gate, reply } from './http-test-fixtures'
 
 const originalAdapter = apiClient.defaults.adapter
 const originalRefreshAdapter = refreshClient.defaults.adapter
+const originalHandshakeAdapter = e2eHandshakeClient.defaults.adapter
 const state = () => useAuthStore.getState()
 
 beforeEach(() => {
@@ -22,6 +36,7 @@ beforeEach(() => {
 afterEach(() => {
   apiClient.defaults.adapter = originalAdapter
   refreshClient.defaults.adapter = originalRefreshAdapter
+  e2eHandshakeClient.defaults.adapter = originalHandshakeAdapter
   setAuthFailureHandler(undefined)
   state().reset()
 })
@@ -465,5 +480,243 @@ describe('unwrap', () => {
 
     expect(error).toBeInstanceOf(AxiosError)
     expect((error as AxiosError).response?.status).toBe(400)
+  })
+})
+
+const refreshed: Reply = {
+  status: 200,
+  data: {
+    code: 200,
+    data: {
+      accessToken: 'test-new-token',
+      sessionId: 'test-session',
+      expiresIn: 1800,
+    },
+  },
+}
+
+/** Puts both clients behind the E2E transport talking to a fake backend filter. */
+async function useE2e(
+  handler: (request: ReceivedRequest) => Reply = () => ({
+    status: 200,
+    data: { code: 200, message: 'ok', data: null },
+  }),
+  wrapTransport: (transport: AxiosAdapter) => AxiosAdapter = (t) => t
+) {
+  const server = await createFakeE2eServer(handler)
+  const client = axios.create({ baseURL: '/api' })
+  client.defaults.adapter = server.handshakeAdapter
+  const session = createE2eSession({
+    client,
+    deviceId: () => state().ensureDeviceId(),
+    pinnedServerKey: server.spki,
+    allowServerKeyFetch: false,
+  })
+  const transport = wrapTransport(server.transport)
+  apiClient.defaults.adapter = withE2e(transport, session)
+  refreshClient.defaults.adapter = withE2e(transport, session)
+  return server
+}
+
+const unique = (values: string[]) => new Set(values).size === values.length
+
+describe('E2E transport', () => {
+  test('encrypts a JSON body with AAD over the exact path and query sent', async () => {
+    const server = await useE2e(({ plaintext }) => ({
+      status: 200,
+      data: { code: 200, message: 'ok', data: { echo: plaintext } },
+    }))
+    const body = { name: '张三', note: 'a b' }
+    const params = { deptId: 1, q: 'a b&c=/张', ids: [1, 2], skip: undefined }
+
+    const response = await apiClient.post('/system/user', body, { params })
+
+    expect(response.data.data).toEqual({ echo: JSON.stringify(body) })
+    const [received] = server.received
+    expect(received.method).toBe('POST')
+    expect(received.path).toBe(
+      `/system/user?${axios.getUri({ url: '', params }).slice(1)}`
+    )
+    expect(received.path).toStartWith(
+      '/system/user?deptId=1&q=a+b%26c%3D%2F%E5'
+    )
+    const wire = JSON.parse(String(received.wireBody)) as Record<
+      string,
+      unknown
+    >
+    expect(Object.keys(wire)).toEqual(['ct'])
+    expect(String(received.wireBody)).not.toContain('张三')
+    expect(received.headers).toMatchObject({
+      'X-E2E-Kid': received.kid,
+      'X-Device-Id': state().deviceId,
+      'Content-Type': 'application/json',
+    })
+    expect(received.headers['X-E2E-Ts']).toMatch(/^\d{13}$/)
+  })
+
+  test('a request without a body authenticates method, path and query via X-E2E-Ct', async () => {
+    const server = await useE2e()
+
+    await apiClient.get('/system/user/list', {
+      params: { pageNum: 1, pageSize: 10 },
+    })
+    await apiClient.delete('/system/user/7,8')
+
+    const [list, remove] = server.received
+    expect(list).toMatchObject({
+      method: 'GET',
+      path: '/system/user/list?pageNum=1&pageSize=10',
+      plaintext: '',
+      wireBody: undefined,
+    })
+    expect(list.headers['X-E2E-Ct']).toBeString()
+    expect(remove).toMatchObject({ method: 'DELETE', path: '/system/user/7,8' })
+  })
+
+  test('whitelisted paths go out in plaintext without a handshake; lookalikes are encrypted', async () => {
+    const plain: { url?: string; kid: unknown; data: unknown }[] = []
+    const server = await useE2e(undefined, (transport) => (config) => {
+      if (config.headers.has('X-E2E-Kid')) return transport(config)
+      plain.push({
+        url: config.url,
+        kid: config.headers.get('X-E2E-Kid'),
+        data: config.data,
+      })
+      return reply(config, 200, null)
+    })
+    const form = new FormData()
+    const whitelisted = [
+      '/auth/captcha',
+      '/system/file/upload',
+      '/system/file/upload/batch',
+      '/system/file/download/1',
+      '/system/file/preview/a/b',
+      '/system/user/import',
+      '/system/user/export',
+    ]
+
+    for (const url of whitelisted) {
+      await apiClient.post(url, form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+    }
+    expect(server.handshakes).toBe(0)
+    await apiClient.post('/system/file/upload/x', {})
+    await apiClient.post('/system/user/exports', {})
+    await apiClient.post('/auth/login', { username: 'a' })
+
+    expect(plain.map(({ url }) => url)).toEqual(whitelisted)
+    expect(
+      plain.every(({ kid, data }) => kid === undefined && data === form)
+    ).toBe(true)
+    expect(server.received.map(({ path }) => path)).toEqual([
+      '/system/file/upload/x',
+      '/system/user/exports',
+      '/auth/login',
+    ])
+  })
+
+  test('a 401 replay and the 409 refresh retry each use a fresh nonce and IV', async () => {
+    let protectedCalls = 0
+    let refreshCalls = 0
+    const server = await useE2e(({ path }) => {
+      if (path === '/auth/refresh') {
+        return ++refreshCalls === 1 ? { status: 409, data: {} } : refreshed
+      }
+      return ++protectedCalls === 1
+        ? { status: 401, data: { code: 401 } }
+        : { status: 200, data: { code: 200, data: 'done' } }
+    })
+
+    const response = await apiClient.post('/protected', { a: 1 })
+
+    expect(response.data.data).toBe('done')
+    expect(server.received.map(({ path }) => path)).toEqual([
+      '/protected',
+      '/auth/refresh',
+      '/auth/refresh',
+      '/protected',
+    ])
+    expect(server.received.map(({ plaintext }) => plaintext)).toEqual([
+      '{"a":1}',
+      '',
+      '',
+      '{"a":1}',
+    ])
+    expect(unique(server.received.map(({ nonce }) => nonce))).toBe(true)
+    expect(unique(server.received.map(({ iv }) => iv))).toBe(true)
+    expect(server.received.at(-1)?.headers.Authorization).toBe(
+      'Bearer test-new-token'
+    )
+  })
+
+  test('40011 drops the session, re-handshakes and retries once with a new nonce', async () => {
+    const server = await useE2e()
+    await apiClient.get('/one')
+    server.expireAll()
+
+    await apiClient.put('/two', { b: 2 })
+
+    expect(server.handshakes).toBe(2)
+    const [first, second] = server.received
+    expect(second).toMatchObject({ path: '/two', plaintext: '{"b":2}' })
+    expect(second.kid).not.toBe(first.kid)
+    expect(second.nonce).not.toBe(first.nonce)
+  })
+
+  test('a second 40011 is not retried again', async () => {
+    let sent = 0
+    const server = await useE2e(undefined, () => (config) => {
+      sent++
+      return reply(config, 400, JSON.stringify({ code: 40011 }))
+    })
+
+    const error = await apiClient.get('/one').catch((e: unknown) => e)
+
+    expect(error).toHaveProperty('response.data.code', 40011)
+    expect([sent, server.handshakes]).toEqual([2, 2])
+  })
+
+  test.each([40010, 40012, 40013])(
+    '%d is surfaced without a retry',
+    async (code) => {
+      let sent = 0
+      await useE2e(undefined, () => (config) => {
+        sent++
+        return reply(config, 400, JSON.stringify({ code, message: 'm' }))
+      })
+
+      const error = await apiClient.post('/one', {}).catch((e: unknown) => e)
+
+      expect(error).toHaveProperty('response.data.code', code)
+      expect(sent).toBe(1)
+    }
+  )
+
+  test('a bad handshake signature aborts before any business request is sent', async () => {
+    let sent = 0
+    const server = await useE2e(undefined, (transport) => (config) => {
+      sent++
+      return transport(config)
+    })
+    server.tamperSignature = true
+
+    await expect(apiClient.post('/one', { a: 1 })).rejects.toBeInstanceOf(
+      E2eError
+    )
+    await expect(refreshAccessToken()).rejects.toBeInstanceOf(E2eError)
+    expect(sent).toBe(0)
+  })
+
+  test('both clients use the E2E transport by default', async () => {
+    const server = await createFakeE2eServer()
+    server.tamperSignature = true
+    e2eHandshakeClient.defaults.adapter = server.handshakeAdapter
+
+    await expect(apiClient.get('/system/user/list')).rejects.toBeInstanceOf(
+      E2eError
+    )
+    await expect(refreshAccessToken()).rejects.toBeInstanceOf(E2eError)
+    expect(server.serverKeyFetches).toBe(1)
   })
 })
