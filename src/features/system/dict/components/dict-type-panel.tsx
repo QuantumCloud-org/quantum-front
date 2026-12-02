@@ -1,8 +1,8 @@
 import { BookOpenText, Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Panel } from '@/components/panel'
 import { SelectDropdown } from '@/components/select-dropdown'
 import { getStatusBadge, statusOptions } from '../dict-status'
 import { type DictType } from '../model'
@@ -103,45 +103,28 @@ function DictTypeItem({
   )
 }
 
-function DictTypeFilters({ types, access, onScopeChange }: DictTypePanelProps) {
+function DictTypeFilters({ types, onScopeChange }: DictTypePanelProps) {
   return (
-    <CardHeader className='border-b px-4 py-3'>
-      <div className='space-y-3'>
-        <div className='flex items-center justify-between gap-2'>
-          <CardTitle className='text-base'>字典分组</CardTitle>
-          {access.canAdd ? (
-            <Button
-              type='button'
-              size='sm'
-              onClick={types.openCreateTypeDialog}
-            >
-              <Plus />
-              添加分组
-            </Button>
-          ) : null}
-        </div>
-        <div className='grid grid-cols-[minmax(0,1fr)_112px] gap-2'>
-          <Input
-            value={types.typeKeyword}
-            onChange={(event) => {
-              types.setTypeKeyword(event.target.value)
-              onScopeChange()
-            }}
-            placeholder='搜索分组名称'
-          />
-          <SelectDropdown
-            isControlled
-            withFormControl={false}
-            value={types.typeStatus}
-            onValueChange={(value) => {
-              types.setTypeStatus(value)
-              onScopeChange()
-            }}
-            items={statusOptions.map((option) => ({ ...option }))}
-          />
-        </div>
-      </div>
-    </CardHeader>
+    <div className='grid grid-cols-[minmax(0,1fr)_112px] gap-2'>
+      <Input
+        value={types.typeKeyword}
+        onChange={(event) => {
+          types.setTypeKeyword(event.target.value)
+          onScopeChange()
+        }}
+        placeholder='搜索分组名称'
+      />
+      <SelectDropdown
+        isControlled
+        withFormControl={false}
+        value={types.typeStatus}
+        onValueChange={(value) => {
+          types.setTypeStatus(value)
+          onScopeChange()
+        }}
+        items={statusOptions.map((option) => ({ ...option }))}
+      />
+    </div>
   )
 }
 
@@ -150,37 +133,44 @@ export function DictTypePanel(props: DictTypePanelProps) {
   const { dictTypes } = types
 
   return (
-    <Card className='h-full overflow-hidden py-0'>
-      <DictTypeFilters {...props} />
-      <CardContent className='p-0'>
-        <div className='max-h-[calc(100vh-18rem)] overflow-auto'>
-          {types.isPending ? (
-            <div className='px-4 py-6 text-sm text-muted-foreground'>
-              字典分组加载中...
-            </div>
-          ) : dictTypes.length === 0 ? (
-            <div className='px-4 py-8 text-center text-sm text-muted-foreground'>
-              当前没有可展示的字典分组。
-            </div>
-          ) : (
-            <div className='divide-y'>
-              {dictTypes.map((item) => (
-                <DictTypeItem
-                  key={item.id}
-                  item={item}
-                  isActive={item.id === types.resolvedSelectedTypeId}
-                  types={types}
-                  access={access}
-                  onSelect={() => {
-                    types.setSelectedTypeId(item.id)
-                    onScopeChange()
-                  }}
-                />
-              ))}
-            </div>
-          )}
+    <Panel
+      title='字典分组'
+      actions={
+        access.canAdd ? (
+          <Button type='button' size='sm' onClick={types.openCreateTypeDialog}>
+            <Plus />
+            添加分组
+          </Button>
+        ) : undefined
+      }
+      toolbar={<DictTypeFilters {...props} />}
+      bodyClassName='p-0'
+    >
+      {types.isPending ? (
+        <div className='px-4 py-6 text-sm text-muted-foreground'>
+          字典分组加载中...
         </div>
-      </CardContent>
-    </Card>
+      ) : dictTypes.length === 0 ? (
+        <div className='px-4 py-8 text-center text-sm text-muted-foreground'>
+          当前没有可展示的字典分组。
+        </div>
+      ) : (
+        <div className='divide-y'>
+          {dictTypes.map((item) => (
+            <DictTypeItem
+              key={item.id}
+              item={item}
+              isActive={item.id === types.resolvedSelectedTypeId}
+              types={types}
+              access={access}
+              onSelect={() => {
+                types.setSelectedTypeId(item.id)
+                onScopeChange()
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </Panel>
   )
 }

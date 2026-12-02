@@ -5,6 +5,7 @@ import { RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
 import { useDictAccess } from './access'
 import { refreshDictCache } from './api'
@@ -38,16 +39,11 @@ export function DictManagementPage() {
         </div>
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-3'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>字典管理</h2>
-            <p className='text-sm text-muted-foreground'>
-              左侧维护字典分组，右侧维护当前分组下的字典项。
-            </p>
-          </div>
-          <div className='flex flex-wrap gap-2'>
-            {access.canRefresh ? (
+      <Main fixed>
+        <PageHeader
+          title='字典管理'
+          actions={
+            access.canRefresh ? (
               <Button
                 type='button'
                 variant='outline'
@@ -61,11 +57,11 @@ export function DictManagementPage() {
                 />
                 刷新缓存
               </Button>
-            ) : null}
-          </div>
-        </div>
+            ) : undefined
+          }
+        />
 
-        <div className='grid gap-4 xl:grid-cols-[380px_minmax(0,1fr)]'>
+        <div className='grid min-h-0 flex-1 auto-rows-fr gap-4 xl:grid-cols-[380px_minmax(0,1fr)]'>
           <DictTypePanel
             types={types}
             access={access}
