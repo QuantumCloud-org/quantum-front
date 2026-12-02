@@ -2,6 +2,7 @@ import axios, { AxiosError, isCancel, type AxiosAdapter } from 'axios'
 import type { ApiResult } from '@/types/api'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { useAuthStore } from '@/stores/auth-store'
+import { getApiErrorMessage } from './api-error'
 import {
   closeSessionRequests,
   setAuthFailureHandler,
@@ -718,5 +719,81 @@ describe('E2E transport', () => {
     )
     await expect(refreshAccessToken()).rejects.toBeInstanceOf(E2eError)
     expect(server.serverKeyFetches).toBe(1)
+  })
+})
+
+describe('E2E responses feed the existing HTTP logic', () => {
+  test('an encrypted 403 40301 still flags the forced password change', async () => {
+    await useE2e(() => ({
+      status: 403,
+      data: { code: 40301, message: '请先修改密码' },
+    }))
+
+    const error = await apiClient
+      .get('/system/user/list')
+      .catch((e: unknown) => e)
+
+    expect(error).toHaveProperty('response.data.code', 40301)
+    expect(state().passwordChangeRequired).toBe(true)
+  })
+
+  test('an encrypted 401 triggers one refresh and a replay', async () => {
+    let refreshes = 0
+    await useE2e(({ path, headers }) => {
+      if (path === '/auth/refresh') {
+        refreshes++
+        return refreshed
+      }
+      return headers.Authorization === 'Bearer test-new-token'
+        ? { status: 200, data: { code: 200, data: 'ok' } }
+        : { status: 401, data: { code: 401, message: '未登录' } }
+    })
+
+    const data = await unwrap(apiClient.get<ApiResult<string>>('/one'))
+
+    expect([data, refreshes]).toEqual(['ok', 1])
+    expect(state().accessToken).toBe('test-new-token')
+  })
+
+  test('an encrypted error body yields the backend message', async () => {
+    await useE2e(() => ({
+      status: 500,
+      data: { code: 500, message: '服务繁忙' },
+    }))
+
+    const error = await apiClient.post('/one', {}).catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(AxiosError)
+    expect(getApiErrorMessage(error, 'fallback')).toBe('服务繁忙')
+  })
+
+  test('a tampered encrypted response is rejected', async () => {
+    await useE2e(undefined, (transport) => async (config) => {
+      const response = await transport(config)
+      const body = JSON.parse(String(response.data)) as { ct: string }
+      const flipped = body.ct[0] === 'A' ? 'B' : 'A'
+      response.data = JSON.stringify({
+        ...body,
+        ct: flipped + body.ct.slice(1),
+      })
+      return response
+    })
+
+    await expect(apiClient.get('/one')).rejects.toBeInstanceOf(E2eError)
+  })
+
+  test('a plaintext 2xx answer to an encrypted request is rejected', async () => {
+    await useE2e(() => ({ status: 200, data: { code: 200 }, plain: true }))
+
+    await expect(apiClient.get('/one')).rejects.toBeInstanceOf(E2eError)
+  })
+
+  test('HEAD and 204 responses carry no body to decrypt', async () => {
+    await useE2e(() => ({ status: 204 }))
+
+    const head = await apiClient.head('/one')
+    const empty = await apiClient.delete('/two')
+
+    expect([head.status, empty.status]).toEqual([204, 204])
   })
 })

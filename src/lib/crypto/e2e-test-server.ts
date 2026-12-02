@@ -162,6 +162,10 @@ export async function createFakeE2eServer(handler: Handler = ok) {
         if (answer.plain || !session) {
           return reply(config, answer.status, JSON.stringify(answer.data))
         }
+        // Like the backend: HEAD/204/304 are marked encrypted but carry no body.
+        if (config.method === 'head' || [204, 304].includes(answer.status)) {
+          return reply(config, answer.status, '', { 'X-E2E': '1' })
+        }
         const respIv = randomBytes(IV_BYTES)
         const ct = await seal(
           session.key,
