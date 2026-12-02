@@ -13,45 +13,26 @@ import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SelectionBulkActions } from '@/components/data-table'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
+import { Panel } from '@/components/panel'
 import { Search } from '@/components/search'
 import { useOnlineAccess } from './access'
 import { fetchOnlineUsers, forceLogoutByTokenId } from './api'
+import { OnlineFilters } from './components/online-filters'
+import { OnlineLogoutDialog } from './components/online-logout-dialog'
+import { OnlineTable } from './components/online-table'
 import {
   buildOnlineOverview,
   defaultOnlineUserFilters,
   filterOnlineUsers,
-  formatDateTime,
   hasOnlineUserFilters,
   type OnlineUser,
   type OnlineUserFilters,
 } from './model'
-
-function formatTokenId(tokenId: string) {
-  if (tokenId.length <= 20) {
-    return tokenId
-  }
-  return `${tokenId.slice(0, 8)}...${tokenId.slice(-8)}`
-}
 
 function OverviewCard({
   title,
@@ -61,7 +42,7 @@ function OverviewCard({
 }: {
   title: string
   value: string | number
-  description: string
+  description?: string
   icon: typeof Users
 }) {
   return (
@@ -72,7 +53,9 @@ function OverviewCard({
       </CardHeader>
       <CardContent className='space-y-1'>
         <div className='text-2xl font-semibold tracking-tight'>{value}</div>
-        <p className='text-xs text-muted-foreground'>{description}</p>
+        {description ? (
+          <p className='text-xs text-muted-foreground'>{description}</p>
+        ) : null}
       </CardContent>
     </Card>
   )
@@ -184,15 +167,10 @@ export function OnlineUserPage() {
         </div>
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-3'>
-          <div className='space-y-1'>
-            <h2 className='text-2xl font-bold tracking-tight'>在线用户</h2>
-            <p className='text-sm text-muted-foreground'>
-              查看当前活跃会话，并在必要时按会话维度执行强制下线。
-            </p>
-          </div>
-          <div className='flex items-center gap-2'>
+      <Main fixed>
+        <PageHeader
+          title='在线用户'
+          actions={
             <Button
               type='button'
               variant='outline'
@@ -207,8 +185,8 @@ export function OnlineUserPage() {
               />
               刷新数据
             </Button>
-          </div>
-        </div>
+          }
+        />
 
         {usersQuery.error ? (
           <Alert variant='destructive'>
@@ -220,16 +198,10 @@ export function OnlineUserPage() {
         ) : null}
 
         <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-4'>
-          <OverviewCard
-            title='在线会话'
-            value={overview.total}
-            description='当前筛选结果中的在线会话总数'
-            icon={Users}
-          />
+          <OverviewCard title='在线会话' value={overview.total} icon={Users} />
           <OverviewCard
             title='覆盖部门'
             value={overview.departmentCount}
-            description='当前在线用户涉及的部门数量'
             icon={Building2}
           />
           <OverviewCard
@@ -254,200 +226,31 @@ export function OnlineUserPage() {
           />
         </div>
 
-        <Card>
-          <CardHeader className='space-y-4 border-b pb-4'>
-            <div className='space-y-1'>
-              <CardTitle>会话列表</CardTitle>
-              <CardDescription>
-                支持按账号、昵称、部门、IP、地点和设备分条件筛选。
-              </CardDescription>
-            </div>
-            <div className='flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between'>
-              <div className='flex flex-1 flex-wrap items-center gap-2'>
-                <Input
-                  value={filters.username}
-                  onChange={(event) =>
-                    updateFilter('username', event.target.value)
-                  }
-                  placeholder='按账号检索...'
-                  className='h-8 w-[150px] lg:w-[180px]'
-                />
-                <Input
-                  value={filters.nickname}
-                  onChange={(event) =>
-                    updateFilter('nickname', event.target.value)
-                  }
-                  placeholder='按昵称检索...'
-                  className='h-8 w-[150px] lg:w-[180px]'
-                />
-                <Input
-                  value={filters.deptName}
-                  onChange={(event) =>
-                    updateFilter('deptName', event.target.value)
-                  }
-                  placeholder='按部门检索...'
-                  className='h-8 w-[150px] lg:w-[180px]'
-                />
-                <Input
-                  value={filters.loginIp}
-                  onChange={(event) =>
-                    updateFilter('loginIp', event.target.value)
-                  }
-                  placeholder='按 IP 检索...'
-                  className='h-8 w-[150px] lg:w-[180px]'
-                />
-                <Input
-                  value={filters.loginLocation}
-                  onChange={(event) =>
-                    updateFilter('loginLocation', event.target.value)
-                  }
-                  placeholder='按地点检索...'
-                  className='h-8 w-[150px] lg:w-[180px]'
-                />
-                <Input
-                  value={filters.device}
-                  onChange={(event) =>
-                    updateFilter('device', event.target.value)
-                  }
-                  placeholder='按设备检索...'
-                  className='h-8 w-[150px] lg:w-[180px]'
-                />
-                {hasFilters ? (
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    onClick={resetFilters}
-                    className='h-8 px-2 lg:px-3'
-                  >
-                    重置
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className='pt-4'>
-            <div className='rounded-md border'>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    {canForceLogout ? (
-                      <TableHead className='w-10'>
-                        <Checkbox
-                          checked={
-                            allSelected || (someSelected && 'indeterminate')
-                          }
-                          onCheckedChange={(value) =>
-                            toggleSelectAll(Boolean(value))
-                          }
-                          aria-label='全选当前在线会话'
-                          className='translate-y-[2px]'
-                        />
-                      </TableHead>
-                    ) : null}
-                    <TableHead className='w-48'>用户</TableHead>
-                    <TableHead className='w-36'>部门</TableHead>
-                    <TableHead className='w-52'>登录地址</TableHead>
-                    <TableHead className='w-40'>登录时间</TableHead>
-                    <TableHead className='w-40'>登录设备</TableHead>
-                    <TableHead>会话 Token</TableHead>
-                    <TableHead className='w-20 text-right'>操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {usersQuery.isLoading ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={canForceLogout ? 8 : 7}
-                        className='text-center text-sm text-muted-foreground'
-                      >
-                        在线用户数据加载中...
-                      </TableCell>
-                    </TableRow>
-                  ) : filteredUsers.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={canForceLogout ? 8 : 7}
-                        className='text-center text-sm text-muted-foreground'
-                      >
-                        {hasFilters
-                          ? '当前筛选条件暂无在线会话'
-                          : '暂无在线会话'}
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    filteredUsers.map((user) => (
-                      <TableRow key={user.tokenId}>
-                        {canForceLogout ? (
-                          <TableCell>
-                            <Checkbox
-                              checked={selectedTokenIds.has(user.tokenId)}
-                              onCheckedChange={() => toggleSelect(user.tokenId)}
-                              aria-label='选择当前在线会话'
-                              className='translate-y-[2px]'
-                            />
-                          </TableCell>
-                        ) : null}
-                        <TableCell>
-                          <div className='space-y-1'>
-                            <div className='font-medium'>
-                              {user.username || '-'}
-                            </div>
-                            <div className='text-xs text-muted-foreground'>
-                              {user.nickname || '未设置昵称'}
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>{user.deptName || '-'}</TableCell>
-                        <TableCell>
-                          <div className='text-sm'>
-                            {user.loginLocation || '未知地点'}
-                            <span className='ml-2 font-mono text-xs text-muted-foreground'>
-                              {user.loginIp || '-'}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell>{formatDateTime(user.loginTime)}</TableCell>
-                        <TableCell>
-                          <div className='space-y-1'>
-                            <div>{user.browser || '-'}</div>
-                            <div className='text-xs text-muted-foreground'>
-                              {user.os || '未知系统'}
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <code
-                            className='block max-w-52 truncate text-xs'
-                            title={user.tokenId}
-                          >
-                            {formatTokenId(user.tokenId)}
-                          </code>
-                        </TableCell>
-                        <TableCell className='text-right'>
-                          {canForceLogout ? (
-                            <Button
-                              type='button'
-                              size='sm'
-                              variant='ghost'
-                              onClick={() => setLogoutTarget(user)}
-                            >
-                              <Trash2 className='size-4' />
-                              强退
-                            </Button>
-                          ) : (
-                            <span className='text-xs text-muted-foreground'>
-                              无权限
-                            </span>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
+        <Panel
+          title='会话列表'
+          toolbar={
+            <OnlineFilters
+              filters={filters}
+              hasFilters={hasFilters}
+              updateFilter={updateFilter}
+              resetFilters={resetFilters}
+            />
+          }
+          bodyClassName='p-0'
+        >
+          <OnlineTable
+            filteredUsers={filteredUsers}
+            isLoading={usersQuery.isLoading}
+            hasFilters={hasFilters}
+            canForceLogout={canForceLogout}
+            selectedTokenIds={selectedTokenIds}
+            allSelected={allSelected}
+            someSelected={someSelected}
+            toggleSelectAll={toggleSelectAll}
+            toggleSelect={toggleSelect}
+            setLogoutTarget={setLogoutTarget}
+          />
+        </Panel>
       </Main>
 
       {canForceLogout ? (
@@ -468,35 +271,11 @@ export function OnlineUserPage() {
         </SelectionBulkActions>
       ) : null}
 
-      <ConfirmDialog
-        open={Boolean(logoutTarget)}
-        onOpenChange={(open) => {
-          if (!open) setLogoutTarget(null)
-        }}
-        title='确认强制下线'
-        desc={
-          logoutTarget ? (
-            <div className='space-y-2 text-sm'>
-              <p>
-                将立即终止{' '}
-                <span className='font-medium'>{logoutTarget.username}</span>{' '}
-                当前选中的登录会话。
-              </p>
-              <p className='text-muted-foreground'>
-                会话 Token：{logoutTarget.tokenId}
-              </p>
-            </div>
-          ) : (
-            ''
-          )
-        }
-        destructive
-        confirmText='确认强退'
+      <OnlineLogoutDialog
+        target={logoutTarget}
         isLoading={logoutMutation.isPending}
-        handleConfirm={() => {
-          if (!logoutTarget) return
-          logoutMutation.mutate([logoutTarget.tokenId])
-        }}
+        onClose={() => setLogoutTarget(null)}
+        onConfirm={(tokenId) => logoutMutation.mutate([tokenId])}
       />
 
       <ConfirmDialog
