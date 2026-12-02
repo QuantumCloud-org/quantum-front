@@ -8,26 +8,21 @@ import {
 } from '@tanstack/react-query'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
-import { RefreshCw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
-import { Button } from '@/components/ui/button'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import {
-  DataTablePagination,
-  SelectionBulkActions,
-} from '@/components/data-table'
+import { TableCard } from '@/components/data-table'
 import { useServerTable } from '@/components/data-table/use-server-table'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
+import {
+  LogBulkActions,
+  LogPageActions,
+} from '@/features/monitor/components/log-actions'
 import { getLogCleanError, logCleanAccess } from '@/features/monitor/log-clean'
 import { useOperLogAccess } from './access'
 import {
@@ -38,7 +33,9 @@ import {
 } from './api'
 import { OperLogDetailDrawer } from './components/oper-log-detail-drawer'
 import {
+  fromOperLogSearchForm,
   OperLogSearchForm,
+  toOperLogSearchForm,
   type OperLogSearchFormState,
 } from './components/oper-log-search-form'
 import { OperLogTable } from './components/oper-log-table'
@@ -62,15 +59,9 @@ export function OperLogPage({ search, navigate }: Props) {
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
   const [cleanOpen, setCleanOpen] = useState(false)
 
-  const [localFilters, setLocalFilters] = useState<OperLogSearchFormState>({
-    title: parsed.title ?? '',
-    operName: parsed.operName ?? '',
-    businessType:
-      parsed.businessType !== undefined ? String(parsed.businessType) : '',
-    status: parsed.status !== undefined ? String(parsed.status) : '',
-    beginTime: parsed.beginTime ?? '',
-    endTime: parsed.endTime ?? '',
-  })
+  const [localFilters, setLocalFilters] = useState<OperLogSearchFormState>(() =>
+    toOperLogSearchForm(parsed)
+  )
 
   const filterSource = JSON.stringify([
     parsed.beginTime,
@@ -83,15 +74,7 @@ export function OperLogPage({ search, navigate }: Props) {
   const [previousFilterSource, setPreviousFilterSource] = useState(filterSource)
   if (previousFilterSource !== filterSource) {
     setPreviousFilterSource(filterSource)
-    setLocalFilters({
-      title: parsed.title ?? '',
-      operName: parsed.operName ?? '',
-      businessType:
-        parsed.businessType !== undefined ? String(parsed.businessType) : '',
-      status: parsed.status !== undefined ? String(parsed.status) : '',
-      beginTime: parsed.beginTime ?? '',
-      endTime: parsed.endTime ?? '',
-    })
+    setLocalFilters(toOperLogSearchForm(parsed))
   }
 
   const query = {
@@ -164,37 +147,13 @@ export function OperLogPage({ search, navigate }: Props) {
   }
 
   function applyFilters() {
-    updateSearch({
-      title: localFilters.title || undefined,
-      operName: localFilters.operName || undefined,
-      businessType:
-        localFilters.businessType === ''
-          ? undefined
-          : Number(localFilters.businessType),
-      status:
-        localFilters.status === '' ? undefined : Number(localFilters.status),
-      beginTime: localFilters.beginTime || undefined,
-      endTime: localFilters.endTime || undefined,
-      page: 1,
-    })
+    updateSearch({ ...fromOperLogSearchForm(localFilters), page: 1 })
   }
 
   function resetFilters() {
-    setLocalFilters({
-      title: '',
-      operName: '',
-      businessType: '',
-      status: '',
-      beginTime: '',
-      endTime: '',
-    })
+    setLocalFilters(toOperLogSearchForm({}))
     updateSearch({
-      title: undefined,
-      operName: undefined,
-      businessType: undefined,
-      status: undefined,
-      beginTime: undefined,
-      endTime: undefined,
+      ...fromOperLogSearchForm(toOperLogSearchForm({})),
       page: 1,
     })
   }
@@ -235,85 +194,53 @@ export function OperLogPage({ search, navigate }: Props) {
         </div>
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-3'>
-          <h2 className='text-2xl font-bold tracking-tight'>操作日志</h2>
-          <div className='flex items-center gap-2'>
-            <Button
-              variant='outline'
-              size='sm'
-              onClick={() => {
+      <Main fixed>
+        <PageHeader
+          title='操作日志'
+          actions={
+            <LogPageActions
+              isRefreshing={logsQuery.isFetching}
+              onRefresh={() => {
                 void logsQuery.refetch()
               }}
-              disabled={logsQuery.isFetching}
-            >
-              <RefreshCw
-                className={`mr-1 size-4 ${
-                  logsQuery.isFetching ? 'animate-spin' : ''
-                }`}
-              />
-              刷新
-            </Button>
-            {canCleanLogs ? (
-              <Button
-                variant='destructive'
-                size='sm'
-                onClick={() => setCleanOpen(true)}
-              >
-                清空
-              </Button>
-            ) : null}
-          </div>
-        </div>
-
-        <OperLogSearchForm
-          value={localFilters}
-          onChange={setLocalFilters}
-          onSubmit={applyFilters}
-          onReset={resetFilters}
+              onClean={canCleanLogs ? () => setCleanOpen(true) : undefined}
+            />
+          }
         />
 
-        <OperLogTable
-          records={page.records}
-          selectedIds={selectedIds}
-          isLoading={logsQuery.isLoading}
-          allowSelection={canRemoveLogs}
-          canShowDetail={canQueryDetail}
-          onToggleSelectAll={toggleSelectAll}
-          onToggleSelect={toggleSelect}
-          onShowDetail={(item) => {
-            void handleShowDetail(item)
-          }}
-        />
+        <TableCard
+          table={table}
+          toolbar={
+            <OperLogSearchForm
+              value={localFilters}
+              onChange={setLocalFilters}
+              onSubmit={applyFilters}
+              onReset={resetFilters}
+            />
+          }
+        >
+          <OperLogTable
+            records={page.records}
+            selectedIds={selectedIds}
+            isLoading={logsQuery.isLoading}
+            allowSelection={canRemoveLogs}
+            canShowDetail={canQueryDetail}
+            onToggleSelectAll={toggleSelectAll}
+            onToggleSelect={toggleSelect}
+            onShowDetail={(item) => {
+              void handleShowDetail(item)
+            }}
+          />
 
-        <DataTablePagination table={table} className='mt-auto' />
-
-        {canRemoveLogs ? (
-          <SelectionBulkActions
-            selectedCount={selectedIds.size}
-            entityName='操作日志'
-            onClearSelection={() => setSelectedIds(new Set())}
-          >
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant='destructive'
-                  size='icon'
-                  onClick={() => setBulkDeleteOpen(true)}
-                  className='size-8'
-                  aria-label='删除所选操作日志'
-                  title='删除所选操作日志'
-                >
-                  <Trash2 />
-                  <span className='sr-only'>删除所选操作日志</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>删除所选操作日志</p>
-              </TooltipContent>
-            </Tooltip>
-          </SelectionBulkActions>
-        ) : null}
+          {canRemoveLogs ? (
+            <LogBulkActions
+              entityName='操作日志'
+              selectedCount={selectedIds.size}
+              onClearSelection={() => setSelectedIds(new Set())}
+              onDelete={() => setBulkDeleteOpen(true)}
+            />
+          ) : null}
+        </TableCard>
       </Main>
 
       <OperLogDetailDrawer

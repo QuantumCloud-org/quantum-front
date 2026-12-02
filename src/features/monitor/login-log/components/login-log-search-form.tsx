@@ -28,7 +28,7 @@ export function LoginLogSearchForm({
   onReset,
 }: Props) {
   return (
-    <div className='flex flex-wrap items-end gap-2 rounded-md border bg-card p-3'>
+    <div className='flex flex-wrap items-end gap-2'>
       <Input
         placeholder='账号'
         className='w-40'

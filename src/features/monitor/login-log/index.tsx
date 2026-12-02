@@ -8,26 +8,21 @@ import {
 } from '@tanstack/react-query'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
-import { RefreshCw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
-import { Button } from '@/components/ui/button'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import {
-  DataTablePagination,
-  SelectionBulkActions,
-} from '@/components/data-table'
+import { TableCard } from '@/components/data-table'
 import { useServerTable } from '@/components/data-table/use-server-table'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
+import {
+  LogBulkActions,
+  LogPageActions,
+} from '@/features/monitor/components/log-actions'
 import { getLogCleanError, logCleanAccess } from '@/features/monitor/log-clean'
 import { useLoginLogAccess } from './access'
 import { cleanLoginLog, deleteLoginLogs, fetchLoginLogPage } from './api'
@@ -205,81 +200,49 @@ export function LoginLogPage({ search, navigate }: Props) {
         </div>
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-3'>
-          <h2 className='text-2xl font-bold tracking-tight'>登录日志</h2>
-          <div className='flex items-center gap-2'>
-            <Button
-              variant='outline'
-              size='sm'
-              onClick={() => {
+      <Main fixed>
+        <PageHeader
+          title='登录日志'
+          actions={
+            <LogPageActions
+              isRefreshing={logsQuery.isFetching}
+              onRefresh={() => {
                 void logsQuery.refetch()
               }}
-              disabled={logsQuery.isFetching}
-            >
-              <RefreshCw
-                className={`mr-1 size-4 ${
-                  logsQuery.isFetching ? 'animate-spin' : ''
-                }`}
-              />
-              刷新
-            </Button>
-            {canCleanLogs ? (
-              <Button
-                variant='destructive'
-                size='sm'
-                onClick={() => setCleanOpen(true)}
-              >
-                清空
-              </Button>
-            ) : null}
-          </div>
-        </div>
-
-        <LoginLogSearchForm
-          value={localFilters}
-          onChange={setLocalFilters}
-          onSubmit={applyFilters}
-          onReset={resetFilters}
+              onClean={canCleanLogs ? () => setCleanOpen(true) : undefined}
+            />
+          }
         />
 
-        <LoginLogTable
-          records={page.records}
-          selectedIds={selectedIds}
-          isLoading={logsQuery.isLoading}
-          allowSelection={canRemoveLogs}
-          onToggleSelectAll={toggleSelectAll}
-          onToggleSelect={toggleSelect}
-        />
+        <TableCard
+          table={table}
+          toolbar={
+            <LoginLogSearchForm
+              value={localFilters}
+              onChange={setLocalFilters}
+              onSubmit={applyFilters}
+              onReset={resetFilters}
+            />
+          }
+        >
+          <LoginLogTable
+            records={page.records}
+            selectedIds={selectedIds}
+            isLoading={logsQuery.isLoading}
+            allowSelection={canRemoveLogs}
+            onToggleSelectAll={toggleSelectAll}
+            onToggleSelect={toggleSelect}
+          />
 
-        <DataTablePagination table={table} className='mt-auto' />
-
-        {canRemoveLogs ? (
-          <SelectionBulkActions
-            selectedCount={selectedIds.size}
-            entityName='登录日志'
-            onClearSelection={() => setSelectedIds(new Set())}
-          >
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant='destructive'
-                  size='icon'
-                  onClick={() => setBulkDeleteOpen(true)}
-                  className='size-8'
-                  aria-label='删除所选登录日志'
-                  title='删除所选登录日志'
-                >
-                  <Trash2 />
-                  <span className='sr-only'>删除所选登录日志</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>删除所选登录日志</p>
-              </TooltipContent>
-            </Tooltip>
-          </SelectionBulkActions>
-        ) : null}
+          {canRemoveLogs ? (
+            <LogBulkActions
+              entityName='登录日志'
+              selectedCount={selectedIds.size}
+              onClearSelection={() => setSelectedIds(new Set())}
+              onDelete={() => setBulkDeleteOpen(true)}
+            />
+          ) : null}
+        </TableCard>
       </Main>
 
       <ConfirmDialog
