@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
-import { formatCount } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { useUserAccess } from '../access'
 import type { UserManagementSearch } from '../model'
-import { exportUsers, USER_EXPORT_LIMIT } from '../transfer-api'
+import { exportUsers } from '../transfer-api'
 import { useUsers } from './users-dialog-context'
 import { UsersImportDialog } from './users-import-dialog'
 
@@ -44,9 +43,7 @@ export function UsersPrimaryButtons({
           disabled={exportMutation.isPending}
           onClick={() => exportMutation.mutate(search)}
         >
-          {exportMutation.isPending
-            ? '导出中…'
-            : `导出用户（最多 ${formatCount(USER_EXPORT_LIMIT)} 行）`}
+          {exportMutation.isPending ? '导出中…' : '导出用户'}
         </Button>
       )}
       {canCreateUsers && (

@@ -1,15 +1,12 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { apiClient } from '@/lib/http'
 import { reply } from '@/lib/http-test-fixtures'
 import { getUserManagementAccess } from './access'
 import { UsersImportResults } from './components/users-import-dialog'
-import {
-  exportUsers,
-  importUsers,
-  USER_EXPORT_LIMIT,
-  USER_IMPORT_LIMIT,
-} from './transfer-api'
+import * as transferApi from './transfer-api'
+import { exportUsers, importUsers } from './transfer-api'
 
 const defaultAdapter = apiClient.defaults.adapter
 afterEach(() => {
@@ -95,6 +92,17 @@ describe('用户导入和导出', () => {
     ).resolves.toBe(blob)
   })
 
+  test('导出按钮不显示行数上限', () => {
+    // SSR reads the auth store's initial (signed-out) snapshot, so the
+    // permission-gated button cannot be rendered here; check the source.
+    const buttons = readFileSync(
+      new URL('./components/users-primary-buttons.tsx', import.meta.url),
+      'utf8'
+    )
+    expect(buttons).toContain("'导出中…' : '导出用户'")
+    expect(buttons).not.toMatch(/最多|行）/)
+  })
+
   test('导出超限时显示后端提示', async () => {
     const message = '导出最多 10000 行，请缩小查询范围'
     apiClient.defaults.adapter = (config) =>
@@ -106,13 +114,26 @@ describe('用户导入和导出', () => {
     await expect(exportUsers({})).rejects.toThrow(message)
   })
 
-  test('导入和导出权限独立，使用后端规定的行数上限', () => {
+  test('导出返回 JSON 错误体时显示后端提示', async () => {
+    const message = '超出导出上限'
+    apiClient.defaults.adapter = (config) =>
+      reply(
+        config,
+        200,
+        new Blob([JSON.stringify({ code: 500, message })], {
+          type: 'application/json',
+        })
+      )
+    await expect(exportUsers({})).rejects.toThrow(message)
+  })
+
+  test('导入和导出权限独立，行数上限只由后端执行', () => {
     const user = { roles: [], permissions: ['system:user:import'] }
     expect(getUserManagementAccess(user)).toMatchObject({
       canImportUsers: true,
       canExportUsers: false,
     })
-    expect(USER_IMPORT_LIMIT).toBe(1_000)
-    expect(USER_EXPORT_LIMIT).toBe(10_000)
+    expect(Object.keys(transferApi)).not.toContain('USER_IMPORT_LIMIT')
+    expect(Object.keys(transferApi)).not.toContain('USER_EXPORT_LIMIT')
   })
 })

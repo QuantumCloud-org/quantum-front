@@ -5,9 +5,6 @@ import { getRecord } from '@/lib/api-normalize'
 import { apiClient } from '@/lib/http'
 import { buildUserListQuery, type UserManagementSearch } from './model'
 
-export const USER_IMPORT_LIMIT = 1_000
-export const USER_EXPORT_LIMIT = 10_000
-
 const importRowsSchema = z.array(
   z.object({
     row: z.number().int().positive(),

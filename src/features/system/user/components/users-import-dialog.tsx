@@ -2,14 +2,12 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@/types/api'
 import { isApiError } from '@/lib/api-error'
-import { formatCount } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -24,11 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import {
-  importUsers,
-  USER_IMPORT_LIMIT,
-  type UserImportRow,
-} from '../transfer-api'
+import { importUsers, type UserImportRow } from '../transfer-api'
 
 export function UsersImportResults({ rows }: { rows: UserImportRow[] }) {
   return (
@@ -84,12 +78,9 @@ export function UsersImportDialog({ onClose }: { onClose: () => void }) {
         if (!open && !mutation.isPending) onClose()
       }}
     >
-      <DialogContent className='sm:max-w-xl'>
+      <DialogContent className='sm:max-w-xl' aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>导入用户</DialogTitle>
-          <DialogDescription>
-            支持 Excel，每次最多导入 {formatCount(USER_IMPORT_LIMIT)} 行数据。
-          </DialogDescription>
         </DialogHeader>
         <form
           id='import-users-form'
