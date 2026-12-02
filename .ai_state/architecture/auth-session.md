@@ -1,6 +1,6 @@
 # 前端认证会话架构
 
-最近更新：2026-11-18（sprint：2026-11-front-upgrade-audit）。后端契约见 quantum-backend `.ai_state/architecture/auth-security.md`「Web 会话与 Refresh」。
+最近更新：2026-12-02（roadmap 2026-12-governance）。后端契约见 quantum-backend `.ai_state/architecture/auth-security.md`「Web 会话与 Refresh」。
 
 ## Token 存放位置
 
@@ -32,7 +32,12 @@
 - **公开请求**：
   - 包括 `/auth/captcha`、`/auth/login`、`/auth/refresh`。
   - 这些请求不受会话代际作废的影响：发送前去掉 Authorization，也不会触发 refresh 或重放。
-  - 这是 E2E-1 的修复：之前启动时 refresh 返回 401，会把同时在途的验证码响应一起丢掉。
+
+## 端到端加密与强制改密
+
+- 所有接口经 `src/lib/crypto` 的 axios 适配器做应用层加密（协议 quantum-e2e-v1，细节见后端 auth-security.md「端到端加密」）；白名单为上传、下载、预览、导入导出、验证码、握手。会话失效（40011）自动重新握手并重试一次。
+- 生产构建必须内置 `VITE_E2E_SERVER_PUBKEY`；开发环境未配置时从 `/crypto/server-key` 取（仅非生产）。
+- 后端返回需改密时，路由守卫只允许进入 `/change-password`；改密成功后清会话并跳登录页。
 
 ## 启动流程与路由守卫
 
@@ -48,5 +53,5 @@
 
 ## 部署约束
 
-- 浏览器侧的 API 前缀：dev 是 `/api`，prod 是 `/talent_manger`。后端 cookie 的 Path 必须覆盖浏览器侧的 `<前缀>/auth`。
-- 2026-11-18 已用 E2E 验证：真实 Chromium 加真实后端，prod 的 Path `/talent_manger/auth` 下，6 个场景全部通过。
+- 浏览器侧的 API 前缀：dev 是 `/api`，prod 由 `VITE_API_BASE_URL` 决定（如 `/baseweb`）。后端 cookie 的 Path 必须覆盖浏览器侧的 `<前缀>/auth`（prod 为 `/baseweb/auth`）。
+- CSP：构建时由 `src/config/csp.ts` 写入 meta，服务器另需下发含 `frame-ancestors` 的响应头（见 README）。
