@@ -144,7 +144,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
       aria-live={hasMessage ? 'polite' : undefined}
       aria-hidden={hasMessage ? undefined : true}
       className={cn(
-        '-mt-1.5 min-h-[0.875rem] overflow-hidden text-[11px] leading-[0.875rem] text-ellipsis whitespace-nowrap text-destructive',
+        '-mt-1.5 min-h-3.5 overflow-hidden text-[11px] leading-3.5 text-ellipsis whitespace-nowrap text-destructive',
         !hasMessage && 'text-transparent select-none',
         className
       )}

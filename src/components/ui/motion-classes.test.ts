@@ -85,3 +85,41 @@ describe('press feedback classes', () => {
     }
   })
 })
+
+// Tailwind 4 canonical spellings (what designSystem.canonicalizeCandidates
+// suggests) that compile to the same CSS as the legacy forms they replace.
+// rem/px arbitrary values are kept as written: html.elder sets an 18px root
+// font size, so turning px into spacing steps would change the elder layout.
+const legacySpellings: [string, RegExp][] = [
+  ['bare data attribute: data-[x] -> data-x', /data-\[[a-z-]+\]/],
+  ['descendant selector: [&_[x]] -> **:[[x]]', /\[&_\[[^\]]+\]\]:/],
+  ['child selector: [&>[x]] -> *:[[x]]', /\[&>\[[^\]]+\]\]:/],
+  ['CSS variable: -[var(--x)] -> -(--x)', /-\[var\(--[\w-]+\)\]/],
+  ['spacing: calc(var(--spacing)*n) -> --spacing(n)', /calc\(var\(--spacing\)/],
+  ['leading important: !x-y -> x-y!', /(^|[\s'"`:])![a-z]+-/],
+  [
+    'logical inset: start-/end- -> inset-s-/inset-e-',
+    /(^|[\s'"`:])-?(start|end)-/,
+  ],
+  ['overflow-wrap: break-words -> wrap-break-word', /\bbreak-words\b/],
+  [
+    'rem on the spacing scale: -[8rem] -> -32',
+    /\b(min-|max-)?(w|h|size|leading)-\[(\d+|\d*\.(0|125|25|375|5|625|75|875))rem\]/,
+  ],
+  ['calc spacing: _-_ -> -', /\[calc\([^\]]*_[-+]_/],
+]
+
+describe('tailwind canonical class names', () => {
+  test('ui components use the Tailwind 4 canonical spelling', () => {
+    const dir = import.meta.dir
+    const found: string[] = []
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.tsx'))) {
+      const text = readFileSync(join(dir, file), 'utf8')
+      for (const [rule, pattern] of legacySpellings) {
+        const match = text.match(pattern)
+        if (match) found.push(`${file}: ${rule} (${match[0].trim()})`)
+      }
+    }
+    expect(found).toEqual([])
+  })
+})
