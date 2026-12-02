@@ -91,6 +91,24 @@ describe('AC3 change password flow', () => {
     }
   )
 
+  test('the session is already cleared when navigation to sign-in starts', async () => {
+    apiClient.defaults.adapter = (config) =>
+      reply(config, 200, { code: 200, message: '成功', data: null })
+    let seenAtNavigation: { required: boolean; token: string } | undefined
+    const navigateToSignIn = () => {
+      seenAtNavigation = {
+        required: state().passwordChangeRequired,
+        token: state().accessToken,
+      }
+    }
+
+    await submitPasswordChange(values, navigateToSignIn)
+
+    // The authenticated layout redirects to /change-password while the flag is
+    // set, which would cancel a navigation to /sign-in started before the reset.
+    expect(seenAtNavigation).toEqual({ required: false, token: '' })
+  })
+
   test('a response without a message falls back to a generic error', async () => {
     apiClient.defaults.adapter = (config) => reply(config, 500, null)
 

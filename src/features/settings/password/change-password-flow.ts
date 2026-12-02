@@ -5,7 +5,7 @@ import { getApiErrorMessage } from '@/lib/api-error'
 import type { PasswordChangeValues } from './password-schema'
 
 /**
- * Changes the password, then leaves for sign-in and drops the revoked session.
+ * Changes the password, drops the revoked session, then leaves for sign-in.
  *
  * @returns The error message to show, or undefined on success.
  */
@@ -19,7 +19,9 @@ export async function submitPasswordChange(
     return getApiErrorMessage(error, '修改密码失败，请重试')
   }
   toast.success('密码已修改，请重新登录')
-  // Leave the protected page first so it never renders without a session.
-  await onSignedOut()
+  // Clear the revoked session before leaving: while the password-change flag
+  // is still set, the authenticated layout redirects back to /change-password
+  // and would cancel the navigation to sign-in.
   endPasswordChangedSession()
+  await onSignedOut()
 }
