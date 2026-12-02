@@ -129,7 +129,7 @@ items:
     ac: ["AC1 列表/分栏页占满视口并留统一底部内缩，内容在面板内滚动", "AC2 分页栏固定在表格卡片底部", "AC3 页头无说明文字，面板头统一", "AC4 页面骨架组件单点 + 守卫测试", "AC5 mock 模式逐页截图核对"]
     done: {"after":"bbe6567","review":"04ae2d68-066e-4bcc-b23a-238c636f90af"}
   - slug: fe-11-cleanup
-    title: "收尾清理：全量基线后删除全部测试、tsconfig 合并为单一 tsconfig.json、knip 死代码、.ai_state 清理（D26）"
+    title: "收尾清理：全量基线后删除全部测试、tsconfig 合并为单一 tsconfig.json、knip 死代码、.ai_state 清理、过度与看不懂的注释清理（D26）"
     status: pending
     sprint: ""
     path: Refactor
