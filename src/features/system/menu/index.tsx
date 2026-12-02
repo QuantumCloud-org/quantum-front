@@ -2,6 +2,7 @@ import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
 import { MenuFormCard } from './components/menu-form-card'
 import { MenuTreePanel } from './components/menu-tree-panel'
@@ -23,12 +24,10 @@ export function MenuManagementPage() {
         </div>
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-3 sm:gap-4'>
-        <div>
-          <h2 className='text-2xl font-bold tracking-tight'>菜单管理</h2>
-        </div>
+      <Main fixed>
+        <PageHeader title='菜单管理' />
 
-        <div className='grid gap-4 xl:grid-cols-[360px_minmax(0,1fr)]'>
+        <div className='grid min-h-0 flex-1 auto-rows-fr gap-4 xl:grid-cols-[360px_minmax(0,1fr)]'>
           <MenuTreePanel
             tree={tree.menuTree}
             isPending={tree.isPending}

@@ -1,10 +1,10 @@
 import { Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TreeView } from '@/components/ui/tree-view'
+import { Panel } from '@/components/panel'
 import { SelectDropdown } from '@/components/select-dropdown'
 import {
   buildMenuTreeViewItems,
@@ -67,8 +67,9 @@ export function MenuTreePanel({
   const treeViewItems = buildMenuTreeViewItems(filteredTree)
 
   return (
-    <Card className='h-full overflow-hidden py-0'>
-      <CardHeader className='border-b px-4 py-3'>
+    <Panel
+      bodyClassName='no-scrollbar p-2'
+      toolbar={
         <div className='grid min-h-10 grid-cols-[minmax(0,1fr)_100px] items-center gap-3'>
           <Input
             value={keyword}
@@ -90,66 +91,62 @@ export function MenuTreePanel({
             ]}
           />
         </div>
-      </CardHeader>
-      <CardContent className='space-y-2 px-3 pt-1 pb-2'>
-        <div className='no-scrollbar h-[calc(100vh-21rem)] min-h-[24rem] overflow-auto p-1'>
-          {isPending ? (
-            <div className='space-y-3'>
-              <Skeleton className='h-16 w-full' />
-              <Skeleton className='h-16 w-[92%]' />
-              <Skeleton className='h-16 w-[84%]' />
-            </div>
-          ) : filteredTree.length > 0 ? (
-            <TreeView
-              data={treeViewItems}
-              selectedId={selectedMenuId}
-              expandedIds={expandedMenuIds}
-              indentation={20}
-              toggleOnSelect
-              onSelect={(item) => onSelectMenu(item.id)}
-              onToggleExpand={onToggleExpand}
-              renderTrailing={(item) => {
-                const node =
-                  findMenuById(filteredTree, item.id) ??
-                  findMenuById(tree, item.id)
-
-                if (!node) {
-                  return null
-                }
-
-                const typeMeta = getMenuTypeMeta(node.menuType)
-
-                return (
-                  <div className='group flex items-center gap-1.5'>
-                    <Badge
-                      variant='outline'
-                      className={`pointer-events-none h-5 px-1.5 text-[10px] ${typeMeta.className}`}
-                    >
-                      {typeMeta.label}
-                    </Badge>
-                    <Button
-                      type='button'
-                      size='icon'
-                      variant='ghost'
-                      className='size-6 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-destructive'
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onDeleteMenu(item.id)
-                      }}
-                    >
-                      <Trash2 />
-                    </Button>
-                  </div>
-                )
-              }}
-            />
-          ) : (
-            <div className='flex h-40 items-center justify-center text-sm text-muted-foreground'>
-              未匹配到菜单数据。
-            </div>
-          )}
+      }
+    >
+      {isPending ? (
+        <div className='space-y-3'>
+          <Skeleton className='h-16 w-full' />
+          <Skeleton className='h-16 w-[92%]' />
+          <Skeleton className='h-16 w-[84%]' />
         </div>
-      </CardContent>
-    </Card>
+      ) : filteredTree.length > 0 ? (
+        <TreeView
+          data={treeViewItems}
+          selectedId={selectedMenuId}
+          expandedIds={expandedMenuIds}
+          indentation={20}
+          toggleOnSelect
+          onSelect={(item) => onSelectMenu(item.id)}
+          onToggleExpand={onToggleExpand}
+          renderTrailing={(item) => {
+            const node =
+              findMenuById(filteredTree, item.id) ?? findMenuById(tree, item.id)
+
+            if (!node) {
+              return null
+            }
+
+            const typeMeta = getMenuTypeMeta(node.menuType)
+
+            return (
+              <div className='group flex items-center gap-1.5'>
+                <Badge
+                  variant='outline'
+                  className={`pointer-events-none h-5 px-1.5 text-[10px] ${typeMeta.className}`}
+                >
+                  {typeMeta.label}
+                </Badge>
+                <Button
+                  type='button'
+                  size='icon'
+                  variant='ghost'
+                  className='size-6 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-destructive'
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onDeleteMenu(item.id)
+                  }}
+                >
+                  <Trash2 />
+                </Button>
+              </div>
+            )
+          }}
+        />
+      ) : (
+        <div className='flex h-40 items-center justify-center text-sm text-muted-foreground'>
+          未匹配到菜单数据。
+        </div>
+      )}
+    </Panel>
   )
 }

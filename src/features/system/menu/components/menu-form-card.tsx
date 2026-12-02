@@ -1,9 +1,9 @@
 import { FolderPlus, Save, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Form } from '@/components/ui/form'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Panel } from '@/components/panel'
 import { type MenuEditor } from '../use-menu-editor'
 import { type MenuTreeState } from '../use-menu-tree'
 import { MenuFormFields } from './menu-form-fields'
@@ -17,7 +17,7 @@ function MenuFormActions({ editor }: { editor: MenuEditor }) {
   const { isCreating, isSaving, submitError } = editor
 
   return (
-    <div className='mt-auto space-y-2 pt-4'>
+    <div className='space-y-2'>
       <div className='flex flex-wrap justify-end gap-2'>
         {isCreating ? (
           <Button
@@ -31,6 +31,8 @@ function MenuFormActions({ editor }: { editor: MenuEditor }) {
         ) : null}
         <Button
           type='submit'
+          // The footer sits outside the scrolling <form>; bind by id instead
+          form='menu-form'
           disabled={isSaving || (!isCreating && !editor.canSubmitEdit)}
         >
           <Save />
@@ -51,61 +53,52 @@ function MenuFormActions({ editor }: { editor: MenuEditor }) {
 
 export function MenuFormCard({ tree, editor }: MenuFormCardProps) {
   const { form, isCreating } = editor
+  const isDetailLoading = !isCreating && editor.isDetailPending
 
   return (
-    <Card className='h-full py-0'>
-      <CardHeader className='border-b py-3'>
-        <div className='flex min-h-10 flex-wrap items-center justify-between gap-3'>
-          <div>
-            <CardTitle>
-              {isCreating
-                ? '创建菜单'
-                : (tree.selectedMenu?.menuName ?? '菜单信息维护')}
-            </CardTitle>
-          </div>
-          <div className='flex flex-wrap gap-2'>
-            <Button
-              type='button'
-              variant='outline'
-              onClick={editor.startCreate}
-            >
-              <FolderPlus />
-              创建菜单
-            </Button>
-            <Button
-              type='button'
-              variant='destructive'
-              onClick={() => editor.setDeleteOpen(true)}
-              disabled={tree.resolvedSelectedMenuId === null || isCreating}
-            >
-              <Trash2 />
-              删除
-            </Button>
-          </div>
+    <Panel
+      title={
+        isCreating
+          ? '创建菜单'
+          : (tree.selectedMenu?.menuName ?? '菜单信息维护')
+      }
+      actions={
+        <>
+          <Button type='button' variant='outline' onClick={editor.startCreate}>
+            <FolderPlus />
+            创建菜单
+          </Button>
+          <Button
+            type='button'
+            variant='destructive'
+            onClick={() => editor.setDeleteOpen(true)}
+            disabled={tree.resolvedSelectedMenuId === null || isCreating}
+          >
+            <Trash2 />
+            删除
+          </Button>
+        </>
+      }
+      footer={isDetailLoading ? undefined : <MenuFormActions editor={editor} />}
+    >
+      {isDetailLoading ? (
+        <div className='space-y-4'>
+          <Skeleton className='h-24 w-full' />
+          <Skeleton className='h-56 w-full' />
         </div>
-      </CardHeader>
-
-      <CardContent className='flex flex-1 flex-col px-6 pt-2 pb-3'>
-        {!isCreating && editor.isDetailPending ? (
-          <div className='space-y-4'>
-            <Skeleton className='h-24 w-full' />
-            <Skeleton className='h-56 w-full' />
-          </div>
-        ) : (
-          <Form {...form}>
-            <form
-              id='menu-form'
-              onSubmit={(event) => {
-                void form.handleSubmit(editor.handleSubmit)(event)
-              }}
-              className='flex flex-1 flex-col gap-4'
-            >
-              <MenuFormFields tree={tree} editor={editor} />
-              <MenuFormActions editor={editor} />
-            </form>
-          </Form>
-        )}
-      </CardContent>
-    </Card>
+      ) : (
+        <Form {...form}>
+          <form
+            id='menu-form'
+            onSubmit={(event) => {
+              void form.handleSubmit(editor.handleSubmit)(event)
+            }}
+            className='flex flex-col gap-4'
+          >
+            <MenuFormFields tree={tree} editor={editor} />
+          </form>
+        </Form>
+      )}
+    </Panel>
   )
 }
