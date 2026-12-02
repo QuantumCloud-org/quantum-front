@@ -1,0 +1,11 @@
+sprint: "2026-12-02-x-2-transport-fe"
+shipped: "2026-12-02T02:12:02.672Z"
+tree_sha: "af902f017828c3fcfcadf99664001432903490d2"
+review: {run: "20e9c9ce-ca2a-4038-b93b-578fbca71436", verdict: "PASS"}
+final: {id: "cebdea9f424e", command: "npx tsc -b --noEmit", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "生产构建 index.html 含 CSP meta 且策略含 wasm-unsafe-eval、worker-src 'self'、无外部源；dev 模式不注入。验证: athena run --covers AC1,AC2 -- bun test src/config/csp.test.ts src/config/", evidence: ["08669289509d"]}
+  - {id: AC2, text: "netlify.toml headers 的 CSP 与 csp.ts 一致并含 frame-ancestors 'none' 等安全头。验证: 同 AC1", evidence: ["08669289509d"]}
+  - {id: AC3, text: "协议错误码固定文案。验证: athena run --covers AC3 -- bun test src/lib/crypto", evidence: ["521abbb7843f"]}
+  - {id: AC4, text: "typecheck。验证: athena run --covers AC4 -- npx tsc -b --noEmit", evidence: ["cebdea9f424e"]}
+  - {id: AC5, text: "运行时：vite preview 下浏览器控制台无 CSP 违规（登录页、秒传哈希 Worker、验证码图片、字体），主 agent 执行。", evidence: []}

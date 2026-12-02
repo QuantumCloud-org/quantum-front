@@ -14,3 +14,4 @@
 | sprints/2026-12-01-fe-3-page-unify/ | archive/sprints/2026-12/2026-12-01-fe-3-page-unify/ |
 | sprints/2026-12-01-fe-7-perf/ | archive/sprints/2026-12/2026-12-01-fe-7-perf/ |
 | sprints/2026-12-02-x-1-e2e-crypto-fe/ | archive/sprints/2026-12/2026-12-02-x-1-e2e-crypto-fe/ |
+| sprints/2026-12-02-x-2-transport-fe/ | archive/sprints/2026-12/2026-12-02-x-2-transport-fe/ |

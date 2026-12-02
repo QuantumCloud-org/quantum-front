@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "run": "20e9c9ce-ca2a-4038-b93b-578fbca71436",
+  "scope": "implementation",
+  "base_commit": "72717cb",
+  "tree_sha": "af902f017828c3fcfcadf99664001432903490d2",
+  "ignore": [],
+  "packet_sha": "cfdd495bd1dacd4047581ce4c18a52408a22857e9b5cf78e1a7672efab70bce0",
+  "ac_sha": "fb15cdb5c2af07e9c394831135a49d6e0c32c6b9f01477f4cc711a6aeeae4672",
+  "output_sha": "a91ff715673d2dd53fd74571ff636252e9ac674cb2271a6f7e6f363626a37c26",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "src/config/csp.ts:32",
+      "text": "apiOrigin only checks URL.canParse and takes .origin; ';' is not a forbidden host code point, so VITE_API_BASE_URL=\"https://a;script-src/x\" gives origin \"https://a;script-src\" and injects a directive into the meta. A non-special value such as \"localhost:8080/api\" (scheme left out) gives connect-src 'self' null. Credentials, path, query and fragment are stripped correctly, and the value comes from the trusted build env, so this is hardening only: allow only http:/https:/wss: and reject origins containing ';', ',' or whitespace.",
+      "tag": "security"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/config/csp.test.ts:39",
+      "text": "the netlify check compares the header with contentSecurityPolicy() without the API origin. If the production build uses an absolute VITE_API_BASE_URL, the header's connect-src 'self' is intersected with the meta and blocks every API and handshake request on Netlify. The README warns about this, but no test catches it; the build test could assert apiOrigin(production env) is undefined or present in the netlify header. I did not check this because .env.* was not read.",
+      "tag": "test-gap"
+    },
+    {
+      "sev": "P3",
+      "loc": "src/config/csp.ts:11",
+      "text": "frame-src blob: plus object-src 'none' for the PDF iframe preview was not runtime-verified (AC5 covered login, worker, fonts). Some browsers apply object-src or the inherited blob CSP to the built-in PDF viewer, so a PDF preview check under vite preview is advised. The risk itself is acceptable: the MIME type is fixed on the client from the extension allowlist, and the blob document inherits script-src 'self'.",
+      "tag": "test-gap"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-02T02:12:02.511Z"
+}

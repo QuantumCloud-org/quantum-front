@@ -44,7 +44,7 @@ items:
     path: Refactor
     depends_on: [fe-8-motion]
     write_set: ["package.json", "bun.lock", "src/components/ui/**"]
-    ac: ["AC1 bun outdated 无 minor/patch 落后（TS7 除外）", "AC2 build/test 绿"]
+    ac: ["AC1 bun outdated 无 minor/patch 落后（TS7 除外）", "AC2 build/test 绿", "AC3 x-2-fe 复审：csp.ts apiOrigin 仅允许 http/https/wss 且拒绝含 ; , 空白的 origin；构建测试断言 netlify header 与生产 API 源一致"]
   - slug: fe-6-modern-web
     title: "Modern Web Guidance 现代写法"
     status: "done"
@@ -83,12 +83,13 @@ items:
     done: {"after":"c01345c","review":"039228fe-0dbb-402f-904c-3ebd197b9d53"}
   - slug: x-2-transport-fe
     title: "传输加固前端侧：CSP"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "2026-12-02-x-2-transport-fe"
     path: Refactor
     depends_on: [fe-7-perf]
     write_set: ["index.html", "netlify.toml"]
     ac: ["AC1 SPA 下发 CSP，无外链字体", "AC2 CSP 放行 script-src wasm-unsafe-eval 与 worker-src self（hash-wasm Worker）", "AC3 明文 400+40010..40013 协议错误改固定文案，不展示服务端 message（x-1-fe 复审 P3）"]
+    done: {"after":"7b68754","review":"20e9c9ce-ca2a-4038-b93b-578fbca71436"}
   - slug: fe-9-file-dedupe
     title: "上传前计算 SHA-256 秒传（D16）"
     status: "done"
