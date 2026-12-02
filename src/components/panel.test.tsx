@@ -35,6 +35,14 @@ describe('Panel', () => {
     expect(markup).toContain('min-h-min')
   })
 
+  test('info and form panels size to content below the fit viewport', () => {
+    const markup = renderToStaticMarkup(<Panel sizing='content'>body</Panel>)
+
+    expect(markup).not.toContain('min-h-80')
+    expect(markup).not.toContain('max-h-[32rem]')
+    expect(markup).toContain('fit:min-h-40')
+  })
+
   test('any table inside a panel keeps its header row pinned', () => {
     const markup = renderToStaticMarkup(<Panel>body</Panel>)
 

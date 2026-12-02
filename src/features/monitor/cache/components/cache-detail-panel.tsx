@@ -33,7 +33,7 @@ export function CacheDetailPanel({
   error,
 }: CacheDetailPanelProps) {
   return (
-    <Panel title='当前选中缓存'>
+    <Panel title='当前选中缓存' sizing='content'>
       <div className='grid gap-4 sm:grid-cols-2'>
         <div className='rounded-lg border bg-muted/20 p-4'>
           <div className='text-sm text-muted-foreground'>缓存名称</div>

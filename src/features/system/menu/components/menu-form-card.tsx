@@ -57,6 +57,7 @@ export function MenuFormCard({ tree, editor }: MenuFormCardProps) {
 
   return (
     <Panel
+      sizing='content'
       title={
         isCreating
           ? '创建菜单'

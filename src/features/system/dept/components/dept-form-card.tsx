@@ -159,6 +159,7 @@ export function DeptFormCard({ tree, editor }: DeptFormCardProps) {
 
   return (
     <Panel
+      sizing='content'
       title={
         isCreating
           ? '创建部门'

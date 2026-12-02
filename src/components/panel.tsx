@@ -8,6 +8,11 @@ export type PanelProps = {
   toolbar?: React.ReactNode
   /** Pinned to the panel bottom; extra height stays above it. */
   footer?: React.ReactNode
+  /**
+   * `bounded` (tables, lists, trees) keeps a scrollable body of usable height
+   * below the fit viewport; `content` (info, forms) grows with its content.
+   */
+  sizing?: 'bounded' | 'content'
   className?: string
   bodyClassName?: string
   children?: React.ReactNode
@@ -22,6 +27,7 @@ export function Panel({
   actions,
   toolbar,
   footer,
+  sizing = 'bounded',
   className,
   bodyClassName,
   children,
@@ -48,7 +54,8 @@ export function Panel({
         className={cn(
           'min-h-0 flex-1 overflow-auto p-4',
           // Below the fit viewport the page scrolls; keep a bounded body
-          'max-h-[32rem] min-h-80 fit:max-h-none fit:min-h-40',
+          sizing === 'bounded' && 'max-h-[32rem] min-h-80 fit:max-h-none',
+          'fit:min-h-40',
           // Let the body own both scroll axes so a table header row can stick
           '[&_[data-slot=table-container]]:overflow-visible',
           '[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-card',

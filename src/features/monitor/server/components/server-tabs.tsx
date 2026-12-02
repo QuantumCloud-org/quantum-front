@@ -61,7 +61,7 @@ export function ServerOverviewTab({ server }: ServerTabProps) {
         )}
       </Panel>
 
-      <Panel title='系统信息'>
+      <Panel title='系统信息' sizing='content'>
         <div className='grid gap-4 sm:grid-cols-2'>
           <InfoField label='主机名' value={server?.sys.computerName ?? '-'} />
           <InfoField label='主机 IP' value={server?.sys.computerIp ?? '-'} />
@@ -79,7 +79,7 @@ export function ServerOverviewTab({ server }: ServerTabProps) {
 export function ServerJvmTab({ server }: ServerTabProps) {
   return (
     <div className='grid gap-4 xl:grid-cols-2 fit:min-h-full fit:auto-rows-[minmax(min-content,1fr)]'>
-      <Panel title='JVM 基础信息'>
+      <Panel title='JVM 基础信息' sizing='content'>
         <div className='grid gap-4 sm:grid-cols-2'>
           <InfoField label='JVM 名称' value={server?.jvm.name ?? '-'} />
           <InfoField label='Java 版本' value={server?.jvm.version ?? '-'} />
@@ -91,7 +91,7 @@ export function ServerJvmTab({ server }: ServerTabProps) {
         </div>
       </Panel>
 
-      <Panel title='JVM 内存详情'>
+      <Panel title='JVM 内存详情' sizing='content'>
         <div className='space-y-4'>
           <div className='flex items-center gap-2'>
             <Badge variant={getUsageVariant(server?.jvm.usage ?? 0)}>
