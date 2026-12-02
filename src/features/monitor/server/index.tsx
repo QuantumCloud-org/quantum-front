@@ -141,20 +141,20 @@ export function ServerMonitorPage() {
           />
         </div>
 
-        <Tabs defaultValue='overview' className='min-h-0 flex-1 gap-4'>
+        <Tabs defaultValue='overview' className='flex-1 gap-4'>
           <TabsList>
             <TabsTrigger value='overview'>资源概览</TabsTrigger>
             <TabsTrigger value='jvm'>JVM 详情</TabsTrigger>
             <TabsTrigger value='disk'>磁盘信息</TabsTrigger>
           </TabsList>
 
-          <TabsContent value='overview' className='min-h-0'>
+          <TabsContent value='overview'>
             <ServerOverviewTab server={server} />
           </TabsContent>
-          <TabsContent value='jvm' className='min-h-0'>
+          <TabsContent value='jvm'>
             <ServerJvmTab server={server} />
           </TabsContent>
-          <TabsContent value='disk' className='flex min-h-0'>
+          <TabsContent value='disk' className='flex'>
             <ServerDiskTab server={server} isLoading={serverQuery.isLoading} />
           </TabsContent>
         </Tabs>

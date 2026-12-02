@@ -30,7 +30,8 @@ export function Panel({
 
   return (
     <Card
-      className={cn('min-h-0 flex-1 gap-0 overflow-hidden py-0', className)}
+      // min-h-min: never shrink below the body minimum, even in a flex column
+      className={cn('min-h-min flex-1 gap-0 overflow-hidden py-0', className)}
     >
       {hasHeader ? (
         <div className='flex min-h-14 flex-wrap items-center justify-between gap-2 border-b px-4 py-2'>
@@ -43,7 +44,17 @@ export function Panel({
       {toolbar != null ? (
         <div className='border-b px-4 py-3'>{toolbar}</div>
       ) : null}
-      <div className={cn('min-h-0 flex-1 overflow-auto p-4', bodyClassName)}>
+      <div
+        className={cn(
+          'min-h-0 flex-1 overflow-auto p-4',
+          // Below the fit viewport the page scrolls; keep a bounded body
+          'max-h-[32rem] min-h-80 fit:max-h-none fit:min-h-40',
+          // Let the body own both scroll axes so a table header row can stick
+          '[&_[data-slot=table-container]]:overflow-visible',
+          '[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-card',
+          bodyClassName
+        )}
+      >
         {children}
       </div>
       {footer != null ? (

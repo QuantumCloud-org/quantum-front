@@ -32,6 +32,6 @@ test('TableCard orders filters, scrolling body, then pinned pagination', () => {
   expect(filter).toBeGreaterThan(-1)
   expect(body).toBeGreaterThan(filter)
   expect(pagination).toBeGreaterThan(body)
-  expect(markup).toContain('min-h-0 flex-1 overflow-auto')
+  expect(markup).toMatch(/class="[^"]*\boverflow-auto\b/)
   expect(markup).toContain('border-t')
 })

@@ -1,5 +1,4 @@
 import { type ReactTable, type RowData } from '@tanstack/react-table'
-import { cn } from '@/lib/utils'
 import { Panel, type PanelProps } from '@/components/panel'
 import { DataTablePagination } from './pagination'
 import { type ServerTableFeatures } from './server-table-features'
@@ -25,12 +24,7 @@ export function TableCard<TData extends RowData>({
       {...panelProps}
       // The fixed bulk-action bar would cover the pagination on small screens
       className='max-sm:has-[div[role="toolbar"]]:mb-16'
-      bodyClassName={cn(
-        'p-0',
-        // Let the panel body own both scroll axes so the header row can stick
-        '[&_[data-slot=table-container]]:overflow-visible',
-        '[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-card'
-      )}
+      bodyClassName='p-0'
       footer={<DataTablePagination table={table} />}
     />
   )

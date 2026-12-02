@@ -27,7 +27,7 @@ export function MenuManagementPage() {
       <Main fixed>
         <PageHeader title='菜单管理' />
 
-        <div className='grid min-h-0 flex-1 auto-rows-fr gap-4 xl:grid-cols-[360px_minmax(0,1fr)]'>
+        <div className='grid flex-1 gap-4 xl:grid-cols-[360px_minmax(0,1fr)] fit:auto-rows-[minmax(min-content,1fr)]'>
           <MenuTreePanel
             tree={tree.menuTree}
             isPending={tree.isPending}

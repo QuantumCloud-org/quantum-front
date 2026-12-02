@@ -25,7 +25,7 @@ export function DepartmentManagementPage() {
       <Main fixed>
         <PageHeader title='部门管理' />
 
-        <div className='grid min-h-0 flex-1 auto-rows-fr gap-4 xl:grid-cols-[360px_minmax(0,1fr)]'>
+        <div className='grid flex-1 gap-4 xl:grid-cols-[360px_minmax(0,1fr)] fit:auto-rows-[minmax(min-content,1fr)]'>
           <DeptTreePanel
             tree={tree}
             onSelectDept={editor.selectDept}

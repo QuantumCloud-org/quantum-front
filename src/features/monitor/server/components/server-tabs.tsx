@@ -26,7 +26,7 @@ export function ServerOverviewTab({ server }: ServerTabProps) {
   const usageChartData = server ? toUsageChartData(server) : []
 
   return (
-    <div className='grid h-full auto-rows-fr gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'>
+    <div className='grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] fit:min-h-full fit:auto-rows-[minmax(min-content,1fr)]'>
       <Panel title='资源占用对比'>
         {usageChartData.length === 0 ? (
           <div className='flex h-full min-h-48 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground'>
@@ -78,7 +78,7 @@ export function ServerOverviewTab({ server }: ServerTabProps) {
 
 export function ServerJvmTab({ server }: ServerTabProps) {
   return (
-    <div className='grid h-full auto-rows-fr gap-4 xl:grid-cols-2'>
+    <div className='grid gap-4 xl:grid-cols-2 fit:min-h-full fit:auto-rows-[minmax(min-content,1fr)]'>
       <Panel title='JVM 基础信息'>
         <div className='grid gap-4 sm:grid-cols-2'>
           <InfoField label='JVM 名称' value={server?.jvm.name ?? '-'} />

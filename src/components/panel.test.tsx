@@ -22,7 +22,22 @@ describe('Panel', () => {
     )
 
     expect(markup).not.toContain('<h2')
-    expect(markup).toContain('min-h-0 flex-1 overflow-auto')
+    expect(markup).toMatch(/class="[^"]*\boverflow-auto\b/)
     expect(markup.indexOf('footer')).toBeGreaterThan(markup.indexOf('body'))
+  })
+
+  test('body keeps a usable height below the fit viewport', () => {
+    const markup = renderToStaticMarkup(<Panel>body</Panel>)
+
+    expect(markup).toContain('min-h-80')
+    expect(markup).toContain('max-h-[32rem]')
+    expect(markup).toContain('fit:max-h-none')
+    expect(markup).toContain('min-h-min')
+  })
+
+  test('any table inside a panel keeps its header row pinned', () => {
+    const markup = renderToStaticMarkup(<Panel>body</Panel>)
+
+    expect(markup).toContain('[&amp;_thead]:sticky')
   })
 })

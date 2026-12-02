@@ -9,7 +9,10 @@ describe('Main', () => {
     const markup = renderToStaticMarkup(<Main fixed />)
 
     expect(markup).toContain('data-layout="fixed"')
-    expect(markup).toMatch(/class="[^"]*\bmin-h-0\b[^"]*\boverflow-hidden\b/)
+    // Only wide and tall viewports pin the height; smaller ones scroll.
+    expect(markup).toContain('fit:min-h-0')
+    expect(markup).toContain('fit:overflow-y-auto')
+    expect(markup).not.toMatch(/(^|[\s"])(min-h-0|grow|overflow-hidden)[\s"]/)
     // Equal block padding gives the same top and bottom inset.
     expect(markup).toContain('py-6')
   })
@@ -27,8 +30,20 @@ describe('Main', () => {
       'utf8'
     )
 
-    expect(shell).toContain('has-data-[layout=fixed]:h-svh')
+    expect(shell).toContain('fit:has-data-[layout=fixed]:h-svh')
+    expect(shell).not.toMatch(/'has-data-\[layout=fixed\]:h-svh/)
   })
+})
+
+test('fit variant means lg width and at least 640px height', () => {
+  const css = readFileSync(
+    new URL('../../styles/index.css', import.meta.url),
+    'utf8'
+  )
+
+  expect(css).toMatch(
+    /@custom-variant fit \(@media \(width >= 64rem\) and \(height >= 40rem\)\)/
+  )
 })
 
 describe('PageHeader', () => {

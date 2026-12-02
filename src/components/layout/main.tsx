@@ -2,8 +2,9 @@ import { cn } from '@/lib/utils'
 
 type MainProps = React.HTMLAttributes<HTMLElement> & {
   /**
-   * Fill the viewport height left below the header. Children scroll inside
-   * their own panels; the page itself never scrolls.
+   * On fit viewports (lg and >=640px tall) fill the height left below the
+   * header so children scroll inside their own panels. Smaller viewports
+   * behave like auto and the page scrolls.
    */
   fixed?: boolean
   constrained?: boolean
@@ -18,8 +19,9 @@ export function Main({ fixed, className, constrained, ...props }: MainProps) {
         // Equal block padding keeps the bottom inset equal to the top one
         'flex flex-col gap-4 px-4 py-6',
 
-        // If layout is fixed, make the main container flex and grow
-        fixed && 'min-h-0 grow overflow-hidden',
+        // If layout is fixed on a fit viewport, grow into the remaining
+        // height; scroll only as a fallback when panels hit their min height
+        fixed && 'fit:min-h-0 fit:grow fit:overflow-y-auto',
 
         // Use a constrained content width only when explicitly requested
         constrained &&

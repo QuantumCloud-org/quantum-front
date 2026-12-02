@@ -4,6 +4,8 @@
 @import './fonts.css';
 
 @custom-variant dark (&:is(.dark *));
+/* Viewport big enough for Main fixed; smaller ones fall back to page scroll */
+@custom-variant fit (@media (width >= 64rem) and (height >= 40rem));
 
 @layer base {
   * {
