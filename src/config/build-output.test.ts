@@ -204,3 +204,28 @@ test('index.html carries the CSP meta and no inline script', async () => {
   expect(external).toEqual([])
   expect(html).not.toMatch(/<script(?![^>]*\ssrc=)[^>]*>/)
 })
+
+// netlify.toml is static, so an absolute production API origin must be listed
+// there by hand; a relative base leaves connect-src at 'self'.
+test('the netlify header connect-src matches the production API origin', async () => {
+  const config = Bun.TOML.parse(
+    await readFile(join(import.meta.dir, '../../netlify.toml'), 'utf8')
+  ) as { headers?: { for: string; values: Record<string, string> }[] }
+  const header = config.headers?.find((rule) => rule.for === '/*')?.values[
+    'Content-Security-Policy'
+  ]
+  const api = apiOrigin(
+    loadEnv('production', join(import.meta.dir, '../..'), 'VITE_')
+      .VITE_API_BASE_URL
+  )
+  const connectSrc = (policy: string | undefined) =>
+    policy
+      ?.split(';')
+      .map((directive) => directive.trim())
+      .find((directive) => directive.startsWith('connect-src '))
+
+  expect(connectSrc(header)).toBe(
+    api ? `connect-src 'self' ${api}` : "connect-src 'self'"
+  )
+  expect(connectSrc(header)).toBe(connectSrc(contentSecurityPolicy(api)))
+})

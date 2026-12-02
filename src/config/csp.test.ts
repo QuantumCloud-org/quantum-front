@@ -29,6 +29,32 @@ test('only an absolute API base URL yields an origin', () => {
   )
 })
 
+test('an API origin outside http, https and wss fails the build', () => {
+  expect(apiOrigin('wss://push.example.com/socket')).toBe(
+    'wss://push.example.com'
+  )
+  for (const base of [
+    'localhost:8080/api',
+    'api.example.com:443/talent_manger',
+    'ftp://files.example.com',
+    'file:///etc/passwd',
+    'javascript:alert(1)',
+  ]) {
+    expect(() => apiOrigin(base)).toThrow(/VITE_API_BASE_URL/)
+  }
+})
+
+test('an API origin that could inject CSP sources or directives fails the build', () => {
+  for (const base of [
+    'https://api.example.com;script-src',
+    'https://api.example.com,evil.example',
+    'https://api example.com',
+    'https://api.example.com\tevil.example',
+  ]) {
+    expect(() => apiOrigin(base)).toThrow(/VITE_API_BASE_URL/)
+  }
+})
+
 test('netlify.toml serves the same policy plus frame-ancestors and security headers', async () => {
   const config = Bun.TOML.parse(
     await readFile(join(root, 'netlify.toml'), 'utf8')
