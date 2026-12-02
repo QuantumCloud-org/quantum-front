@@ -131,6 +131,7 @@ export async function fetchBlob(
 ): Promise<Blob> {
   const response = await apiClient.get<Blob>(`/system/file/${endpoint}/${id}`, {
     responseType: 'blob',
+    timeout: 0,
   })
   return response.data
 }

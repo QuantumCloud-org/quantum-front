@@ -220,7 +220,7 @@ export function OperLogPage({ search, navigate }: Props) {
             records={page.records}
             selectedIds={selectedIds}
             isLoading={logsQuery.isLoading}
-            allowSelection={canRemoveLogs}
+            allowSelection={canRemoveLogs && !logsQuery.isPlaceholderData}
             canShowDetail={canQueryDetail}
             onToggleSelectAll={toggleSelectAll}
             onToggleSelect={toggleSelect}

@@ -157,6 +157,8 @@ export function CheckableTree({
               variant='ghost'
               size='icon'
               className='h-6 w-6 shrink-0'
+              aria-label={isOpen ? '收起' : '展开'}
+              aria-expanded={isOpen}
               onClick={() => toggleExpand(node.id)}
             >
               <ChevronRight

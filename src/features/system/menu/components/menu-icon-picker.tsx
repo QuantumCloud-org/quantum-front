@@ -262,6 +262,7 @@ export function MenuIconPicker({
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
             placeholder='搜索图标名称'
+            aria-label='搜索图标名称'
           />
         </div>
 

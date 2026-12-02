@@ -206,6 +206,7 @@ export function TreeParentPicker({
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
               placeholder={`搜索上级${entityName}`}
+              aria-label={`搜索上级${entityName}`}
               className='pl-9'
             />
           </div>
