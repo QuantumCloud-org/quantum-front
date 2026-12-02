@@ -3,8 +3,6 @@ import { Card } from '@/components/ui/card'
 
 export type PanelProps = {
   title?: React.ReactNode
-  /** Compact facts shown inline next to the title, never on a second line. */
-  meta?: React.ReactNode
   actions?: React.ReactNode
   /** Filters pinned between the header and the scrolling body. */
   toolbar?: React.ReactNode
@@ -21,7 +19,6 @@ export type PanelProps = {
  */
 export function Panel({
   title,
-  meta,
   actions,
   toolbar,
   footer,
@@ -37,14 +34,7 @@ export function Panel({
     >
       {hasHeader ? (
         <div className='flex min-h-14 flex-wrap items-center justify-between gap-2 border-b px-4 py-2'>
-          <div className='flex min-w-0 items-baseline gap-2'>
-            <h2 className='truncate font-semibold'>{title}</h2>
-            {meta != null ? (
-              <span className='truncate text-sm text-muted-foreground'>
-                {meta}
-              </span>
-            ) : null}
-          </div>
+          <h2 className='min-w-0 truncate font-semibold'>{title}</h2>
           {actions != null ? (
             <div className='flex flex-wrap items-center gap-2'>{actions}</div>
           ) : null}

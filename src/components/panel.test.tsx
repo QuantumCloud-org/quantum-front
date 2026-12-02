@@ -3,15 +3,15 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { Panel } from './panel'
 
 describe('Panel', () => {
-  test('keeps meta inline with the title and actions on the same row', () => {
+  test('header is the title plus actions, with no second line', () => {
     const markup = renderToStaticMarkup(
-      <Panel title='字典项' meta='sys_status' actions={<button>添加</button>}>
+      <Panel title='字典项' actions={<button>添加</button>}>
         body
       </Panel>
     )
     const header = markup.slice(0, markup.indexOf('body'))
 
-    expect(header).toMatch(/<h2[^>]*>字典项<\/h2><span[^>]*>sys_status<\/span>/)
+    expect(header).toMatch(/<h2[^>]*>字典项<\/h2>/)
     expect(header).toContain('<button>添加</button>')
     expect(markup).not.toContain('<p')
   })
