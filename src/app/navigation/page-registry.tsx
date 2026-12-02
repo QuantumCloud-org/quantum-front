@@ -1,18 +1,12 @@
-// This module deliberately colocates the lazy page components with the lookup
-// helpers that resolve them — splitting them apart would buy nothing but would
-// force every consumer to import two modules. The cost is that editing this file
-// does not fast-refresh those components; the registry changes rarely enough for
-// that to be an acceptable trade.
+// Lazy pages live beside their lookup helpers on purpose; the cost is no fast
+// refresh for this file.
 /* eslint-disable react-refresh/only-export-components */
 import { lazy } from 'react'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
 
-// Loaded lazily on purpose. This registry is reachable from the app shell
-// (search-provider → command-menu → navigation registry), so static imports here
-// pulled all eleven feature pages — recharts, tables and dialogs included — into
-// the first-paint modulepreload set. The route file split (autoCodeSplitting)
-// does not help, because pages are resolved through this map rather than through
-// route files. Only the metadata below stays eager; the code arrives on demand.
+// Lazy on purpose: the app shell reaches this registry (via the command menu),
+// so static imports would put every feature page into the first-paint preload.
+// Route-level code splitting does not help since pages resolve through this map.
 const CacheMonitorPage = lazy(() =>
   import('@/features/monitor/cache').then((m) => ({
     default: m.CacheMonitorPage,

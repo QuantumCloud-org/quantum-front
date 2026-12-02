@@ -83,9 +83,7 @@ export function hasAccess(
 export function ensureRouteAccess(requirement: RouteAccessRequirement) {
   const user = useAuthStore.getState().user
 
-  // Fail closed. A session that reached a guarded route without a resolved user
-  // has no permissions to check against, so it must be sent back to sign-in
-  // rather than fall through the permission test below.
+  // Fail closed: no resolved user means no permissions to check.
   if (!user) {
     throw redirect({
       to: '/sign-in',

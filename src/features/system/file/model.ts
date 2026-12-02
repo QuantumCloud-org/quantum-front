@@ -127,7 +127,7 @@ export function getUploadAccept(policy: UploadPolicy) {
 }
 
 /**
- * Same rule as the backend (be-4): the trimmed, lower-cased text after the
+ * Same rule as the backend: the trimmed, lower-cased text after the
  * last '.'; '' when there is no '.' or nothing follows it.
  */
 function getFileExtension(name: string) {

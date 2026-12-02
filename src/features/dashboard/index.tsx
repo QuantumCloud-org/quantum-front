@@ -27,7 +27,6 @@ const Analytics = lazy(() =>
 export function Dashboard() {
   return (
     <>
-      {/* ===== Top Heading ===== */}
       <Header>
         <div className='flex items-center space-x-4'>
           <Search />
@@ -35,7 +34,6 @@ export function Dashboard() {
         </div>
       </Header>
 
-      {/* ===== Main ===== */}
       <Main>
         <PageHeader
           title={

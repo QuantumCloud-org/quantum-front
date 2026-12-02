@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { getCookie, removeCookie, setCookie } from '@/lib/cookies'
 
 const ELDER_MODE_COOKIE_NAME = 'elder_mode'
-const ELDER_MODE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 // 1 year
+const ELDER_MODE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 type AccessibilityContextType = {
   elderMode: boolean

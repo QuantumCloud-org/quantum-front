@@ -16,14 +16,12 @@ export function Main({ fixed, className, constrained, ...props }: MainProps) {
     <main
       data-layout={fixed ? 'fixed' : 'auto'}
       className={cn(
-        // Equal block padding keeps the bottom inset equal to the top one
         'flex flex-col gap-4 px-4 py-6',
 
         // If layout is fixed on a fit viewport, grow into the remaining
         // height; scroll only as a fallback when panels hit their min height
         fixed && 'fit:min-h-0 fit:grow fit:overflow-y-auto',
 
-        // Use a constrained content width only when explicitly requested
         constrained &&
           '@7xl/content:mx-auto @7xl/content:w-full @7xl/content:max-w-7xl',
         className

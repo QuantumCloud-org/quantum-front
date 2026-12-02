@@ -33,7 +33,6 @@
     overflow: unset !important;
   }
 
-  /* Cursor pointer for buttons */
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
@@ -72,13 +71,11 @@
 }
 
 @utility no-scrollbar {
-  /* Hide scrollbar for Chrome, Safari and Opera */
   &::-webkit-scrollbar {
     display: none;
   }
-  /* Hide scrollbar for IE, Edge and Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @utility faded-bottom {
@@ -93,7 +90,6 @@
   animation-timing-function: var(--ease-out);
 }
 
-/* styles.css */
 .CollapsibleContent {
   overflow: hidden;
 }

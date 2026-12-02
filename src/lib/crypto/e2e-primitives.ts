@@ -1,6 +1,5 @@
 /**
- * WebCrypto building blocks of the end-to-end wire protocol v1 (see the
- * backend x-1 design): ECDH P-256, HKDF-SHA256, AES-256-GCM and ECDSA P-256
+ * WebCrypto building blocks of the end-to-end wire protocol v1: ECDH P-256, HKDF-SHA256, AES-256-GCM and ECDSA P-256
  * verification. Keys stay CryptoKey objects; session keys are never extractable.
  */
 

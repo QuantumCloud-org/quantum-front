@@ -7,11 +7,10 @@ import { fileURLToPath, URL } from 'node:url'
 import { apiOrigin, contentSecurityPolicy } from './src/config/csp'
 
 export default defineConfig(({ command, mode }) => {
-  // Every build force-pins the mock flag to 'false' regardless of the shell
-  // env or mode, so a stray VITE_FEATURE_MOCK=true can never bake the fixture
-  // session into a bundle. The literal also lets vite dead-code-eliminate the
-  // mock branches and fixtures. The dev server reads the flag from the shell
-  // (VITE_FEATURE_MOCK=true bun run dev); the G4 gate forbids committing it.
+  // Builds pin the mock flag to 'false' regardless of env, so a stray
+  // VITE_FEATURE_MOCK=true can never bake the fixture session into a bundle;
+  // the literal also lets the mock branches be dead-code-eliminated. Dev reads
+  // the flag from the shell only; never commit it to an .env file.
   const define =
     command === 'build'
       ? { 'import.meta.env.VITE_FEATURE_MOCK': JSON.stringify('false') }
@@ -45,8 +44,6 @@ export default defineConfig(({ command, mode }) => {
         autoCodeSplitting: true,
       }),
       react(),
-      // React Compiler auto-memoizes components and hooks; see
-      // @vitejs/plugin-react README "Babel React Compiler".
       babel({ presets: [reactCompilerPreset()] }),
       tailwindcss(),
       cspMeta,
@@ -57,13 +54,9 @@ export default defineConfig(({ command, mode }) => {
       target: ['chrome111', 'edge111', 'firefox115', 'safari16.4', 'ios16.4'],
       rolldownOptions: {
         output: {
-          // Long-term-cacheable vendor chunks: these libraries change far less
-          // often than app code, so splitting them out keeps their hashes
-          // stable across app deploys. Higher priority wins when a module
-          // matches several groups (e.g. recharts depends on react).
-          // `$initial` limits tanstack/radix to the first-screen graph; their
-          // lazy-route-only parts (react-table, dialogs, ...) would otherwise
-          // be preloaded with it.
+          // Vendor chunks keep stable hashes across app deploys. Higher
+          // priority wins on overlap. `$initial` keeps lazy-only tanstack/radix
+          // parts out of the first-screen preload.
           codeSplitting: {
             groups: [
               {
@@ -85,15 +78,12 @@ export default defineConfig(({ command, mode }) => {
               },
               {
                 name: 'vendor-recharts',
-                // recharts plus its own chart deps (d3-*, victory-vendor,
-                // internmap, es-toolkit). Leaving those to auto-chunking split
-                // d3-shape and es-toolkit's `once` into the analytics chunk and
-                // formed an analytics <-> recharts cycle.
+                // Includes recharts' own deps; auto-chunking them formed an
+                // analytics <-> recharts chunk cycle.
                 test: /node_modules[\\/](recharts|d3-[^\\/]+|victory-vendor|internmap|es-toolkit)[\\/]/,
                 priority: 10,
-                // Pulling recharts' dependencies in recursively would also capture
-                // clsx, which `cn` shares with the first screen, and drag this
-                // chunk into the entry's static graph.
+                // Recursion would capture clsx (shared with the first screen)
+                // and pull this chunk into the entry graph.
                 includeDependenciesRecursively: false,
               },
             ],

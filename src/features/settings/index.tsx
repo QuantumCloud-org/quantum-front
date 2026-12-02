@@ -22,7 +22,6 @@ export function Settings() {
 
   return (
     <>
-      {/* ===== Top Heading ===== */}
       <Header>
         <div className='flex items-center space-x-4'>
           <Search />

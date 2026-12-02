@@ -1,8 +1,7 @@
 /**
  * Single source of the SPA Content-Security-Policy. vite.config.ts injects it
  * as a meta tag into production builds; netlify.toml repeats it as a header
- * (plus frame-ancestors, which a meta policy ignores) and csp.test.ts keeps the
- * two in sync.
+ * (plus frame-ancestors, which a meta policy ignores); keep the two in sync.
  *
  * - 'wasm-unsafe-eval': hash-wasm compiles its SHA-256 WebAssembly module.
  * - worker-src 'self': the same-origin hashing worker (src/lib/hash).
