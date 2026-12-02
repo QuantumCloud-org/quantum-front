@@ -29,7 +29,7 @@ function pad(value: number) {
 }
 
 /** Local calendar day as `YYYY-MM-DD`. */
-export function formatDay(date: Date) {
+function formatDay(date: Date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 

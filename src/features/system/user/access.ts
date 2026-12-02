@@ -30,7 +30,7 @@ export type UserManagementAccess = {
   hasRowActions: boolean
 }
 
-export function getUserManagementAccess(
+function getUserManagementAccess(
   user: UserPermissionSubject
 ): UserManagementAccess {
   const canCreateUsers =

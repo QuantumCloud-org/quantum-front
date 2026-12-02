@@ -38,7 +38,7 @@ export type UploadWithDedupeParams = {
  * Hashes the file, registers it by hash when the server already has the
  * content, and only sends the bytes on a miss.
  */
-export async function uploadWithDedupe(
+async function uploadWithDedupe(
   api: UploadFlowApi,
   { file, bizType, bizId, onProgress, signal }: UploadWithDedupeParams
 ): Promise<SysFile> {

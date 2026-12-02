@@ -6,11 +6,11 @@ type SelectionUpdate = Set<string> | ((prev: Set<string>) => Set<string>)
 const NONE = new Set<string>()
 
 /** Ids picked under `scope`; a selection from any other page or filter reads as empty. */
-export function selectedIn(selection: PageSelection, scope: string) {
+function selectedIn(selection: PageSelection, scope: string) {
   return selection.scope === scope ? selection.ids : NONE
 }
 
-export function updateSelection(
+function updateSelection(
   selection: PageSelection,
   scope: string,
   update: SelectionUpdate

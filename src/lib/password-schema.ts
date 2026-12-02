@@ -8,7 +8,7 @@ const PASSWORD_MAX_BYTES = 72
 const encoder = new TextEncoder()
 
 /** BCrypt ignores bytes past 72, so the backend rejects longer UTF-8 passwords. */
-export function withinPasswordByteLimit(value: string) {
+function withinPasswordByteLimit(value: string) {
   return encoder.encode(value).length <= PASSWORD_MAX_BYTES
 }
 

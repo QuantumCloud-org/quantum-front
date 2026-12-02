@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/table'
 import { importUsers, type UserImportRow } from '../transfer-api'
 
-export function UsersImportResults({ rows }: { rows: UserImportRow[] }) {
+function UsersImportResults({ rows }: { rows: UserImportRow[] }) {
   return (
     <Table>
       <TableHeader>

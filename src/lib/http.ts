@@ -55,10 +55,10 @@ const transportOptions = {
 }
 
 export const apiClient = axios.create(transportOptions)
-export const refreshClient = axios.create(transportOptions)
+const refreshClient = axios.create(transportOptions)
 
 /** Bare client for /crypto/* handshakes; it must bypass the E2E transport. */
-export const e2eHandshakeClient = axios.create({
+const e2eHandshakeClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: REQUEST_TIMEOUT,
 })

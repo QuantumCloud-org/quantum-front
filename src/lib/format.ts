@@ -10,8 +10,6 @@ const dateTimeFormat = new Intl.DateTimeFormat('zh-CN', {
   hour12: false,
 })
 
-const countFormat = new Intl.NumberFormat('en-US')
-
 /** Formats an API timestamp; empty values read as '未记录', unparsable ones pass through. */
 export function formatDateTime(value: string | null | undefined) {
   if (!value) {
@@ -24,9 +22,4 @@ export function formatDateTime(value: string | null | undefined) {
   }
 
   return dateTimeFormat.format(date)
-}
-
-/** Formats an integer count with thousands separators. */
-export function formatCount(value: number) {
-  return countFormat.format(value)
 }

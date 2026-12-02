@@ -99,7 +99,7 @@ function collectRouteComponents(routers: BackendMenuRouter[]): string[] {
  * @param routers - Fixture menu tree.
  * @param isSupported - Predicate telling whether a `component` resolves in page-registry.
  */
-export function findUnpairedRouteComponents(
+function findUnpairedRouteComponents(
   routers: BackendMenuRouter[],
   isSupported: (component: string) => boolean
 ): string[] {

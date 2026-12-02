@@ -1,12 +1,5 @@
 import type { Transition } from 'motion/react'
 
-/** Durations in seconds; mirror `--dur-*` in src/styles/theme.css. */
-export const duration = {
-  fast: 0.12,
-  base: 0.2,
-  slow: 0.32,
-} as const
-
 /**
  * Damped spring behind `--ease-spring` played over `--dur-base`.
  * Damping ratio 0.7, natural frequency 10 rad per curve length,

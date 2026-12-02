@@ -34,7 +34,7 @@ export type SessionUser = AuthUser & { pwdResetRequired?: boolean }
  * @throws {z.ZodError} When the payload is absent or lacks an identity, so the
  * caller fails closed instead of proceeding with a null user.
  */
-export function parseAuthUser(payload: unknown): SessionUser {
+function parseAuthUser(payload: unknown): SessionUser {
   // Safe: the schema enforces every field AuthUser requires, and looseObject
   // preserves the optional ones the backend sends verbatim.
   return authUserSchema.parse(payload) as SessionUser
@@ -51,9 +51,8 @@ export async function loginByPassword(payload: LoginCommand) {
 export async function fetchCurrentUser(
   signal?: AbortSignal
 ): Promise<SessionUser> {
-  // Bare import.meta.env comparison (not a helper call) so a production build —
-  // where vite pins the flag to 'false' — folds this to `if (false)` and
-  // tree-shakes MOCK_DEMO_USER + fixtures out of the bundle. See src/lib/mock.
+  // Bare comparison, not a helper call: production pins the flag to 'false',
+  // so this folds to `if (false)` and the fixtures are tree-shaken out.
   if (import.meta.env.VITE_FEATURE_MOCK === 'true') {
     return MOCK_DEMO_USER
   }

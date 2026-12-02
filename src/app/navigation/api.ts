@@ -9,9 +9,8 @@ import { queryKeys } from '@/lib/query-keys'
 import type { BackendMenuRouter } from './types'
 
 async function fetchMenuRouters(signal?: AbortSignal) {
-  // Bare import.meta.env comparison (not a helper call) so a production build —
-  // where vite pins the flag to 'false' — folds this to `if (false)` and
-  // tree-shakes the fixtures + warn helper out of the bundle. See src/lib/mock.
+  // Bare comparison, not a helper call: production pins the flag to 'false',
+  // so this folds to `if (false)` and the fixtures are tree-shaken out.
   if (import.meta.env.VITE_FEATURE_MOCK === 'true') {
     warnOnUnpairedMockRoutes()
     return MOCK_MENU_ROUTERS

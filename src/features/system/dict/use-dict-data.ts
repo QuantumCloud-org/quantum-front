@@ -24,7 +24,7 @@ import { useDictDataPaging } from './use-dict-data-paging'
 type DictDataAccess = { canReadDetail: boolean; canListData: boolean }
 
 /** Dict data page query; keeps the previous page shown while the next page of the same type loads. */
-export function dictDataPageQuery(
+function dictDataPageQuery(
   params: DictDataListQuery | null,
   canListData: boolean
 ) {
