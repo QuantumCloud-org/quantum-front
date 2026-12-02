@@ -111,8 +111,7 @@ export function FileUploadDialog({ open, onOpenChange, onUploaded }: Props) {
         onUploaded: () => {
           uploadRef.current = null
           toast.success('上传成功')
-          resetState()
-          onOpenChange(false)
+          handleOpenChange(false)
           onUploaded()
         },
         onError: (err) => {
@@ -124,17 +123,16 @@ export function FileUploadDialog({ open, onOpenChange, onUploaded }: Props) {
     )
   }
 
+  function handleOpenChange(next: boolean) {
+    if (!next) {
+      cancelUpload()
+      resetState()
+    }
+    onOpenChange(next)
+  }
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          cancelUpload()
-          resetState()
-        }
-        onOpenChange(next)
-      }}
-    >
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader>
           <DialogTitle>上传文件</DialogTitle>
@@ -207,13 +205,7 @@ export function FileUploadDialog({ open, onOpenChange, onUploaded }: Props) {
         ) : null}
 
         <DialogFooter>
-          <Button
-            variant='outline'
-            onClick={() => {
-              cancelUpload()
-              onOpenChange(false)
-            }}
-          >
+          <Button variant='outline' onClick={() => handleOpenChange(false)}>
             取消
           </Button>
           <Button
