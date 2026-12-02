@@ -11,6 +11,11 @@
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
+  /* PasswordInput 自带显示/隐藏切换；隐藏 Edge 原生的 reveal/clear 按钮，避免聚焦时出现第二个眼睛图标 */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
   html {
     @apply overflow-x-hidden;
   }
