@@ -1,9 +1,10 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import { fileURLToPath, URL } from 'node:url'
+import { apiOrigin, contentSecurityPolicy } from './src/config/csp'
 
 export default defineConfig(({ mode }) => {
   // In a production build the mock flag is force-pinned to 'false' regardless of
@@ -20,6 +21,21 @@ export default defineConfig(({ mode }) => {
       : undefined
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const apiProxyTarget = env.VITE_API_PROXY_TARGET?.trim()
+  // Build-only: the dev server's HMR client needs inline scripts and a websocket.
+  const cspMeta: Plugin = {
+    name: 'csp-meta',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: {
+          'http-equiv': 'Content-Security-Policy',
+          content: contentSecurityPolicy(apiOrigin(env.VITE_API_BASE_URL)),
+        },
+        injectTo: 'head-prepend',
+      },
+    ],
+  }
 
   return {
     define,
@@ -33,6 +49,7 @@ export default defineConfig(({ mode }) => {
       // @vitejs/plugin-react README "Babel React Compiler".
       babel({ presets: [reactCompilerPreset()] }),
       tailwindcss(),
+      cspMeta,
     ],
     build: {
       // Vite 8's default baseline stops at firefox114; Array.prototype.toSorted

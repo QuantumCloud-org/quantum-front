@@ -1,9 +1,10 @@
-import { build, resolveConfig, type Rolldown } from 'vite'
+import { build, loadEnv, resolveConfig, type Rolldown } from 'vite'
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { apiOrigin, contentSecurityPolicy } from './csp'
 
 setDefaultTimeout(300_000)
 
@@ -181,4 +182,25 @@ test('recharts chart dependencies live in the recharts vendor chunk', () => {
     (chunk) => chunk.name
   )
   expect(owners).toEqual(['vendor-recharts'])
+})
+
+test('index.html carries the CSP meta and no inline script', async () => {
+  const html = await readFile(join(outDir, 'index.html'), 'utf8')
+  // Vite escapes the single quotes as &#39;; browsers decode them back.
+  const policy = html
+    .match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1]
+    ?.replaceAll('&#39;', "'")
+  const api = apiOrigin(
+    loadEnv('production', join(import.meta.dir, '../..'), 'VITE_')
+      .VITE_API_BASE_URL
+  )
+  const external = (policy ?? '')
+    .split(/[\s;]+/)
+    .filter((source) => /^[a-z]+:\/\//.test(source) && source !== api)
+
+  expect(policy).toBe(contentSecurityPolicy(api))
+  expect(policy).toContain("script-src 'self' 'wasm-unsafe-eval'")
+  expect(policy).toContain("worker-src 'self'")
+  expect(external).toEqual([])
+  expect(html).not.toMatch(/<script(?![^>]*\ssrc=)[^>]*>/)
 })
