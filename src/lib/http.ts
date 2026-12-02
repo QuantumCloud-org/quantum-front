@@ -71,6 +71,15 @@ const networkAdapter: AxiosAdapter = (config) =>
 apiClient.defaults.adapter = withE2e(networkAdapter, e2eSession)
 refreshClient.defaults.adapter = withE2e(networkAdapter, e2eSession)
 
+for (const client of [apiClient, refreshClient]) {
+  client.interceptors.request.use((config) => {
+    // A per-request adapter would skip E2E; pin the client's transport. Not
+    // deleted: axios would then fall back to the global, unencrypted default.
+    config.adapter = client.defaults.adapter
+    return config
+  })
+}
+
 refreshClient.interceptors.request.use((config) => {
   config.headers.delete(AUTHORIZATION)
   return config

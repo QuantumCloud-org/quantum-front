@@ -848,3 +848,20 @@ describe('E2E rejects unauthenticated plaintext replies', () => {
     expect(error).toHaveProperty('response.data.code', 40012)
   })
 })
+
+describe('E2E transport cannot be bypassed per request', () => {
+  test('a per-request adapter override is replaced by the client transport', async () => {
+    const server = await setupE2e()
+    let bypassed = 0
+    const bypass: AxiosAdapter = (config) => {
+      bypassed++
+      return reply(config, 200, null)
+    }
+
+    await apiClient.post('/one', { a: 1 }, { adapter: bypass })
+    await refreshClient.post('/two', { b: 2 }, { adapter: bypass })
+
+    expect(bypassed).toBe(0)
+    expect(server.received.map(({ path }) => path)).toEqual(['/one', '/two'])
+  })
+})
