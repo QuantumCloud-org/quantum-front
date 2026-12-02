@@ -4,7 +4,7 @@
  *
  * Exception: `VITE_FEATURE_MOCK` is compared directly at its call sites
  * (`import.meta.env.VITE_FEATURE_MOCK === 'true'`). vite.config.ts pins it to a
- * literal in production builds, and only an inline comparison lets the bundler
+ * literal in every build, and only an inline comparison lets the bundler
  * dead-code-eliminate the mock branches and fixtures; routing it through a
  * constant here would keep that code in the production output.
  * `import.meta.env.DEV` gates the lazy devtools imports in app-devtools.tsx the

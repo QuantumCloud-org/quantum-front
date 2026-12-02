@@ -35,7 +35,7 @@ bun run dev
 | `VITE_API_PROXY_PREFIX`  | 开发代理目标期望的路径前缀（与生产 `VITE_API_BASE_URL` 一致）；直连后端时留空                              |
 | `VITE_REQUEST_TIMEOUT`   | 全局请求超时（毫秒），默认 `15000`；上传、导入、导出不限时                                                 |
 | `VITE_E2E_SERVER_PUBKEY` | 后端端到端加密签名公钥（SPKI DER，base64）。生产构建必须提供；开发环境未提供时从 `/crypto/server-key` 获取 |
-| `VITE_FEATURE_MOCK`      | 仅本地演示：`true` 时登录会话与菜单使用本地 fixture。只通过命令行传入，生产构建强制为 `false`              |
+| `VITE_FEATURE_MOCK`      | 仅本地演示：`true` 时登录会话与菜单使用本地 fixture。只通过命令行传入，所有构建强制为 `false`              |
 
 ## 约定
 
