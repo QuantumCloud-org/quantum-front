@@ -2,7 +2,7 @@ import { changeOwnPassword } from '@/app/auth/api'
 import { endPasswordChangedSession } from '@/app/auth/session'
 import { toast } from 'sonner'
 import { getApiErrorMessage } from '@/lib/api-error'
-import type { PasswordChangeValues } from './password-schema'
+import type { PasswordChangeValues } from '@/lib/password-schema'
 
 /**
  * Changes the password, drops the revoked session, then leaves for sign-in.

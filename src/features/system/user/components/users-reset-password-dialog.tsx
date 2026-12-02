@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { newPasswordSchema } from '@/lib/password-schema'
 import { queryKeys } from '@/lib/query-keys'
 import { Button } from '@/components/ui/button'
 import {
@@ -32,10 +33,7 @@ import { type User } from '../data/schema'
 
 const resetPasswordSchema = z
   .object({
-    password: z
-      .string()
-      .min(8, '密码长度至少为 8 位。')
-      .max(20, '密码长度不能超过 20 位。')
+    password: newPasswordSchema
       .regex(/[a-z]/, '密码至少包含一个小写字母。')
       .regex(/\d/, '密码至少包含一个数字。'),
     confirmPassword: z.string().min(1, '请再次输入新密码。'),

@@ -3,6 +3,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import {
+  passwordChangeSchema,
+  type PasswordChangeValues,
+} from '@/lib/password-schema'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -14,10 +18,6 @@ import {
 } from '@/components/ui/form'
 import { PasswordInput } from '@/components/password-input'
 import { submitPasswordChange } from './change-password-flow'
-import {
-  passwordChangeSchema,
-  type PasswordChangeValues,
-} from './password-schema'
 
 const fields = [
   { name: 'oldPassword', label: '旧密码', autoComplete: 'current-password' },

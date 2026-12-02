@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import {
+  newPasswordSchema,
   passwordChangeSchema,
   withinPasswordByteLimit,
 } from './password-schema'
@@ -61,5 +63,25 @@ describe('AC2 password schema', () => {
         confirmPassword: valid.oldPassword,
       })
     ).toEqual(['newPassword'])
+  })
+})
+
+describe('admin password reset reuses the new-password rule', () => {
+  test('applies the shared length and byte rules', () => {
+    expect(newPasswordSchema.safeParse('new-pass-1').success).toBe(true)
+    expect(newPasswordSchema.safeParse('short1').success).toBe(false)
+    expect(newPasswordSchema.safeParse('a'.repeat(21)).success).toBe(false)
+  })
+
+  test('the reset dialog has no copy of the rule', () => {
+    const dialog = readFileSync(
+      new URL(
+        '../features/system/user/components/users-reset-password-dialog.tsx',
+        import.meta.url
+      ),
+      'utf8'
+    )
+    expect(dialog).toContain('newPasswordSchema')
+    expect(dialog).not.toMatch(/\.(min|max)\((8|20)\b/)
   })
 })
