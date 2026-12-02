@@ -16,6 +16,7 @@ const MB = 1024 * 1024
 const policy: UploadPolicy = {
   maxSizeMb: 2,
   allowedExtensions: ['pdf', 'jpg'],
+  forbiddenExtensions: [],
 }
 
 function fileLike(name: string, size = 1) {
@@ -75,6 +76,54 @@ describe('getUploadRejectionReason', () => {
   })
 })
 
+describe('forbidden extensions', () => {
+  const openPolicy: UploadPolicy = {
+    maxSizeMb: 2,
+    allowedExtensions: [],
+    forbiddenExtensions: ['exe'],
+  }
+
+  test('a forbidden extension wins over the allowlist', () => {
+    expect(
+      getUploadRejectionReason(fileLike('a.exe'), {
+        ...openPolicy,
+        allowedExtensions: ['pdf', 'exe'],
+      })
+    ).toBe('不支持的文件类型')
+  })
+
+  test('an empty allowlist accepts anything not forbidden', () => {
+    expect(getUploadRejectionReason(fileLike('a.exe'), openPolicy)).toBe(
+      '不支持的文件类型'
+    )
+    expect(
+      getUploadRejectionReason(fileLike('a.custom'), openPolicy)
+    ).toBeNull()
+  })
+
+  test('an empty allowlist still rejects files without an extension', () => {
+    expect(getUploadRejectionReason(fileLike('README'), openPolicy)).toBe(
+      '不支持的文件类型'
+    )
+  })
+
+  test('compares forbidden extensions case-insensitively', () => {
+    expect(
+      getUploadRejectionReason(fileLike('A.EXE'), openPolicy)
+    ).not.toBeNull()
+    expect(
+      getUploadRejectionReason(fileLike('a.exe'), {
+        ...openPolicy,
+        forbiddenExtensions: ['EXE'],
+      })
+    ).not.toBeNull()
+  })
+
+  test('sets no accept attribute without an allowlist', () => {
+    expect(getUploadAccept(openPolicy)).toBeUndefined()
+  })
+})
+
 describe('upload policy', () => {
   test('derives the picker accept list from the policy', () => {
     expect(getUploadAccept(policy)).toBe('.pdf,.jpg')
@@ -85,8 +134,21 @@ describe('upload policy', () => {
       normalizeUploadPolicy({
         maxSizeMb: '50',
         allowedExtensions: ['PDF', '.png', 3, ''],
+        forbiddenExtensions: ['EXE'],
       })
-    ).toEqual({ maxSizeMb: 50, allowedExtensions: ['pdf', 'png'] })
+    ).toEqual({
+      maxSizeMb: 50,
+      allowedExtensions: ['pdf', 'png'],
+      forbiddenExtensions: ['exe'],
+    })
+  })
+
+  test('treats missing lists as empty', () => {
+    expect(normalizeUploadPolicy({ maxSizeMb: 1 })).toEqual({
+      maxSizeMb: 1,
+      allowedExtensions: [],
+      forbiddenExtensions: [],
+    })
   })
 
   test('refuses a payload without a usable size limit', () => {
