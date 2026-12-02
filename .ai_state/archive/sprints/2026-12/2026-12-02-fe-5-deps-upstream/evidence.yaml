@@ -1,0 +1,10 @@
+sprint: "2026-12-02-fe-5-deps-upstream"
+shipped: "2026-12-02T02:28:03.459Z"
+tree_sha: "35024f2ef6648f27ac89afb08be61bf7e08c662c"
+review: {run: "4cecefe1-1709-4e27-a5cc-e21f4cf121b6", verdict: "PASS"}
+final: {id: "bc834d015306", command: "bun test src/config/csp.test.ts", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "`bun outdated` 仅剩 typescript 7 与 @babel/core 8（跨主版本，已说明）。验证: athena run --covers AC1,AC2 -- bun test src/config/build-output.test.ts src/config/csp.test.ts", evidence: ["975cfc0f2de8"]}
+  - {id: AC2, text: "生产构建、类型检查、全量测试通过。验证: 同 AC1 + athena run --covers AC2 -- npx tsc -b --noEmit", evidence: ["975cfc0f2de8","0195f26b4696"]}
+  - {id: AC3, text: "ui/ 无 `data-[disabled]`/`data-[state=…]` 等可规范写法（守卫测试扫描 src/components/ui）。验证: athena run --covers AC3 -- bun test src/components/ui/motion-classes.test.ts", evidence: ["e921fed5bf9e"]}
+  - {id: AC4, text: "apiOrigin 拒绝非法 origin；netlify 一致性断言。验证: athena run --covers AC4 -- bun test src/config/csp.test.ts", evidence: ["bc834d015306"]}

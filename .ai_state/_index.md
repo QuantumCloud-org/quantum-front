@@ -14,7 +14,7 @@ skip_runtime_verify: false
 
 # === 路由审议 (v9.9.0) ===
 route_confidence: 0.0
-route_history: ["2026-12-02 shipped 2026-12-02-x-2-transport-fe","2026-12-02 Refactor 2026-12-governance/x-2-transport-fe","2026-12-02 shipped 2026-12-02-x-1-e2e-crypto-fe","2026-12-02 System 2026-12-governance/x-1-e2e-crypto-fe","2026-12-01 shipped 2026-12-01-fe-7-perf","2026-12-01 Refactor 2026-12-governance/fe-7-perf","2026-12-01 Feature 2026-12-governance/fe-10-password","2026-12-01 shipped 2026-12-01-fe-3-page-unify","2026-12-01 Refactor 2026-12-governance/fe-3-page-unify","2026-12-01 shipped 2026-12-01-fe-9-file-dedupe"]
+route_history: ["2026-12-02 shipped 2026-12-02-fe-5-deps-upstream","2026-12-02 Refactor 2026-12-governance/fe-5-deps-upstream","2026-12-02 shipped 2026-12-02-x-2-transport-fe","2026-12-02 Refactor 2026-12-governance/x-2-transport-fe","2026-12-02 shipped 2026-12-02-x-1-e2e-crypto-fe","2026-12-02 System 2026-12-governance/x-1-e2e-crypto-fe","2026-12-01 shipped 2026-12-01-fe-7-perf","2026-12-01 Refactor 2026-12-governance/fe-7-perf","2026-12-01 Feature 2026-12-governance/fe-10-password","2026-12-01 shipped 2026-12-01-fe-3-page-unify"]
 plan_model: ""
 
 # === 平台与版本 ===

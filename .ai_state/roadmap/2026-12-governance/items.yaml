@@ -39,12 +39,13 @@ items:
     done: {"after":"4ed1fe2","review":"78338d35-1287-4b4c-b90f-dad881bc7f03"}
   - slug: fe-5-deps-upstream
     title: "依赖小版本升级 + ui/ Tailwind 规范类名"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "2026-12-02-fe-5-deps-upstream"
     path: Refactor
     depends_on: [fe-8-motion]
     write_set: ["package.json", "bun.lock", "src/components/ui/**"]
     ac: ["AC1 bun outdated 无 minor/patch 落后（TS7 除外）", "AC2 build/test 绿", "AC3 x-2-fe 复审：csp.ts apiOrigin 仅允许 http/https/wss 且拒绝含 ; , 空白的 origin；构建测试断言 netlify header 与生产 API 源一致"]
+    done: {"after":"4bbd58e","review":"4cecefe1-1709-4e27-a5cc-e21f4cf121b6"}
   - slug: fe-6-modern-web
     title: "Modern Web Guidance 现代写法"
     status: "done"
