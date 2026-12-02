@@ -29,6 +29,20 @@ test('only an absolute API base URL yields an origin', () => {
   )
 })
 
+test('netlify.toml serves the same policy plus frame-ancestors and security headers', async () => {
+  const config = Bun.TOML.parse(
+    await readFile(join(root, 'netlify.toml'), 'utf8')
+  ) as { headers?: { for: string; values: Record<string, string> }[] }
+  const site = config.headers?.find((rule) => rule.for === '/*')
+
+  expect(site?.values).toEqual({
+    'Content-Security-Policy': `${contentSecurityPolicy()}; frame-ancestors 'none'`,
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': expect.stringContaining('camera=()'),
+  })
+})
+
 // HMR relies on inline scripts and a websocket, so dev must stay policy-free.
 test('the dev server does not inject the CSP meta', async () => {
   const server = await createServer({
