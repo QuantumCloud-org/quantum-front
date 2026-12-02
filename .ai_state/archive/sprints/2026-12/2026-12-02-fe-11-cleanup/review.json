@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "run": "87e1ae95-1d55-4d0c-a8bf-3f62590bedb7",
+  "scope": "implementation",
+  "base_commit": "838ef56",
+  "tree_sha": "d554e86c55dfc39b2f962992757d83fbee410670",
+  "ignore": [],
+  "packet_sha": "180b95cafac7040d8493a12d50ba231d80a7509b97696fd3c55320bbe2b9d2bb",
+  "ac_sha": "0a56301a13e6fcd7ae744ef2dc89127721188f70d6a1891da0664ae8648f57bd",
+  "output_sha": "5f17633f5f95cf0c87938b6c387036cd3faca8145118aed159e0e5a43c00212a",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "src/features/system/dict/api.ts:80",
+      "text": "字典分组后续页按 pages 全并发、无上限（保留，数据量小）",
+      "tag": "other"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-02T08:15:16.469Z"
+}

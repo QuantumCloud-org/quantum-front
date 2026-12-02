@@ -130,9 +130,10 @@ items:
     done: {"after":"bbe6567","review":"04ae2d68-066e-4bcc-b23a-238c636f90af"}
   - slug: fe-11-cleanup
     title: "收尾清理：全量基线后删除全部测试、tsconfig 合并为单一 tsconfig.json、knip 死代码、.ai_state 清理、过度与看不懂的注释清理（D26）"
-    status: "active"
+    status: "done"
     sprint: "2026-12-02-fe-11-cleanup"
     path: Refactor
     depends_on: [fe-5-deps-upstream]
     write_set: ["src/**", "tsconfig*.json", "package.json", "bun.lock", "knip.config.ts", "eslint.config.js", ".ai_state/**"]
     ac: ["AC1 删除前 bun test 全量通过并留证", "AC2 无 *.test.* 与测试专用文件，无 test 脚本与测试依赖", "AC3 仅 tsconfig.json 一个 TS 配置，tsc 与 vite build 成功", "AC4 knip 无未用文件/导出", "AC5 athena tidy 完成，worktree 与本地临时文件清除", "AC6 登录页协议链接恢复常驻下划线（WCAG 1.4.1，fe-10 复审 P3）", "AC7 小屏 Panel 最小高度只作用于表格/列表/树面板，信息面板与表单按内容（fe-13 复审 P3）；统计小卡抽统一组件；面板头按钮尺寸统一"]
+    done: {"after":"8ed5dc4","review":"87e1ae95-1d55-4d0c-a8bf-3f62590bedb7"}

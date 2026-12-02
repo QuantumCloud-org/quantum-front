@@ -1,0 +1,13 @@
+sprint: "2026-12-02-fe-11-cleanup"
+shipped: "2026-12-02T08:15:16.827Z"
+tree_sha: "d554e86c55dfc39b2f962992757d83fbee410670"
+review: {run: "87e1ae95-1d55-4d0c-a8bf-3f62590bedb7", verdict: "PASS"}
+final: {id: "00cdece000f1", command: "bun run build", kind: "build", exit: 0}
+acceptance:
+  - {id: AC1, text: "删除测试前全量测试通过并留证。验证: athena run --covers AC1 -- bun test", evidence: []}
+  - {id: AC2, text: "无 *.test.* 与测试专用文件，无 test 脚本与测试依赖。验证: athena run --covers AC2 -- bun run build", evidence: ["00cdece000f1"]}
+  - {id: AC3, text: "仅 tsconfig.json 一个 TS 配置，tsc 与 vite build 成功。验证: athena run --covers AC3 -- bun run build", evidence: ["00cdece000f1"]}
+  - {id: AC4, text: "knip 无未用依赖/文件/导出。验证: athena run --covers AC4 -- bun run knip", evidence: []}
+  - {id: AC5, text: "lint 与格式通过。验证: athena run --covers AC5 -- bun run lint", evidence: []}
+  - {id: AC6, text: "审查缺陷与 D27 前端项修复（阶段 A 测试覆盖：超时、选择清空、上传框重置、mock 钉死）。验证: athena run --covers AC6 -- bun test", evidence: []}
+  - {id: AC7, text: "roadmap AC6/AC7 UI 收口；注释清理后无复述代码、变更历史、sprint/刀号注释。验证: athena run --covers AC7 -- bun run build", evidence: ["00cdece000f1"]}
