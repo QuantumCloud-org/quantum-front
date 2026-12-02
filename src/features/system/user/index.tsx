@@ -4,6 +4,7 @@ import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { queryKeys } from '@/lib/query-keys'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
 import { fetchUsers } from './api'
 import { UsersProvider } from './components/users-dialog-context'
@@ -47,13 +48,11 @@ export function UserManagementPage({
         </div>
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-3'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>用户管理</h2>
-          </div>
-          <UsersPrimaryButtons search={parsedSearch} />
-        </div>
+      <Main fixed>
+        <PageHeader
+          title='用户管理'
+          actions={<UsersPrimaryButtons search={parsedSearch} />}
+        />
         <UsersTable
           data={userPage.records}
           total={userPage.total}

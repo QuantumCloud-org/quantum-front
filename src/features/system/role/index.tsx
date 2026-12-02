@@ -4,6 +4,7 @@ import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { queryKeys } from '@/lib/query-keys'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
 import { fetchRoles } from './api'
 import { RolesProvider } from './components/roles-dialog-context'
@@ -47,13 +48,8 @@ export function RoleManagementPage({
         </div>
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-3'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>角色管理</h2>
-          </div>
-          <RolesPrimaryButtons />
-        </div>
+      <Main fixed>
+        <PageHeader title='角色管理' actions={<RolesPrimaryButtons />} />
         <RolesTable
           data={rolePage.records}
           total={rolePage.total}

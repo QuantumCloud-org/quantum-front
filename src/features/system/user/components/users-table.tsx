@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import { DataTableToolbar, TableCard } from '@/components/data-table'
 import { DataTableBulkDelete } from '@/components/data-table/bulk-delete'
 import { useServerTable } from '@/components/data-table/use-server-table'
 import { useUserAccess } from '../access'
@@ -104,123 +104,113 @@ export function UsersTable({
   })
 
   return (
-    <div
-      className={cn(
-        'max-sm:has-[div[role="toolbar"]]:mb-16',
-        'flex flex-1 flex-col gap-4'
-      )}
+    <TableCard
+      table={table}
+      toolbar={
+        <DataTableToolbar
+          table={table}
+          searches={[
+            {
+              columnId: 'username',
+              placeholder: '按用户名检索...',
+            },
+            {
+              columnId: 'nickname',
+              placeholder: '按昵称检索...',
+            },
+            {
+              columnId: 'email',
+              placeholder: '按邮箱检索...',
+            },
+            {
+              columnId: 'phone',
+              placeholder: '按手机号检索...',
+            },
+          ]}
+          filters={[
+            {
+              columnId: 'sex',
+              title: '性别',
+              options: userSexOptions.map(({ label, value, icon }) => ({
+                label,
+                value,
+                icon,
+              })),
+            },
+            {
+              columnId: 'status',
+              title: '状态',
+              options: userStatuses.map((status) => ({ ...status })),
+            },
+          ]}
+        />
+      }
     >
-      <DataTableToolbar
-        table={table}
-        searches={[
-          {
-            columnId: 'username',
-            placeholder: '按用户名检索...',
-          },
-          {
-            columnId: 'nickname',
-            placeholder: '按昵称检索...',
-          },
-          {
-            columnId: 'email',
-            placeholder: '按邮箱检索...',
-          },
-          {
-            columnId: 'phone',
-            placeholder: '按手机号检索...',
-          },
-        ]}
-        filters={[
-          {
-            columnId: 'sex',
-            title: '性别',
-            options: userSexOptions.map(({ label, value, icon }) => ({
-              label,
-              value,
-              icon,
-            })),
-          },
-          {
-            columnId: 'status',
-            title: '状态',
-            options: userStatuses.map((status) => ({ ...status })),
-          },
-        ]}
-      />
-      <div className='overflow-hidden rounded-md border'>
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className='group/row'>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    colSpan={header.colSpan}
+      <Table>
+        <TableHeader>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id} className='group/row'>
+              {headerGroup.headers.map((header) => (
+                <TableHead
+                  key={header.id}
+                  colSpan={header.colSpan}
+                  className={cn(
+                    'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
+                    header.column.columnDef.meta?.className,
+                    header.column.columnDef.meta?.thClassName
+                  )}
+                >
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                </TableHead>
+              ))}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {isLoading ? (
+            <TableRow>
+              <TableCell
+                colSpan={columns.length}
+                className='h-24 text-center text-muted-foreground'
+              >
+                用户数据加载中...
+              </TableCell>
+            </TableRow>
+          ) : table.getRowModel().rows?.length ? (
+            table.getRowModel().rows.map((row) => (
+              <TableRow
+                key={row.id}
+                data-state={row.getIsSelected() && 'selected'}
+                className='group/row'
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell
+                    key={cell.id}
                     className={cn(
                       'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
-                      header.column.columnDef.meta?.className,
-                      header.column.columnDef.meta?.thClassName
+                      cell.column.columnDef.meta?.className,
+                      cell.column.columnDef.meta?.tdClassName
                     )}
                   >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                  </TableHead>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
                 ))}
               </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className='h-24 text-center text-muted-foreground'
-                >
-                  用户数据加载中...
-                </TableCell>
-              </TableRow>
-            ) : table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  className='group/row'
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={cn(
-                        'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
-                        cell.column.columnDef.meta?.className,
-                        cell.column.columnDef.meta?.tdClassName
-                      )}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className='h-24 text-center'
-                >
-                  暂无结果。
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      <DataTablePagination table={table} className='mt-auto' />
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={columns.length} className='h-24 text-center'>
+                暂无结果。
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
       {canBulkDeleteUsers && (
         <DataTableBulkDelete
           table={table}
@@ -231,6 +221,6 @@ export function UsersTable({
           warning='此操作无法撤销。'
         />
       )}
-    </div>
+    </TableCard>
   )
 }
