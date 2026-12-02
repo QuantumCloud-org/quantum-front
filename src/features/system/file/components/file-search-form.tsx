@@ -17,12 +17,14 @@ export function FileSearchForm({ value, onChange, onSubmit, onReset }: Props) {
   return (
     <div className='flex flex-wrap items-end gap-2'>
       <Input
+        aria-label='文件名'
         placeholder='文件名'
         className='w-40'
         value={value.originalName}
         onChange={(e) => onChange({ ...value, originalName: e.target.value })}
       />
       <Input
+        aria-label='扩展名'
         placeholder='扩展名 (如 pdf)'
         className='w-36'
         value={value.extension}

@@ -20,6 +20,7 @@ type SelectDropdownProps = {
   className?: string
   isControlled?: boolean
   withFormControl?: boolean
+  'aria-label'?: string
 }
 
 export function SelectDropdown({
@@ -33,6 +34,7 @@ export function SelectDropdown({
   className = '',
   isControlled = false,
   withFormControl = true,
+  'aria-label': ariaLabel,
 }: SelectDropdownProps) {
   const normalizedValue = value === '' ? undefined : value
   const normalizedDefaultValue = defaultValue === '' ? undefined : defaultValue
@@ -41,7 +43,11 @@ export function SelectDropdown({
     ? { value: resolvedValue, onValueChange }
     : { defaultValue: resolvedValue, onValueChange }
   const trigger = (
-    <SelectTrigger disabled={disabled} className={cn(className)}>
+    <SelectTrigger
+      disabled={disabled}
+      className={cn(className)}
+      aria-label={ariaLabel}
+    >
       <SelectValue placeholder={placeholder ?? '请选择'} />
     </SelectTrigger>
   )

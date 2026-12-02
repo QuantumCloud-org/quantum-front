@@ -30,18 +30,21 @@ export function LoginLogSearchForm({
   return (
     <div className='flex flex-wrap items-end gap-2'>
       <Input
+        aria-label='账号'
         placeholder='账号'
         className='w-40'
         value={value.username}
         onChange={(e) => onChange({ ...value, username: e.target.value })}
       />
       <Input
+        aria-label='IP'
         placeholder='IP'
         className='w-40'
         value={value.ipaddr}
         onChange={(e) => onChange({ ...value, ipaddr: e.target.value })}
       />
       <select
+        aria-label='状态'
         className='h-9 rounded-md border bg-background px-3 text-sm'
         value={value.status}
         onChange={(e) => onChange({ ...value, status: e.target.value })}

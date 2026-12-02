@@ -107,6 +107,7 @@ function DictTypeFilters({ types, onScopeChange }: DictTypePanelProps) {
   return (
     <div className='grid grid-cols-[minmax(0,1fr)_112px] gap-2'>
       <Input
+        aria-label='分组名称'
         value={types.typeKeyword}
         onChange={(event) => {
           types.setTypeKeyword(event.target.value)
@@ -115,6 +116,7 @@ function DictTypeFilters({ types, onScopeChange }: DictTypePanelProps) {
         placeholder='搜索分组名称'
       />
       <SelectDropdown
+        aria-label='分组状态'
         isControlled
         withFormControl={false}
         value={types.typeStatus}

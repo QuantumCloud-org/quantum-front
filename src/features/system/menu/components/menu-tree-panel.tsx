@@ -72,11 +72,13 @@ export function MenuTreePanel({
       toolbar={
         <div className='grid min-h-10 grid-cols-[minmax(0,1fr)_100px] items-center gap-3'>
           <Input
+            aria-label='菜单名称'
             value={keyword}
             onChange={(event) => onKeywordChange(event.target.value)}
             placeholder='搜索菜单名称'
           />
           <SelectDropdown
+            aria-label='菜单类型'
             isControlled
             value={typeFilter}
             onValueChange={(value) =>
@@ -130,7 +132,8 @@ export function MenuTreePanel({
                   type='button'
                   size='icon'
                   variant='ghost'
-                  className='size-6 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-destructive'
+                  className='size-6 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-destructive focus-visible:opacity-100'
+                  aria-label={`删除菜单 ${node.menuName}`}
                   onClick={(event) => {
                     event.stopPropagation()
                     onDeleteMenu(item.id)

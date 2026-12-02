@@ -26,6 +26,7 @@ function DictDataFilters({ selectedType, data }: DictDataPanelProps) {
   return (
     <div className='grid gap-2 md:grid-cols-[280px_140px] md:justify-start'>
       <Input
+        aria-label='字典名称'
         value={data.dataKeyword}
         onChange={(event) => {
           data.setDataKeyword(event.target.value)
@@ -35,6 +36,7 @@ function DictDataFilters({ selectedType, data }: DictDataPanelProps) {
         disabled={!selectedType}
       />
       <SelectDropdown
+        aria-label='字典状态'
         isControlled
         withFormControl={false}
         value={data.dataStatus}

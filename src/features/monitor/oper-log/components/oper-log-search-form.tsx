@@ -32,18 +32,21 @@ export function OperLogSearchForm({
   return (
     <div className='flex flex-wrap items-end gap-2'>
       <Input
+        aria-label='模块'
         placeholder='模块'
         className='w-36'
         value={value.title}
         onChange={(e) => onChange({ ...value, title: e.target.value })}
       />
       <Input
+        aria-label='操作人'
         placeholder='操作人'
         className='w-36'
         value={value.operName}
         onChange={(e) => onChange({ ...value, operName: e.target.value })}
       />
       <select
+        aria-label='业务类型'
         className='h-9 rounded-md border bg-background px-3 text-sm'
         value={value.businessType}
         onChange={(e) => onChange({ ...value, businessType: e.target.value })}
@@ -56,6 +59,7 @@ export function OperLogSearchForm({
         ))}
       </select>
       <select
+        aria-label='状态'
         className='h-9 rounded-md border bg-background px-3 text-sm'
         value={value.status}
         onChange={(e) => onChange({ ...value, status: e.target.value })}

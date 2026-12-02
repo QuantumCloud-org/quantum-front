@@ -24,11 +24,13 @@ function DeptTreeFilters({ tree }: { tree: DeptTreeState }) {
   return (
     <div className='grid min-h-10 grid-cols-[minmax(0,1fr)_100px] items-center gap-3'>
       <Input
+        aria-label='部门名称'
         value={tree.treeKeyword}
         onChange={(event) => tree.setTreeKeyword(event.target.value)}
         placeholder='搜索部门名称'
       />
       <SelectDropdown
+        aria-label='部门状态'
         isControlled
         defaultValue={tree.statusFilter}
         onValueChange={(value) =>
@@ -68,6 +70,7 @@ function DeptTreeTrailing({
       size='icon'
       variant='ghost'
       className='size-6 text-muted-foreground hover:text-destructive'
+      aria-label={`删除部门 ${node?.deptName ?? ''}`}
       onClick={(event) => {
         event.stopPropagation()
         onDelete()
