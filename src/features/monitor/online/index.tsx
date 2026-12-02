@@ -13,13 +13,13 @@ import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SelectionBulkActions } from '@/components/data-table'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
 import { Panel } from '@/components/panel'
 import { Search } from '@/components/search'
+import { StatCard } from '@/components/stat-card'
 import { useOnlineAccess } from './access'
 import { fetchOnlineUsers, forceLogoutByTokenId } from './api'
 import { OnlineFilters } from './components/online-filters'
@@ -33,33 +33,6 @@ import {
   type OnlineUser,
   type OnlineUserFilters,
 } from './model'
-
-function OverviewCard({
-  title,
-  value,
-  description,
-  icon: Icon,
-}: {
-  title: string
-  value: string | number
-  description?: string
-  icon: typeof Users
-}) {
-  return (
-    <Card>
-      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-        <CardTitle className='text-sm font-medium'>{title}</CardTitle>
-        <Icon className='size-4 text-muted-foreground' />
-      </CardHeader>
-      <CardContent className='space-y-1'>
-        <div className='text-2xl font-semibold tracking-tight'>{value}</div>
-        {description ? (
-          <p className='text-xs text-muted-foreground'>{description}</p>
-        ) : null}
-      </CardContent>
-    </Card>
-  )
-}
 
 export function OnlineUserPage() {
   const queryClient = useQueryClient()
@@ -198,13 +171,13 @@ export function OnlineUserPage() {
         ) : null}
 
         <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-4'>
-          <OverviewCard title='在线会话' value={overview.total} icon={Users} />
-          <OverviewCard
+          <StatCard title='在线会话' value={overview.total} icon={Users} />
+          <StatCard
             title='覆盖部门'
             value={overview.departmentCount}
             icon={Building2}
           />
-          <OverviewCard
+          <StatCard
             title='主力浏览器'
             value={overview.topBrowser?.label ?? '-'}
             description={
@@ -214,7 +187,7 @@ export function OnlineUserPage() {
             }
             icon={Monitor}
           />
-          <OverviewCard
+          <StatCard
             title='主力系统'
             value={overview.topOs?.label ?? '-'}
             description={

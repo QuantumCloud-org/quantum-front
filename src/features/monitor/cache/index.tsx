@@ -7,37 +7,15 @@ import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
+import { StatCard } from '@/components/stat-card'
 import { fetchCacheDetail, fetchCacheStats } from './api'
 import { CacheDetailPanel } from './components/cache-detail-panel'
 import { CacheHitChart } from './components/cache-hit-chart'
 import { CacheTable } from './components/cache-table'
 import { buildCacheOverview } from './model'
-
-function OverviewCard({
-  title,
-  value,
-  icon: Icon,
-}: {
-  title: string
-  value: string | number
-  icon: typeof Database
-}) {
-  return (
-    <Card>
-      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-        <CardTitle className='text-sm font-medium'>{title}</CardTitle>
-        <Icon className='size-4 text-muted-foreground' />
-      </CardHeader>
-      <CardContent>
-        <div className='text-2xl font-semibold tracking-tight'>{value}</div>
-      </CardContent>
-    </Card>
-  )
-}
 
 export function CacheMonitorPage() {
   const [activeCacheName, setActiveCacheName] = useState('')
@@ -115,22 +93,22 @@ export function CacheMonitorPage() {
         ) : null}
 
         <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-4'>
-          <OverviewCard
+          <StatCard
             title='缓存区域'
             value={overview.cacheCount}
             icon={Database}
           />
-          <OverviewCard
+          <StatCard
             title='缓存条目'
             value={overview.totalEntries}
             icon={ShieldCheck}
           />
-          <OverviewCard
+          <StatCard
             title='命中次数'
             value={overview.totalHits}
             icon={Database}
           />
-          <OverviewCard
+          <StatCard
             title='平均命中率'
             value={`${overview.averageHitRate}%`}
             icon={Server}

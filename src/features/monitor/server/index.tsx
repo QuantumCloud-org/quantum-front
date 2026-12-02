@@ -6,11 +6,11 @@ import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
+import { StatCard } from '@/components/stat-card'
 import { fetchServerInfo } from './api'
 import { UsageBar } from './components/server-fields'
 import {
@@ -19,36 +19,6 @@ import {
   ServerOverviewTab,
 } from './components/server-tabs'
 import { buildServerOverview } from './model'
-
-function OverviewCard({
-  title,
-  value,
-  description,
-  icon: Icon,
-  usage,
-}: {
-  title: string
-  value: string | number
-  description?: string
-  icon: typeof Server
-  usage?: number
-}) {
-  return (
-    <Card>
-      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-        <CardTitle className='text-sm font-medium'>{title}</CardTitle>
-        <Icon className='size-4 text-muted-foreground' />
-      </CardHeader>
-      <CardContent className='space-y-3'>
-        <div className='text-2xl font-semibold tracking-tight'>{value}</div>
-        {description ? (
-          <p className='text-xs text-muted-foreground'>{description}</p>
-        ) : null}
-        {typeof usage === 'number' ? <UsageBar usage={usage} /> : null}
-      </CardContent>
-    </Card>
-  )
-}
 
 export function ServerMonitorPage() {
   const serverQuery = useQuery(
@@ -101,13 +71,14 @@ export function ServerMonitorPage() {
         ) : null}
 
         <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-4'>
-          <OverviewCard
+          <StatCard
             title='CPU 使用率'
             value={overview ? `${overview.cpuUsage}%` : '-'}
             icon={Activity}
-            usage={overview?.cpuUsage}
-          />
-          <OverviewCard
+          >
+            {overview ? <UsageBar usage={overview.cpuUsage} /> : null}
+          </StatCard>
+          <StatCard
             title='系统内存'
             value={overview ? `${overview.memoryUsage}%` : '-'}
             description={
@@ -116,9 +87,10 @@ export function ServerMonitorPage() {
                 : '等待数据'
             }
             icon={Database}
-            usage={overview?.memoryUsage}
-          />
-          <OverviewCard
+          >
+            {overview ? <UsageBar usage={overview.memoryUsage} /> : null}
+          </StatCard>
+          <StatCard
             title='JVM 内存'
             value={overview ? `${overview.jvmUsage}%` : '-'}
             description={
@@ -127,9 +99,10 @@ export function ServerMonitorPage() {
                 : '等待数据'
             }
             icon={Server}
-            usage={overview?.jvmUsage}
-          />
-          <OverviewCard
+          >
+            {overview ? <UsageBar usage={overview.jvmUsage} /> : null}
+          </StatCard>
+          <StatCard
             title='磁盘分区'
             value={overview?.diskCount ?? '-'}
             description={
