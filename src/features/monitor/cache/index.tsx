@@ -85,7 +85,7 @@ export function CacheMonitorPage() {
               size='sm'
               onClick={() => {
                 void cacheListQuery.refetch()
-                if (activeCacheName) {
+                if (currentCacheName) {
                   void cacheDetailQuery.refetch()
                 }
               }}
