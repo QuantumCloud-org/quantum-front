@@ -22,7 +22,14 @@ import { E2eError, type E2eSession, type E2eSessionKey } from './e2e-session'
 
 const KEY_EXPIRED = 40011
 const CRYPTO_ERROR_STATUS = 400
-const CRYPTO_ERROR_CODES = new Set<unknown>([40010, KEY_EXPIRED, 40012, 40013])
+// Plaintext crypto-layer replies are unauthenticated, so their own message is
+// never shown; the code alone picks the text.
+const CRYPTO_ERROR_MESSAGES = new Map<unknown, string>([
+  [40010, '加密校验失败'],
+  [KEY_EXPIRED, '加密会话已过期'],
+  [40012, '请求必须加密'],
+  [40013, '重复请求'],
+])
 const NO_BODY_STATUSES = new Set([204, 304])
 // Only parses relative URLs; never contacted.
 const PARSE_BASE = 'http://e2e.invalid'
@@ -186,11 +193,15 @@ async function send(
     const code = resultCode(error.response.data)
     if (
       error.response.status !== CRYPTO_ERROR_STATUS ||
-      !CRYPTO_ERROR_CODES.has(code)
+      !CRYPTO_ERROR_MESSAGES.has(code)
     ) {
       throw new E2eError('未经认证的响应', error.response.status)
     }
     error.response.config = config
+    error.response.data = JSON.stringify({
+      code,
+      message: CRYPTO_ERROR_MESSAGES.get(code),
+    })
     if (!retried && code === KEY_EXPIRED) {
       session.invalidate(current)
       return send(inner, session, config, target, true)
