@@ -53,115 +53,110 @@ export function FileTable({
   const someSelected = selectedIds.size > 0 && selectedIds.size < records.length
 
   return (
-    <div className='rounded-md border'>
-      <Table>
-        <TableHeader>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          {allowSelection ? (
+            <TableHead className='w-10'>
+              <Checkbox
+                checked={allSelected || (someSelected && 'indeterminate')}
+                onCheckedChange={(value) => onToggleSelectAll(Boolean(value))}
+                aria-label='全选当前页文件'
+                className='translate-y-[2px]'
+              />
+            </TableHead>
+          ) : null}
+          <TableHead>文件名</TableHead>
+          <TableHead className='w-24'>类型</TableHead>
+          <TableHead className='w-28'>大小</TableHead>
+          <TableHead className='w-32'>关联业务</TableHead>
+          <TableHead className='w-44'>上传时间</TableHead>
+          <TableHead className='w-40 text-right'>操作</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {isLoading ? (
           <TableRow>
-            {allowSelection ? (
-              <TableHead className='w-10'>
-                <Checkbox
-                  checked={allSelected || (someSelected && 'indeterminate')}
-                  onCheckedChange={(value) => onToggleSelectAll(Boolean(value))}
-                  aria-label='全选当前页文件'
-                  className='translate-y-[2px]'
-                />
-              </TableHead>
-            ) : null}
-            <TableHead>文件名</TableHead>
-            <TableHead className='w-24'>类型</TableHead>
-            <TableHead className='w-28'>大小</TableHead>
-            <TableHead className='w-32'>关联业务</TableHead>
-            <TableHead className='w-44'>上传时间</TableHead>
-            <TableHead className='w-40 text-right'>操作</TableHead>
+            <TableCell
+              colSpan={allowSelection ? 7 : 6}
+              className='text-center text-sm'
+            >
+              加载中...
+            </TableCell>
           </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading ? (
-            <TableRow>
-              <TableCell
-                colSpan={allowSelection ? 7 : 6}
-                className='text-center text-sm'
-              >
-                加载中...
-              </TableCell>
-            </TableRow>
-          ) : records.length === 0 ? (
-            <TableRow>
-              <TableCell
-                colSpan={allowSelection ? 7 : 6}
-                className='text-center text-sm text-muted-foreground'
-              >
-                暂无数据
-              </TableCell>
-            </TableRow>
-          ) : (
-            records.map((file) => (
-              <TableRow key={file.id}>
-                {allowSelection ? (
-                  <TableCell>
-                    <Checkbox
-                      checked={selectedIds.has(file.id)}
-                      onCheckedChange={() => onToggleSelect(file.id)}
-                      aria-label='选择当前文件'
-                      className='translate-y-[2px]'
-                    />
-                  </TableCell>
-                ) : null}
+        ) : records.length === 0 ? (
+          <TableRow>
+            <TableCell
+              colSpan={allowSelection ? 7 : 6}
+              className='text-center text-sm text-muted-foreground'
+            >
+              暂无数据
+            </TableCell>
+          </TableRow>
+        ) : (
+          records.map((file) => (
+            <TableRow key={file.id}>
+              {allowSelection ? (
                 <TableCell>
-                  <div className='flex items-center gap-2'>
-                    <FileIcon className='size-4 text-muted-foreground' />
-                    <span
-                      className='max-w-80 truncate'
-                      title={file.originalName}
+                  <Checkbox
+                    checked={selectedIds.has(file.id)}
+                    onCheckedChange={() => onToggleSelect(file.id)}
+                    aria-label='选择当前文件'
+                    className='translate-y-[2px]'
+                  />
+                </TableCell>
+              ) : null}
+              <TableCell>
+                <div className='flex items-center gap-2'>
+                  <FileIcon className='size-4 text-muted-foreground' />
+                  <span className='max-w-80 truncate' title={file.originalName}>
+                    {file.originalName}
+                  </span>
+                </div>
+              </TableCell>
+              <TableCell>
+                <Badge variant='outline' className='uppercase'>
+                  {file.extension || '-'}
+                </Badge>
+              </TableCell>
+              <TableCell>{formatFileSize(file.size)}</TableCell>
+              <TableCell>{formatBizLink(file)}</TableCell>
+              <TableCell>{formatDateTime(file.uploadTime)}</TableCell>
+              <TableCell className='text-right'>
+                <div className='flex justify-end gap-1'>
+                  {canPreview(file.extension) ? (
+                    <Button
+                      size='sm'
+                      variant='ghost'
+                      onClick={() => onPreview(file)}
                     >
-                      {file.originalName}
-                    </span>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <Badge variant='outline' className='uppercase'>
-                    {file.extension || '-'}
-                  </Badge>
-                </TableCell>
-                <TableCell>{formatFileSize(file.size)}</TableCell>
-                <TableCell>{formatBizLink(file)}</TableCell>
-                <TableCell>{formatDateTime(file.uploadTime)}</TableCell>
-                <TableCell className='text-right'>
-                  <div className='flex justify-end gap-1'>
-                    {canPreview(file.extension) ? (
-                      <Button
-                        size='sm'
-                        variant='ghost'
-                        onClick={() => onPreview(file)}
-                      >
-                        <Eye className='size-4' />
-                      </Button>
-                    ) : null}
-                    {canDownload ? (
-                      <Button
-                        size='sm'
-                        variant='ghost'
-                        onClick={() => onDownload(file)}
-                      >
-                        <DownloadIcon className='size-4' />
-                      </Button>
-                    ) : null}
-                    {canDelete ? (
-                      <Button
-                        size='sm'
-                        variant='ghost'
-                        onClick={() => onDelete(file)}
-                      >
-                        <Trash2 className='size-4 text-destructive' />
-                      </Button>
-                    ) : null}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-    </div>
+                      <Eye className='size-4' />
+                    </Button>
+                  ) : null}
+                  {canDownload ? (
+                    <Button
+                      size='sm'
+                      variant='ghost'
+                      onClick={() => onDownload(file)}
+                    >
+                      <DownloadIcon className='size-4' />
+                    </Button>
+                  ) : null}
+                  {canDelete ? (
+                    <Button
+                      size='sm'
+                      variant='ghost'
+                      onClick={() => onDelete(file)}
+                    >
+                      <Trash2 className='size-4 text-destructive' />
+                    </Button>
+                  ) : null}
+                </div>
+              </TableCell>
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
   )
 }
