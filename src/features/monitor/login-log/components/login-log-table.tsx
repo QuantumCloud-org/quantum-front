@@ -15,6 +15,7 @@ type Props = {
   selectedIds: Set<string>
   isLoading: boolean
   allowSelection: boolean
+  selectionDisabled: boolean
   onToggleSelectAll: (checked: boolean) => void
   onToggleSelect: (id: string) => void
 }
@@ -24,6 +25,7 @@ export function LoginLogTable({
   selectedIds,
   isLoading,
   allowSelection,
+  selectionDisabled,
   onToggleSelectAll,
   onToggleSelect,
 }: Props) {
@@ -37,6 +39,7 @@ export function LoginLogTable({
           {allowSelection ? (
             <TableHead className='w-10'>
               <Checkbox
+                disabled={selectionDisabled}
                 checked={allSelected || (someSelected && 'indeterminate')}
                 onCheckedChange={(value) => onToggleSelectAll(Boolean(value))}
                 aria-label='全选当前页登录日志'
@@ -79,6 +82,7 @@ export function LoginLogTable({
               {allowSelection ? (
                 <TableCell>
                   <Checkbox
+                    disabled={selectionDisabled}
                     checked={selectedIds.has(log.infoId)}
                     onCheckedChange={() => onToggleSelect(log.infoId)}
                     aria-label='选择当前登录日志'

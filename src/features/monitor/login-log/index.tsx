@@ -227,7 +227,8 @@ export function LoginLogPage({ search, navigate }: Props) {
             records={page.records}
             selectedIds={selectedIds}
             isLoading={logsQuery.isLoading}
-            allowSelection={canRemoveLogs && !logsQuery.isPlaceholderData}
+            allowSelection={canRemoveLogs}
+            selectionDisabled={logsQuery.isPlaceholderData}
             onToggleSelectAll={toggleSelectAll}
             onToggleSelect={toggleSelect}
           />

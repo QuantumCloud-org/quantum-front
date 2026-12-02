@@ -212,7 +212,8 @@ export function FileManagementPage({ search, navigate }: Props) {
             records={page.records}
             selectedIds={selectedIds}
             isLoading={filesQuery.isLoading}
-            allowSelection={canDeleteFiles && !filesQuery.isPlaceholderData}
+            allowSelection={canDeleteFiles}
+            selectionDisabled={filesQuery.isPlaceholderData}
             canDelete={canDeleteFiles}
             canDownload={canDownloadFiles}
             onToggleSelectAll={toggleSelectAll}

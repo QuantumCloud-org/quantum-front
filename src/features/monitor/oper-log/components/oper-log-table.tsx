@@ -18,6 +18,7 @@ type Props = {
   selectedIds: Set<string>
   isLoading: boolean
   allowSelection: boolean
+  selectionDisabled: boolean
   canShowDetail: boolean
   onToggleSelectAll: (checked: boolean) => void
   onToggleSelect: (id: string) => void
@@ -29,6 +30,7 @@ export function OperLogTable({
   selectedIds,
   isLoading,
   allowSelection,
+  selectionDisabled,
   canShowDetail,
   onToggleSelectAll,
   onToggleSelect,
@@ -44,6 +46,7 @@ export function OperLogTable({
           {allowSelection ? (
             <TableHead className='w-10'>
               <Checkbox
+                disabled={selectionDisabled}
                 checked={allSelected || (someSelected && 'indeterminate')}
                 onCheckedChange={(value) => onToggleSelectAll(Boolean(value))}
                 aria-label='全选当前页操作日志'
@@ -90,6 +93,7 @@ export function OperLogTable({
                 {allowSelection ? (
                   <TableCell>
                     <Checkbox
+                      disabled={selectionDisabled}
                       checked={selectedIds.has(log.operId)}
                       onCheckedChange={() => onToggleSelect(log.operId)}
                       aria-label='选择当前操作日志'

@@ -27,6 +27,7 @@ type Props = {
   selectedIds: Set<string>
   isLoading: boolean
   allowSelection: boolean
+  selectionDisabled: boolean
   canDelete: boolean
   canDownload: boolean
   onToggleSelectAll: (checked: boolean) => void
@@ -41,6 +42,7 @@ export function FileTable({
   selectedIds,
   isLoading,
   allowSelection,
+  selectionDisabled,
   canDelete,
   canDownload,
   onToggleSelectAll,
@@ -59,6 +61,7 @@ export function FileTable({
           {allowSelection ? (
             <TableHead className='w-10'>
               <Checkbox
+                disabled={selectionDisabled}
                 checked={allSelected || (someSelected && 'indeterminate')}
                 onCheckedChange={(value) => onToggleSelectAll(Boolean(value))}
                 aria-label='全选当前页文件'
@@ -99,6 +102,7 @@ export function FileTable({
               {allowSelection ? (
                 <TableCell>
                   <Checkbox
+                    disabled={selectionDisabled}
                     checked={selectedIds.has(file.id)}
                     onCheckedChange={() => onToggleSelect(file.id)}
                     aria-label='选择当前文件'
