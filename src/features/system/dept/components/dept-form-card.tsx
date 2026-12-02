@@ -167,13 +167,19 @@ export function DeptFormCard({ tree, editor }: DeptFormCardProps) {
       }
       actions={
         <>
-          <Button type='button' variant='outline' onClick={editor.startCreate}>
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            onClick={editor.startCreate}
+          >
             <FolderPlus />
             创建部门
           </Button>
           <Button
             type='button'
             variant='destructive'
+            size='sm'
             onClick={() => editor.setDeleteOpen(true)}
             disabled={tree.resolvedSelectedDeptId === null || isCreating}
           >

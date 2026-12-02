@@ -65,13 +65,19 @@ export function MenuFormCard({ tree, editor }: MenuFormCardProps) {
       }
       actions={
         <>
-          <Button type='button' variant='outline' onClick={editor.startCreate}>
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            onClick={editor.startCreate}
+          >
             <FolderPlus />
             创建菜单
           </Button>
           <Button
             type='button'
             variant='destructive'
+            size='sm'
             onClick={() => editor.setDeleteOpen(true)}
             disabled={tree.resolvedSelectedMenuId === null || isCreating}
           >

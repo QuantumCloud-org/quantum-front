@@ -58,6 +58,7 @@ export function DictDataPanel(props: DictDataPanelProps) {
     actions: access.canAdd ? (
       <Button
         type='button'
+        size='sm'
         onClick={data.openCreateDataDialog}
         disabled={!selectedType}
       >
