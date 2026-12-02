@@ -1,10 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { AnalyticsChart } from './analytics-chart'
 
 export function Analytics() {
@@ -13,7 +7,6 @@ export function Analytics() {
       <Card>
         <CardHeader>
           <CardTitle>流量概览</CardTitle>
-          <CardDescription>本周点击量与独立访客趋势</CardDescription>
         </CardHeader>
         <CardContent className='px-6'>
           <AnalyticsChart />
@@ -112,7 +105,6 @@ export function Analytics() {
         <Card className='col-span-1 lg:col-span-4'>
           <CardHeader>
             <CardTitle>来源渠道</CardTitle>
-            <CardDescription>带来流量的主要来源</CardDescription>
           </CardHeader>
           <CardContent>
             <SimpleBarList
@@ -130,7 +122,6 @@ export function Analytics() {
         <Card className='col-span-1 lg:col-span-3'>
           <CardHeader>
             <CardTitle>访问设备</CardTitle>
-            <CardDescription>用户通过哪些设备访问系统</CardDescription>
           </CardHeader>
           <CardContent>
             <SimpleBarList

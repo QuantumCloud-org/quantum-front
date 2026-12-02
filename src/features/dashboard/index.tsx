@@ -2,17 +2,12 @@ import { lazy, Suspense } from 'react'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DemoBadge } from '@/components/demo-badge'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
 import { RecentSales } from './components/recent-sales'
 
@@ -42,15 +37,15 @@ export function Dashboard() {
 
       {/* ===== Main ===== */}
       <Main>
-        <div className='mb-2 flex items-center justify-between space-y-2'>
-          <h1 className='flex items-center gap-2 text-2xl font-bold tracking-tight'>
-            仪表盘
-            <DemoBadge />
-          </h1>
-          <div className='flex items-center space-x-2'>
-            <Button>导出</Button>
-          </div>
-        </div>
+        <PageHeader
+          title={
+            <>
+              仪表盘
+              <DemoBadge />
+            </>
+          }
+          actions={<Button>导出</Button>}
+        />
         <Tabs
           orientation='vertical'
           defaultValue='overview'
@@ -184,7 +179,6 @@ export function Dashboard() {
               <Card className='col-span-1 lg:col-span-3'>
                 <CardHeader>
                   <CardTitle>最近成交</CardTitle>
-                  <CardDescription>本月共完成 265 笔成交。</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <RecentSales />

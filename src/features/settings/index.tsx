@@ -1,18 +1,16 @@
 import { Outlet, useLocation } from '@tanstack/react-router'
 import { Header } from '@/app/layout/header'
 import { ProfileDropdown } from '@/app/layout/profile-dropdown'
-import { Separator } from '@/components/ui/separator'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { Search } from '@/components/search'
 
 const settingsPageMeta = {
   profile: {
     title: '个人资料',
-    description: '',
   },
   password: {
     title: '修改密码',
-    description: '',
   },
 } as const
 
@@ -33,17 +31,7 @@ export function Settings() {
       </Header>
 
       <Main>
-        <div className='space-y-0.5'>
-          <h1 className='text-2xl font-bold tracking-tight md:text-3xl'>
-            {pageMeta.title}
-          </h1>
-          {pageMeta.description ? (
-            <p className='max-w-3xl text-muted-foreground'>
-              {pageMeta.description}
-            </p>
-          ) : null}
-        </div>
-        <Separator className='my-4 lg:my-6' />
+        <PageHeader title={pageMeta.title} />
         <div className='pe-2 pb-10'>
           <Outlet />
         </div>
