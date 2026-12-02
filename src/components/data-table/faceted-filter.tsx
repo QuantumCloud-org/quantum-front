@@ -1,4 +1,4 @@
-import * as React from 'react'
+import type * as React from 'react'
 import { CheckIcon, PlusCircledIcon } from '@radix-ui/react-icons'
 import { type RowData, type Column } from '@tanstack/react-table'
 import { cn } from '@/lib/utils'
