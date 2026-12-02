@@ -18,7 +18,6 @@ bun run dev
 | `bun run dev`          | 启动开发服务器（热更新） |
 | `bun run build`        | 类型检查并生成生产构建   |
 | `bun run preview`      | 本地预览生产构建         |
-| `bun test`             | 运行测试                 |
 | `bun run lint`         | ESLint（含分层边界规则） |
 | `bun run format:check` | Prettier 检查            |
 | `bun run knip`         | 检查未使用的文件与导出   |
