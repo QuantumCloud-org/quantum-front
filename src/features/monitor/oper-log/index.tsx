@@ -12,6 +12,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
+import { usePageSelection } from '@/hooks/use-page-selection'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { TableCard } from '@/components/data-table'
@@ -49,7 +50,6 @@ export function OperLogPage({ search, navigate }: Props) {
   const { canQueryDetail, canRemoveLogs } = useOperLogAccess()
   const canCleanLogs = useAuthStore((state) => logCleanAccess(state.user))
 
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [detailLog, setDetailLog] = useState<OperLog | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
@@ -83,6 +83,7 @@ export function OperLogPage({ search, navigate }: Props) {
     beginTime: parsed.beginTime,
     endTime: parsed.endTime,
   }
+  const [selectedIds, setSelectedIds] = usePageSelection(JSON.stringify(query))
 
   const logsQuery = useQuery(
     queryOptions({

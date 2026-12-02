@@ -12,6 +12,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
+import { usePageSelection } from '@/hooks/use-page-selection'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { TableCard } from '@/components/data-table'
@@ -42,7 +43,6 @@ export function LoginLogPage({ search, navigate }: Props) {
   const { canRemoveLogs } = useLoginLogAccess()
   const canCleanLogs = useAuthStore((state) => logCleanAccess(state.user))
 
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
   const [cleanOpen, setCleanOpen] = useState(false)
 
@@ -82,6 +82,7 @@ export function LoginLogPage({ search, navigate }: Props) {
     beginTime: parsed.beginTime,
     endTime: parsed.endTime,
   }
+  const [selectedIds, setSelectedIds] = usePageSelection(JSON.stringify(query))
 
   const logsQuery = useQuery(
     queryOptions({

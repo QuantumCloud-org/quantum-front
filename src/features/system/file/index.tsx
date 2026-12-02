@@ -11,6 +11,7 @@ import { ProfileDropdown } from '@/app/layout/profile-dropdown'
 import { toast } from 'sonner'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { queryKeys } from '@/lib/query-keys'
+import { usePageSelection } from '@/hooks/use-page-selection'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { TableCard } from '@/components/data-table'
@@ -46,7 +47,6 @@ export function FileManagementPage({ search, navigate }: Props) {
   const [uploadOpen, setUploadOpen] = useState(false)
   const [previewFile, setPreviewFile] = useState<SysFile | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [deleteTarget, setDeleteTarget] = useState<SysFile | null>(null)
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
 
@@ -71,6 +71,7 @@ export function FileManagementPage({ search, navigate }: Props) {
     originalName: parsed.originalName,
     extension: parsed.extension,
   }
+  const [selectedIds, setSelectedIds] = usePageSelection(JSON.stringify(query))
 
   const filesQuery = useQuery(
     queryOptions({
