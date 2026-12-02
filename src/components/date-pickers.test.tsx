@@ -16,6 +16,18 @@ describe('Calendar', () => {
     expect(markup).not.toMatch(/December|>Mo<|>Su<|Next Month|Previous Month/)
   })
 
+  test('labels the month dropdown in Chinese', () => {
+    const dropdown = renderToStaticMarkup(
+      <Calendar
+        mode='single'
+        captionLayout='dropdown'
+        defaultMonth={new Date(2026, 11, 1)}
+      />
+    )
+    expect(dropdown).toContain('十二月')
+    expect(dropdown).not.toMatch(/>Dec|December/)
+  })
+
   test('starts the week on Monday', () => {
     const headers = [...markup.matchAll(/<th[^>]*aria-label="([^"]+)"/g)].map(
       ([, label]) => label
