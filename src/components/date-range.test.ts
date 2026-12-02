@@ -89,6 +89,15 @@ describe('serialization', () => {
     ).toBe('2026-02-03 ~ 2026-02-14')
   })
 
+  test('labels a half-open range from legacy URLs', () => {
+    expect(
+      formatDateRangeLabel({ from: undefined, to: new Date(2026, 1, 14) })
+    ).toBe('~ 2026-02-14')
+    expect(formatDateRangeLabel({ from: new Date(2026, 1, 3) })).toBe(
+      '2026-02-03 ~'
+    )
+  })
+
   test('reads URL params back into a day range', () => {
     expect(
       parseDateRangeParams('2026-02-03T00:00:00', '2026-02-14T23:59:59')

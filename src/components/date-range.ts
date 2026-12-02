@@ -66,10 +66,18 @@ export function toDateRangeParams(range: DayRange | undefined): {
   }
 }
 
-/** Trigger label, e.g. `2026-02-03 ~ 2026-02-14`. */
+/**
+ * Trigger label, e.g. `2026-02-03 ~ 2026-02-14`. A half-open range (legacy
+ * URLs carrying only one bound) renders as `YYYY-MM-DD ~` or `~ YYYY-MM-DD`
+ * so an active filter is never invisible.
+ */
 export function formatDateRangeLabel(range: DayRange) {
-  if (!range.from) return ''
-  return `${formatDay(range.from)} ~ ${formatDay(range.to ?? range.from)}`
+  const from = range.from ? formatDay(range.from) : ''
+  const to = range.to ? formatDay(range.to) : ''
+  if (from && to) return `${from} ~ ${to}`
+  if (from) return `${from} ~`
+  if (to) return `~ ${to}`
+  return ''
 }
 
 const dayPrefix = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/

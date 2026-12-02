@@ -49,6 +49,17 @@ describe('DateRangePicker', () => {
     expect(markup).toContain('aria-label="清除"')
   })
 
+  test('keeps an end-only legacy condition visible and clearable', () => {
+    const markup = renderToStaticMarkup(
+      <DateRangePicker
+        value={{ from: undefined, to: new Date(2026, 1, 14) }}
+        onChange={noop}
+      />
+    )
+    expect(markup).toContain('~ 2026-02-14')
+    expect(markup).toContain('aria-label="清除"')
+  })
+
   test('shows a placeholder and no clear button when empty', () => {
     const markup = renderToStaticMarkup(
       <DateRangePicker value={undefined} onChange={noop} />
