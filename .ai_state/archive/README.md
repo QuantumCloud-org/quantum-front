@@ -19,3 +19,5 @@
 | sprints/2026-12-01-fe-10-password/ | archive/sprints/2026-12/2026-12-01-fe-10-password/ |
 | sprints/2026-12-02-fe-12-ui-polish/ | archive/sprints/2026-12/2026-12-02-fe-12-ui-polish/ |
 | sprints/2026-12-02-fe-13-page-layout/ | archive/sprints/2026-12/2026-12-02-fe-13-page-layout/ |
+| requirements/front-upgrade-audit-2026-11.md | docs/requirements/front-upgrade-audit-2026-11.md |
+| requirements/governance-2026-12.md | docs/requirements/governance-2026-12.md |

@@ -31,3 +31,5 @@ dist-ssr
 # Test artifacts
 **/__screenshots__/
 .vitest-attachments/
+.ai_state/.runtime/
+.ai_state/.snapshots/
