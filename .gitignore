@@ -25,11 +25,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Test coverage
-/coverage
-
-# Test artifacts
-**/__screenshots__/
-.vitest-attachments/
+# Athena runtime state
 .ai_state/.runtime/
 .ai_state/.snapshots/

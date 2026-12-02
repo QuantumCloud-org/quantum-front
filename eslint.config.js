@@ -82,14 +82,12 @@ const featureBoundaries = features.map((feature) => {
 })
 
 // Group root files (monitor/log-clean.ts) may only import their group root.
-// Group root tests are integration tests spanning the group's sub-features.
-const groupRootBoundaries = [...featureGroups].map((group) => ({
-  ...featureRestriction(
+const groupRootBoundaries = [...featureGroups].map((group) =>
+  featureRestriction(
     [`src/features/${group}/*.{ts,tsx}`],
     groupRootRegex(group) ?? '$'
-  ),
-  ignores: [`src/features/${group}/*.test.{ts,tsx}`],
-}))
+  )
+)
 
 const featureSet = new Set(features)
 
@@ -151,11 +149,7 @@ export default defineConfig(
       ecmaVersion: 'latest',
       globals: globals.browser,
       parserOptions: {
-        project: [
-          './tsconfig.app.json',
-          './tsconfig.node.json',
-          './tsconfig.test.json',
-        ],
+        project: ['./tsconfig.app.json', './tsconfig.node.json'],
         tsconfigRootDir: import.meta.dirname,
       },
     },
