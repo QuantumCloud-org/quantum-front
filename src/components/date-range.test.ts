@@ -53,19 +53,22 @@ describe('serialization', () => {
   })
 
   test('keeps whole-day bounds on a day whose midnight DST skips', () => {
-    // In this zone 2018-11-04 00:00 did not exist; the Date lands on 01:00.
-    const previous = process.env.TZ
-    process.env.TZ = 'America/Sao_Paulo'
-    try {
+    // In America/Sao_Paulo 2018-11-04 00:00 did not exist, so the Date lands
+    // on 01:00. A child process scopes the zone so no other test sees it.
+    const script = `
+      const { toDateRangeParams } = await import(${JSON.stringify(
+        new URL('./date-range.ts', import.meta.url).pathname
+      )})
       const day = new Date(2018, 10, 4)
-      expect(toDateRangeParams({ from: day, to: day })).toEqual({
-        beginTime: '2018-11-04T00:00:00',
-        endTime: '2018-11-04T23:59:59',
-      })
-    } finally {
-      if (previous === undefined) delete process.env.TZ
-      else process.env.TZ = previous
-    }
+      console.log(JSON.stringify(toDateRangeParams({ from: day, to: day })))
+    `
+    const result = Bun.spawnSync([process.execPath, '-e', script], {
+      env: { ...process.env, TZ: 'America/Sao_Paulo' },
+    })
+    expect(JSON.parse(result.stdout.toString())).toEqual({
+      beginTime: '2018-11-04T00:00:00',
+      endTime: '2018-11-04T23:59:59',
+    })
   })
 
   test('widens a picked range to whole days', () => {
