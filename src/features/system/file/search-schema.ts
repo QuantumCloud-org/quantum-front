@@ -5,7 +5,6 @@ export const fileManagementSearchSchema = z.object({
   pageSize: z.number().optional().catch(10),
   originalName: z.string().optional().catch(''),
   extension: z.string().optional().catch(''),
-  bizType: z.string().optional().catch(''),
 })
 
 export type FileManagementSearchState = z.infer<

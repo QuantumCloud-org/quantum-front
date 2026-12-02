@@ -11,8 +11,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import {
-  BIZ_TYPE_OPTIONS,
   canPreview,
+  formatBizLink,
   formatFileSize,
   type SysFile,
 } from '../model'
@@ -20,11 +20,6 @@ import {
 function formatDateTime(value: string | null) {
   if (!value) return '-'
   return value.replace('T', ' ').slice(0, 19)
-}
-
-function bizTypeLabel(value: string | null) {
-  if (!value) return '-'
-  return BIZ_TYPE_OPTIONS.find((opt) => opt.value === value)?.label ?? value
 }
 
 type Props = {
@@ -75,7 +70,7 @@ export function FileTable({
             <TableHead>文件名</TableHead>
             <TableHead className='w-24'>类型</TableHead>
             <TableHead className='w-28'>大小</TableHead>
-            <TableHead className='w-32'>业务类型</TableHead>
+            <TableHead className='w-32'>关联业务</TableHead>
             <TableHead className='w-44'>上传时间</TableHead>
             <TableHead className='w-40 text-right'>操作</TableHead>
           </TableRow>
@@ -129,7 +124,7 @@ export function FileTable({
                   </Badge>
                 </TableCell>
                 <TableCell>{formatFileSize(file.size)}</TableCell>
-                <TableCell>{bizTypeLabel(file.bizType)}</TableCell>
+                <TableCell>{formatBizLink(file)}</TableCell>
                 <TableCell>{formatDateTime(file.uploadTime)}</TableCell>
                 <TableCell className='text-right'>
                   <div className='flex justify-end gap-1'>

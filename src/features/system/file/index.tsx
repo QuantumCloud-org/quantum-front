@@ -61,21 +61,15 @@ export function FileManagementPage({ search, navigate }: Props) {
   const [localFilters, setLocalFilters] = useState<FileSearchState>({
     originalName: parsed.originalName ?? '',
     extension: parsed.extension ?? '',
-    bizType: parsed.bizType ?? '',
   })
 
-  const filterSource = JSON.stringify([
-    parsed.bizType,
-    parsed.extension,
-    parsed.originalName,
-  ])
+  const filterSource = JSON.stringify([parsed.extension, parsed.originalName])
   const [previousFilterSource, setPreviousFilterSource] = useState(filterSource)
   if (previousFilterSource !== filterSource) {
     setPreviousFilterSource(filterSource)
     setLocalFilters({
       originalName: parsed.originalName ?? '',
       extension: parsed.extension ?? '',
-      bizType: parsed.bizType ?? '',
     })
   }
 
@@ -84,7 +78,6 @@ export function FileManagementPage({ search, navigate }: Props) {
     pageSize: parsed.pageSize ?? 10,
     originalName: parsed.originalName,
     extension: parsed.extension,
-    bizType: parsed.bizType,
   }
 
   const filesQuery = useQuery(
@@ -139,17 +132,15 @@ export function FileManagementPage({ search, navigate }: Props) {
     updateSearch({
       originalName: localFilters.originalName || undefined,
       extension: localFilters.extension || undefined,
-      bizType: localFilters.bizType || undefined,
       page: 1,
     })
   }
 
   function resetFilters() {
-    setLocalFilters({ originalName: '', extension: '', bizType: '' })
+    setLocalFilters({ originalName: '', extension: '' })
     updateSearch({
       originalName: undefined,
       extension: undefined,
-      bizType: undefined,
       page: 1,
     })
   }

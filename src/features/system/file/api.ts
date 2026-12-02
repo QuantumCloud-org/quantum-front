@@ -19,7 +19,6 @@ export async function fetchFilePage(query: SysFileQuery): Promise<SysFilePage> {
         pageSize: query.pageSize,
         originalName: query.originalName?.trim() || undefined,
         extension: query.extension?.trim() || undefined,
-        bizType: query.bizType?.trim() || undefined,
         uploadBy: query.uploadBy?.trim() || undefined,
         beginTime: query.beginTime || undefined,
         endTime: query.endTime || undefined,

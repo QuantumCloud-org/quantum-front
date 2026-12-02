@@ -26,7 +26,6 @@ export type SysFileQuery = {
   pageSize: number
   originalName?: string
   extension?: string
-  bizType?: string
   uploadBy?: string
   beginTime?: string
   endTime?: string
@@ -49,6 +48,19 @@ export const BIZ_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: 'export', label: '导出' },
   { value: 'icon', label: '图标' },
 ]
+
+/**
+ * Labels the business object a file is linked to; files without a bizId were
+ * uploaded by hand from File Management.
+ */
+export function formatBizLink(file: Pick<SysFile, 'bizType' | 'bizId'>) {
+  if (!file.bizId) return '自主上传'
+  const label =
+    BIZ_TYPE_OPTIONS.find((opt) => opt.value === file.bizType)?.label ??
+    file.bizType ??
+    '其它'
+  return `${label} #${file.bizId}`
+}
 
 const previewMimeTypes = new Map([
   ['jpg', 'image/jpeg'],

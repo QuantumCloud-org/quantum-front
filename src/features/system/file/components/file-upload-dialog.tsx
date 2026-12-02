@@ -13,19 +13,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   checkFileExists,
   instantUpload,
   uploadFile,
   uploadPolicyQueryOptions,
 } from '../api'
-import {
-  BIZ_TYPE_OPTIONS,
-  getUploadAccept,
-  getUploadRejectionReason,
-} from '../model'
+import { getUploadAccept, getUploadRejectionReason } from '../model'
 import {
   startUpload,
   type UploadFlowApi,
@@ -43,21 +37,11 @@ type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onUploaded: () => void
-  defaultBizType?: string
-  defaultBizId?: string
 }
 
-export function FileUploadDialog({
-  open,
-  onOpenChange,
-  onUploaded,
-  defaultBizType = 'other',
-  defaultBizId,
-}: Props) {
+export function FileUploadDialog({ open, onOpenChange, onUploaded }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
-  const [bizType, setBizType] = useState<string>(defaultBizType)
-  const [bizId, setBizId] = useState<string>(defaultBizId ?? '')
   const [dragOver, setDragOver] = useState(false)
   const [rejection, setRejection] = useState<string | null>(null)
   const [progress, setProgress] = useState<UploadProgress>({
@@ -93,8 +77,6 @@ export function FileUploadDialog({
     setRejection(null)
     setProgress({ phase: 'hashing', percent: 0 })
     setUploading(false)
-    setBizType(defaultBizType)
-    setBizId(defaultBizId ?? '')
     if (inputRef.current) inputRef.current.value = ''
   }
 
@@ -122,8 +104,7 @@ export function FileUploadDialog({
       uploadFlowApi,
       {
         file,
-        bizType,
-        bizId: bizId.trim() || undefined,
+        bizType: 'other',
         onProgress: setProgress,
       },
       {
@@ -209,34 +190,6 @@ export function FileUploadDialog({
             className='hidden'
             onChange={(e) => handleSelect(e.target.files?.[0] ?? null)}
           />
-        </div>
-
-        <div className='grid grid-cols-2 gap-3'>
-          <div className='flex flex-col gap-1.5'>
-            <Label htmlFor='bizType'>业务类型</Label>
-            <select
-              id='bizType'
-              className='h-9 rounded-md border bg-background px-3 text-sm'
-              value={bizType}
-              onChange={(e) => setBizType(e.target.value)}
-            >
-              {BIZ_TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className='flex flex-col gap-1.5'>
-            <Label htmlFor='bizId'>业务 ID (可选)</Label>
-            <Input
-              id='bizId'
-              value={bizId}
-              onChange={(e) => setBizId(e.target.value)}
-              placeholder='关联业务对象 ID'
-            />
-          </div>
         </div>
 
         {uploading ? (
