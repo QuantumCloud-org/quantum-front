@@ -86,9 +86,10 @@ export default defineConfig(({ mode }) => {
               {
                 name: 'vendor-recharts',
                 // recharts plus its own chart deps (d3-*, victory-vendor,
-                // internmap). Leaving those to auto-chunking split d3-shape into
-                // the analytics chunk and formed an analytics <-> recharts cycle.
-                test: /node_modules[\\/](recharts|d3-[^\\/]+|victory-vendor|internmap)[\\/]/,
+                // internmap, es-toolkit). Leaving those to auto-chunking split
+                // d3-shape and es-toolkit's `once` into the analytics chunk and
+                // formed an analytics <-> recharts cycle.
+                test: /node_modules[\\/](recharts|d3-[^\\/]+|victory-vendor|internmap|es-toolkit)[\\/]/,
                 priority: 10,
                 // Pulling recharts' dependencies in recursively would also capture
                 // clsx, which `cn` shares with the first screen, and drag this
