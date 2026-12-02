@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { apiClient } from '@/lib/http'
+import { REQUEST_TIMEOUT } from './env'
 
 const root = join(import.meta.dir, '../..')
 
@@ -52,6 +54,12 @@ describe('env configuration', () => {
 
     expect(offenders).toEqual([])
   })
+})
+
+test('global request timeout defaults to 15000 ms', () => {
+  expect(process.env.VITE_REQUEST_TIMEOUT).toBeUndefined()
+  expect(REQUEST_TIMEOUT).toBe(15000)
+  expect(apiClient.defaults.timeout).toBe(REQUEST_TIMEOUT)
 })
 
 describe('project metadata', () => {

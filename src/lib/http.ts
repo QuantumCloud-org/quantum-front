@@ -5,7 +5,12 @@ import axios, {
   type AxiosAdapter,
   type AxiosResponse,
 } from 'axios'
-import { API_BASE_URL, E2E_SERVER_PUBKEY, IS_PROD } from '@/config/env'
+import {
+  API_BASE_URL,
+  E2E_SERVER_PUBKEY,
+  IS_PROD,
+  REQUEST_TIMEOUT,
+} from '@/config/env'
 import type { ApiResult } from '@/types/api'
 import type { RefreshPayload } from '@/types/auth'
 import { useAuthStore } from '@/stores/auth-store'
@@ -24,7 +29,6 @@ import { stripBearerPrefix } from './auth-token'
 import { createE2eSession } from './crypto/e2e-session'
 import { withE2e } from './crypto/e2e-transport'
 
-const REQUEST_TIMEOUT = 15000
 const AUTHORIZATION = 'Authorization'
 const DEVICE_ID = 'X-Device-Id'
 const CAPTCHA_PATH = '/auth/captcha'

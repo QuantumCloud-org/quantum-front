@@ -31,7 +31,7 @@ export async function importUsers(file: File, updateSupport: boolean) {
     const { data: result } = await apiClient.post<ApiResult<unknown>>(
       '/system/user/import',
       body,
-      { headers: { 'Content-Type': 'multipart/form-data' } }
+      { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 0 }
     )
     const rows = readImportRows(result)
     if (rows && (result.code === 200 || rows.some((row) => !row.success))) {
@@ -69,6 +69,7 @@ export async function exportUsers(search: Partial<UserManagementSearch>) {
     .post<Blob>('/system/user/export', undefined, {
       params,
       responseType: 'blob',
+      timeout: 0,
     })
     .catch((error: unknown) => {
       const blob = isApiError<Blob>(error) ? error.response?.data : undefined

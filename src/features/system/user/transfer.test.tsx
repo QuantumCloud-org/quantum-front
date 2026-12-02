@@ -92,6 +92,19 @@ describe('用户导入和导出', () => {
     ).resolves.toBe(blob)
   })
 
+  test('导入和导出不受全局请求超时限制', async () => {
+    const timeouts: (number | undefined)[] = []
+    apiClient.defaults.adapter = (config) => {
+      timeouts.push(config.timeout)
+      return config.url === '/system/user/import'
+        ? reply(config, 200, { code: 200, data: [success] })
+        : reply(config, 200, new Blob(['x']))
+    }
+    await importUsers(file, false)
+    await exportUsers({})
+    expect(timeouts).toEqual([0, 0])
+  })
+
   test('导出按钮不显示行数上限', () => {
     // SSR reads the auth store's initial (signed-out) snapshot, so the
     // permission-gated button cannot be rendered here; check the source.

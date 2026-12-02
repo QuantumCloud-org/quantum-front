@@ -19,6 +19,10 @@ export const IS_PROD = import.meta.env.PROD
 export const APP_TITLE =
   import.meta.env.VITE_APP_TITLE?.trim() || '人才管理系统'
 
+/** Global axios timeout in ms; uploads, imports and exports opt out with 0. */
+export const REQUEST_TIMEOUT =
+  Number(import.meta.env.VITE_REQUEST_TIMEOUT?.trim()) || 15000
+
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || '/api'
 
 /**

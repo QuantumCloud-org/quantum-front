@@ -69,6 +69,7 @@ export async function uploadFile(params: UploadFileParams): Promise<SysFile> {
   const data = await unwrap(
     apiClient.post<ApiResult<unknown>>('/system/file/upload', form, {
       headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 0,
       signal: params.signal,
       onUploadProgress: (event) => {
         if (!params.onProgress || !event.total) return
