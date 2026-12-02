@@ -21,6 +21,8 @@ import {
 import { E2eError, type E2eSession, type E2eSessionKey } from './e2e-session'
 
 const KEY_EXPIRED = 40011
+const CRYPTO_ERROR_STATUS = 400
+const CRYPTO_ERROR_CODES = new Set<unknown>([40010, KEY_EXPIRED, 40012, 40013])
 const NO_BODY_STATUSES = new Set([204, 304])
 // Only parses relative URLs; never contacted.
 const PARSE_BASE = 'http://e2e.invalid'
@@ -179,9 +181,17 @@ async function send(
       await openResponse(error.response, config, current.key, nonce)
       throw error
     }
-    // Crypto-layer rejections (40010-40013) are plaintext by protocol.
+    // Only crypto-layer rejections (HTTP 400, 40010-40013) are plaintext by
+    // protocol; anything else is unauthenticated and its body is dropped.
+    const code = resultCode(error.response.data)
+    if (
+      error.response.status !== CRYPTO_ERROR_STATUS ||
+      !CRYPTO_ERROR_CODES.has(code)
+    ) {
+      throw new E2eError('未经认证的响应', error.response.status)
+    }
     error.response.config = config
-    if (!retried && resultCode(error.response.data) === KEY_EXPIRED) {
+    if (!retried && code === KEY_EXPIRED) {
       session.invalidate(current)
       return send(inner, session, config, target, true)
     }

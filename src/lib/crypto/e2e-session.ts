@@ -20,7 +20,14 @@ const DEVICE_ID = 'X-Device-Id'
 
 /** The E2E layer refused to proceed; the request it guarded was not sent in plaintext. */
 export class E2eError extends Error {
-  constructor(message: string) {
+  /**
+   * @param status HTTP status of an unauthenticated reply; its body is
+   * deliberately not kept.
+   */
+  constructor(
+    message: string,
+    readonly status?: number
+  ) {
     super(message)
     this.name = 'E2eError'
   }

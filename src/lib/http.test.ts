@@ -497,7 +497,7 @@ const refreshed: Reply = {
 }
 
 /** Puts both clients behind the E2E transport talking to a fake backend filter. */
-async function useE2e(
+async function setupE2e(
   handler: (request: ReceivedRequest) => Reply = () => ({
     status: 200,
     data: { code: 200, message: 'ok', data: null },
@@ -523,7 +523,7 @@ const unique = (values: string[]) => new Set(values).size === values.length
 
 describe('E2E transport', () => {
   test('encrypts a JSON body with AAD over the exact path and query sent', async () => {
-    const server = await useE2e(({ plaintext }) => ({
+    const server = await setupE2e(({ plaintext }) => ({
       status: 200,
       data: { code: 200, message: 'ok', data: { echo: plaintext } },
     }))
@@ -556,7 +556,7 @@ describe('E2E transport', () => {
   })
 
   test('a request without a body authenticates method, path and query via X-E2E-Ct', async () => {
-    const server = await useE2e()
+    const server = await setupE2e()
 
     await apiClient.get('/system/user/list', {
       params: { pageNum: 1, pageSize: 10 },
@@ -576,7 +576,7 @@ describe('E2E transport', () => {
 
   test('whitelisted paths go out in plaintext without a handshake; lookalikes are encrypted', async () => {
     const plain: { url?: string; kid: unknown; data: unknown }[] = []
-    const server = await useE2e(undefined, (transport) => (config) => {
+    const server = await setupE2e(undefined, (transport) => (config) => {
       if (config.headers.has('X-E2E-Kid')) return transport(config)
       plain.push({
         url: config.url,
@@ -620,7 +620,7 @@ describe('E2E transport', () => {
   test('a 401 replay and the 409 refresh retry each use a fresh nonce and IV', async () => {
     let protectedCalls = 0
     let refreshCalls = 0
-    const server = await useE2e(({ path }) => {
+    const server = await setupE2e(({ path }) => {
       if (path === '/auth/refresh') {
         return ++refreshCalls === 1 ? { status: 409, data: {} } : refreshed
       }
@@ -652,7 +652,7 @@ describe('E2E transport', () => {
   })
 
   test('40011 drops the session, re-handshakes and retries once with a new nonce', async () => {
-    const server = await useE2e()
+    const server = await setupE2e()
     await apiClient.get('/one')
     server.expireAll()
 
@@ -667,7 +667,7 @@ describe('E2E transport', () => {
 
   test('a second 40011 is not retried again', async () => {
     let sent = 0
-    const server = await useE2e(undefined, () => (config) => {
+    const server = await setupE2e(undefined, () => (config) => {
       sent++
       return reply(config, 400, JSON.stringify({ code: 40011 }))
     })
@@ -682,7 +682,7 @@ describe('E2E transport', () => {
     '%d is surfaced without a retry',
     async (code) => {
       let sent = 0
-      await useE2e(undefined, () => (config) => {
+      await setupE2e(undefined, () => (config) => {
         sent++
         return reply(config, 400, JSON.stringify({ code, message: 'm' }))
       })
@@ -696,7 +696,7 @@ describe('E2E transport', () => {
 
   test('a bad handshake signature aborts before any business request is sent', async () => {
     let sent = 0
-    const server = await useE2e(undefined, (transport) => (config) => {
+    const server = await setupE2e(undefined, (transport) => (config) => {
       sent++
       return transport(config)
     })
@@ -724,7 +724,7 @@ describe('E2E transport', () => {
 
 describe('E2E responses feed the existing HTTP logic', () => {
   test('an encrypted 403 40301 still flags the forced password change', async () => {
-    await useE2e(() => ({
+    await setupE2e(() => ({
       status: 403,
       data: { code: 40301, message: '请先修改密码' },
     }))
@@ -739,7 +739,7 @@ describe('E2E responses feed the existing HTTP logic', () => {
 
   test('an encrypted 401 triggers one refresh and a replay', async () => {
     let refreshes = 0
-    await useE2e(({ path, headers }) => {
+    await setupE2e(({ path, headers }) => {
       if (path === '/auth/refresh') {
         refreshes++
         return refreshed
@@ -756,7 +756,7 @@ describe('E2E responses feed the existing HTTP logic', () => {
   })
 
   test('an encrypted error body yields the backend message', async () => {
-    await useE2e(() => ({
+    await setupE2e(() => ({
       status: 500,
       data: { code: 500, message: '服务繁忙' },
     }))
@@ -768,7 +768,7 @@ describe('E2E responses feed the existing HTTP logic', () => {
   })
 
   test('a tampered encrypted response is rejected', async () => {
-    await useE2e(undefined, (transport) => async (config) => {
+    await setupE2e(undefined, (transport) => async (config) => {
       const response = await transport(config)
       const body = JSON.parse(String(response.data)) as { ct: string }
       const flipped = body.ct[0] === 'A' ? 'B' : 'A'
@@ -783,17 +783,68 @@ describe('E2E responses feed the existing HTTP logic', () => {
   })
 
   test('a plaintext 2xx answer to an encrypted request is rejected', async () => {
-    await useE2e(() => ({ status: 200, data: { code: 200 }, plain: true }))
+    await setupE2e(() => ({ status: 200, data: { code: 200 }, plain: true }))
 
     await expect(apiClient.get('/one')).rejects.toBeInstanceOf(E2eError)
   })
 
   test('HEAD and 204 responses carry no body to decrypt', async () => {
-    await useE2e(() => ({ status: 204 }))
+    await setupE2e(() => ({ status: 204 }))
 
     const head = await apiClient.head('/one')
     const empty = await apiClient.delete('/two')
 
     expect([head.status, empty.status]).toEqual([204, 204])
+  })
+})
+
+describe('E2E rejects unauthenticated plaintext replies', () => {
+  const plainReply = (status: number, data: unknown) =>
+    setupE2e(() => ({ status, data, plain: true }))
+
+  test('a plaintext 403 40301 does not set the password change flag', async () => {
+    await plainReply(403, { code: 40301, message: '请先修改密码' })
+
+    const error = await apiClient.get('/one').catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(E2eError)
+    expect(error).toMatchObject({ status: 403 })
+    expect(error).not.toHaveProperty('response')
+    expect(state().passwordChangeRequired).toBe(false)
+  })
+
+  test('a plaintext 401 neither refreshes nor fails the session', async () => {
+    let failures = 0
+    setAuthFailureHandler(() => {
+      failures++
+    })
+    const server = await plainReply(401, { code: 401 })
+
+    await expect(apiClient.get('/one')).rejects.toBeInstanceOf(E2eError)
+    expect(server.received.map(({ path }) => path)).toEqual(['/one'])
+    expect(failures).toBe(0)
+    expect(state().accessToken).toBe('test-old-token')
+  })
+
+  test.each([
+    [400, { code: 400, message: 'phish' }],
+    [502, { message: 'phish' }],
+  ])('a plaintext %d does not surface its message', async (status, data) => {
+    await plainReply(status, data)
+
+    const error = await apiClient.post('/one', {}).catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(E2eError)
+    expect(error).toMatchObject({ status })
+    expect(getApiErrorMessage(error, 'fallback')).toBe('fallback')
+  })
+
+  test('a plaintext 400 40012 is still a protocol error', async () => {
+    await plainReply(400, { code: 40012, message: '请求必须加密' })
+
+    const error = await apiClient.get('/one').catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(AxiosError)
+    expect(error).toHaveProperty('response.data.code', 40012)
   })
 })
