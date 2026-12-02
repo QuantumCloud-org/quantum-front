@@ -39,7 +39,7 @@ export type SysFilePage = {
   records: SysFile[]
 }
 
-export const BIZ_TYPE_OPTIONS: { value: string; label: string }[] = [
+const BIZ_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: 'other', label: '其它' },
   { value: 'avatar', label: '头像' },
   { value: 'attachment', label: '附件' },

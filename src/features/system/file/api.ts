@@ -37,7 +37,7 @@ export async function fetchFilePage(query: SysFileQuery): Promise<SysFilePage> {
 }
 
 /** Reads the backend upload limits; the front end hard-codes none. */
-export async function fetchUploadPolicy(): Promise<UploadPolicy> {
+async function fetchUploadPolicy(): Promise<UploadPolicy> {
   const data = await unwrap(
     apiClient.get<ApiResult<unknown>>('/system/file/policy')
   )
