@@ -227,25 +227,42 @@ export function UserAuthForm({
             </button>
           </div>
         </div>
-        <FormField
-          control={form.control}
-          name='rememberMe'
-          render={({ field }) => (
-            <FormItem className='flex flex-row items-center gap-2 space-y-0'>
-              <FormControl>
-                <Checkbox
-                  checked={field.value}
-                  onCheckedChange={(checked) =>
-                    field.onChange(Boolean(checked))
-                  }
-                />
-              </FormControl>
-              <FormLabel className='cursor-pointer font-normal'>
-                记住会话
-              </FormLabel>
-            </FormItem>
-          )}
-        />
+        <div className='flex items-center justify-between gap-3'>
+          <FormField
+            control={form.control}
+            name='rememberMe'
+            render={({ field }) => (
+              <FormItem className='flex flex-row items-center gap-2 space-y-0'>
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={(checked) =>
+                      field.onChange(Boolean(checked))
+                    }
+                  />
+                </FormControl>
+                <FormLabel className='cursor-pointer font-normal'>
+                  记住会话
+                </FormLabel>
+              </FormItem>
+            )}
+          />
+          <p className='text-xs text-muted-foreground'>
+            登录即同意
+            <a
+              href='/terms'
+              className='underline-offset-4 hover:text-primary hover:underline'
+            >
+              《服务条款》
+            </a>
+            <a
+              href='/privacy'
+              className='underline-offset-4 hover:text-primary hover:underline'
+            >
+              《隐私政策》
+            </a>
+          </p>
+        </div>
         <Button
           className='mt-2'
           disabled={isLoading || isCaptchaLoading || !captcha?.key}
