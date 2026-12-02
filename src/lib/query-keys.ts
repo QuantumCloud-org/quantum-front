@@ -56,6 +56,7 @@ export const queryKeys = {
     params === undefined
       ? (['system', 'files', 'page'] as const)
       : (['system', 'files', 'page', params] as const),
+  fileUploadPolicy: () => ['system', 'files', 'policy'] as const,
   cacheList: () => ['monitor', 'cache', 'list'] as const,
   cacheDetail: (id: string | undefined) =>
     ['monitor', 'cache', 'detail', id] as const,

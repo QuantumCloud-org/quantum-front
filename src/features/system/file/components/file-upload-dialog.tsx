@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { getApiErrorMessage } from '@/lib/api-error'
@@ -14,10 +15,15 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { checkFileExists, instantUpload, uploadFile } from '../api'
+import {
+  checkFileExists,
+  instantUpload,
+  uploadFile,
+  uploadPolicyQueryOptions,
+} from '../api'
 import {
   BIZ_TYPE_OPTIONS,
-  MAX_UPLOAD_SIZE_MB,
+  getUploadAccept,
   getUploadRejectionReason,
 } from '../model'
 import {
@@ -53,12 +59,24 @@ export function FileUploadDialog({
   const [bizType, setBizType] = useState<string>(defaultBizType)
   const [bizId, setBizId] = useState<string>(defaultBizId ?? '')
   const [dragOver, setDragOver] = useState(false)
+  const [rejection, setRejection] = useState<string | null>(null)
   const [progress, setProgress] = useState<UploadProgress>({
     phase: 'hashing',
     percent: 0,
   })
   const [uploading, setUploading] = useState(false)
   const uploadRef = useRef<ReturnType<typeof startUpload> | null>(null)
+  const policyQuery = useQuery({ ...uploadPolicyQueryOptions, enabled: open })
+  const policy = policyQuery.data
+  const policyError = policyQuery.isError
+    ? getApiErrorMessage(policyQuery.error, '加载失败')
+    : null
+  const pickerDisabled = uploading || !policy
+
+  function openPicker() {
+    if (pickerDisabled) return
+    inputRef.current?.click()
+  }
 
   useEffect(() => () => uploadRef.current?.abort(), [])
 
@@ -72,6 +90,7 @@ export function FileUploadDialog({
 
   function resetState() {
     setFile(null)
+    setRejection(null)
     setProgress({ phase: 'hashing', percent: 0 })
     setUploading(false)
     setBizType(defaultBizType)
@@ -80,11 +99,13 @@ export function FileUploadDialog({
   }
 
   function handleSelect(selected: File | null) {
-    if (!selected) return
+    if (!selected || !policy) return
 
-    const rejection = getUploadRejectionReason(selected)
-    if (rejection) {
-      toast.error(rejection)
+    const reason = getUploadRejectionReason(selected, policy)
+    setRejection(reason)
+    if (reason) {
+      setFile(null)
+      if (inputRef.current) inputRef.current.value = ''
       return
     }
 
@@ -141,7 +162,9 @@ export function FileUploadDialog({
         <div
           className={cn(
             'flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed p-6 text-center',
-            dragOver ? 'border-primary bg-primary/5' : 'border-muted'
+            dragOver ? 'border-primary bg-primary/5' : 'border-muted',
+            (rejection || policyError) && 'border-destructive',
+            pickerDisabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
           )}
           onDragOver={(e) => {
             e.preventDefault()
@@ -151,11 +174,19 @@ export function FileUploadDialog({
           onDrop={(e) => {
             e.preventDefault()
             setDragOver(false)
-            if (uploading) return
+            if (pickerDisabled) return
             handleSelect(e.dataTransfer.files?.[0] ?? null)
           }}
-          onClick={() => inputRef.current?.click()}
+          onClick={openPicker}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return
+            e.preventDefault()
+            openPicker()
+          }}
           role='button'
+          tabIndex={pickerDisabled ? -1 : 0}
+          aria-disabled={pickerDisabled}
+          aria-invalid={rejection ? true : undefined}
         >
           <Upload className='size-8 text-muted-foreground' />
           {file ? (
@@ -165,12 +196,16 @@ export function FileUploadDialog({
               点击选择或拖拽文件到此处
             </span>
           )}
-          <span className='text-xs text-muted-foreground'>
-            最大 {MAX_UPLOAD_SIZE_MB}MB · 禁止 exe/bat/sh 等危险类型
-          </span>
+          {rejection || policyError ? (
+            <span role='alert' className='text-xs text-destructive'>
+              {rejection ?? policyError}
+            </span>
+          ) : null}
           <input
             ref={inputRef}
             type='file'
+            accept={policy ? getUploadAccept(policy) : undefined}
+            disabled={pickerDisabled}
             className='hidden'
             onChange={(e) => handleSelect(e.target.files?.[0] ?? null)}
           />
@@ -228,7 +263,10 @@ export function FileUploadDialog({
           >
             取消
           </Button>
-          <Button onClick={handleUpload} disabled={uploading || !file}>
+          <Button
+            onClick={handleUpload}
+            disabled={uploading || !file || !policy}
+          >
             {uploading
               ? progress.phase === 'hashing'
                 ? '校验中…'

@@ -1,10 +1,14 @@
+import { queryOptions } from '@tanstack/react-query'
 import type { ApiResult } from '@/types/api'
 import { apiClient, unwrap } from '@/lib/http'
+import { queryKeys } from '@/lib/query-keys'
 import {
   type SysFile,
   type SysFileQuery,
   type SysFilePage,
+  type UploadPolicy,
   normalizeSysFile,
+  normalizeUploadPolicy,
 } from './model'
 
 export async function fetchFilePage(query: SysFileQuery): Promise<SysFilePage> {
@@ -32,6 +36,20 @@ export async function fetchFilePage(query: SysFileQuery): Promise<SysFilePage> {
     records: records.map(normalizeSysFile),
   }
 }
+
+/** Reads the backend upload limits; the front end hard-codes none. */
+export async function fetchUploadPolicy(): Promise<UploadPolicy> {
+  const data = await unwrap(
+    apiClient.get<ApiResult<unknown>>('/system/file/policy')
+  )
+  return normalizeUploadPolicy(data)
+}
+
+export const uploadPolicyQueryOptions = queryOptions({
+  queryKey: queryKeys.fileUploadPolicy(),
+  queryFn: fetchUploadPolicy,
+  staleTime: 5 * 60_000,
+})
 
 export type UploadFileParams = {
   file: File

@@ -1,54 +1,127 @@
 import { describe, expect, test } from 'bun:test'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
-  MAX_UPLOAD_SIZE_MB,
+  type UploadPolicy,
   canPreview,
   formatFileSize,
   getPreviewMimeType,
+  getUploadAccept,
   getUploadRejectionReason,
+  normalizeUploadPolicy,
 } from './model'
 
-function fileLike(name: string, sizeMb = 1) {
-  return { name, size: Math.round(sizeMb * 1024 * 1024) }
+const MB = 1024 * 1024
+
+const policy: UploadPolicy = {
+  maxSizeMb: 2,
+  allowedExtensions: ['pdf', 'jpg'],
+}
+
+function fileLike(name: string, size = 1) {
+  return { name, size }
 }
 
 describe('getUploadRejectionReason', () => {
-  test('accepts an ordinary document', () => {
-    expect(getUploadRejectionReason(fileLike('resume.pdf'))).toBeNull()
+  test('accepts an extension the policy allows', () => {
+    expect(getUploadRejectionReason(fileLike('resume.pdf'), policy)).toBeNull()
   })
 
-  test('rejects the executable types the dialog promises to block', () => {
-    for (const name of ['payload.exe', 'setup.bat', 'install.sh']) {
-      expect(getUploadRejectionReason(fileLike(name))).not.toBeNull()
+  test('rejects extensions outside the policy', () => {
+    for (const name of ['payload.exe', 'logo.svg', 'notes.docx']) {
+      expect(getUploadRejectionReason(fileLike(name), policy)).toBe(
+        '不支持的文件类型'
+      )
     }
   })
 
-  test('rejects regardless of extension casing', () => {
-    expect(getUploadRejectionReason(fileLike('PAYLOAD.EXE'))).not.toBeNull()
+  test('compares extensions case-insensitively', () => {
+    expect(getUploadRejectionReason(fileLike('PHOTO.JPG'), policy)).toBeNull()
+    expect(
+      getUploadRejectionReason(fileLike('photo.jpg'), {
+        ...policy,
+        allowedExtensions: ['JPG'],
+      })
+    ).toBeNull()
   })
 
   test('judges by the trailing extension, not an earlier one', () => {
-    expect(getUploadRejectionReason(fileLike('invoice.pdf.exe'))).not.toBeNull()
-    expect(getUploadRejectionReason(fileLike('archive.exe.pdf'))).toBeNull()
+    expect(
+      getUploadRejectionReason(fileLike('invoice.pdf.exe'), policy)
+    ).not.toBeNull()
+    expect(
+      getUploadRejectionReason(fileLike('archive.exe.pdf'), policy)
+    ).toBeNull()
   })
 
-  test('rejects a file above the size ceiling', () => {
-    expect(
-      getUploadRejectionReason(fileLike('big.pdf', MAX_UPLOAD_SIZE_MB + 1))
-    ).not.toBeNull()
+  test('rejects a file carrying no extension', () => {
+    for (const name of ['README', 'trailing.']) {
+      expect(getUploadRejectionReason(fileLike(name), policy)).toBe(
+        '不支持的文件类型'
+      )
+    }
   })
 
   test('accepts a file exactly at the size ceiling', () => {
     expect(
-      getUploadRejectionReason(fileLike('edge.pdf', MAX_UPLOAD_SIZE_MB))
+      getUploadRejectionReason(fileLike('edge.pdf', 2 * MB), policy)
     ).toBeNull()
   })
 
-  test('accepts a file carrying no extension', () => {
-    expect(getUploadRejectionReason(fileLike('README'))).toBeNull()
+  test('rejects a file one byte above the size ceiling', () => {
+    expect(
+      getUploadRejectionReason(fileLike('big.pdf', 2 * MB + 1), policy)
+    ).toBe('文件超过大小限制')
+  })
+})
+
+describe('upload policy', () => {
+  test('derives the picker accept list from the policy', () => {
+    expect(getUploadAccept(policy)).toBe('.pdf,.jpg')
   })
 
-  test('rejects a dotfile whose only segment is dangerous', () => {
-    expect(getUploadRejectionReason(fileLike('.sh'))).not.toBeNull()
+  test('normalizes the backend payload', () => {
+    expect(
+      normalizeUploadPolicy({
+        maxSizeMb: '50',
+        allowedExtensions: ['PDF', '.png', 3, ''],
+      })
+    ).toEqual({ maxSizeMb: 50, allowedExtensions: ['pdf', 'png'] })
+  })
+
+  test('refuses a payload without a usable size limit', () => {
+    expect(() =>
+      normalizeUploadPolicy({ maxSizeMb: null, allowedExtensions: ['pdf'] })
+    ).toThrow()
+  })
+})
+
+describe('file feature sources', () => {
+  const root = new URL('./', import.meta.url).pathname
+  const sources = readdirSync(root, { recursive: true })
+    .map(String)
+    .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
+    .map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') }))
+
+  test('hard-code no upload size limit or extension list', () => {
+    for (const { path, text } of sources) {
+      expect({ path, hit: text.match(/\b[A-Z_]*_MB\s*=\s*\d/) }).toEqual({
+        path,
+        hit: null,
+      })
+      expect({
+        path,
+        hit: text.match(/['"](exe|bat|sh|svg|docx|xlsx|zip|7z|mp4|mp3)['"]/),
+      }).toEqual({ path, hit: null })
+    }
+  })
+
+  test('upload dialog shows no size or type caption', () => {
+    const dialog = sources.find((source) =>
+      source.path.endsWith('file-upload-dialog.tsx')
+    )
+    expect(dialog?.text).not.toMatch(/危险类型|最大 \{|MB ·/)
+    expect(dialog?.text).toContain('accept={')
   })
 })
 

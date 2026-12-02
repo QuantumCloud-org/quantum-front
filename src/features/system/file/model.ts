@@ -66,31 +66,44 @@ export function getPreviewMimeType(extension?: string | null) {
   return extension ? previewMimeTypes.get(extension.toLowerCase()) : undefined
 }
 
-export const MAX_UPLOAD_SIZE_MB = 100
+/** Upload limits served by the backend (GET /system/file/policy). */
+export type UploadPolicy = {
+  maxSizeMb: number
+  allowedExtensions: string[]
+}
 
 /**
- * Extensions refused at the picker. This mirrors what the upload dialog tells
- * the user; it is a convenience guard, not a security boundary — the server
- * still has to validate every upload it accepts.
+ * Parses the backend upload policy, lowercasing extensions and dropping a
+ * leading dot.
+ *
+ * @throws Error when the payload carries no positive size limit, so the query
+ *   fails and uploads stay disabled instead of running unchecked.
  */
-const BLOCKED_UPLOAD_EXTENSIONS = new Set([
-  'exe',
-  'bat',
-  'sh',
-  'cmd',
-  'com',
-  'scr',
-  'msi',
-  'dll',
-  'jar',
-  'ps1',
-  'vbs',
-  'wsf',
-  'hta',
-  'cpl',
-  'pif',
-  'reg',
-])
+export function normalizeUploadPolicy(input: unknown): UploadPolicy {
+  const record = getRecord(input)
+  const maxSizeMb = Number(record.maxSizeMb)
+  if (
+    record.maxSizeMb == null ||
+    !Number.isFinite(maxSizeMb) ||
+    maxSizeMb <= 0
+  ) {
+    throw new Error('Invalid upload policy: maxSizeMb')
+  }
+
+  const allowedExtensions = Array.isArray(record.allowedExtensions)
+    ? record.allowedExtensions
+        .filter((item): item is string => typeof item === 'string')
+        .map((item) => item.trim().replace(/^\./, '').toLowerCase())
+        .filter(Boolean)
+    : []
+
+  return { maxSizeMb, allowedExtensions }
+}
+
+/** Value for the file input `accept` attribute. */
+export function getUploadAccept(policy: UploadPolicy) {
+  return policy.allowedExtensions.map((extension) => `.${extension}`).join(',')
+}
 
 /** Trailing extension in lowercase, or '' when the name carries none. */
 function getFileExtension(name: string) {
@@ -103,23 +116,28 @@ function getFileExtension(name: string) {
 }
 
 /**
- * Validates a picked file against the size ceiling and the blocked extension
- * list.
+ * Validates a picked file against the backend upload policy. This is a
+ * convenience guard, not a security boundary — the server still validates
+ * every upload it accepts.
  *
  * @param file - Name and byte size of the picked file.
+ * @param policy - Size ceiling and extension allowlist from the backend.
  * @returns A user-facing rejection reason, or null when the file is acceptable.
  */
-export function getUploadRejectionReason(file: {
-  name: string
-  size: number
-}): string | null {
-  if (file.size > MAX_UPLOAD_SIZE_MB * 1024 * 1024) {
-    return `文件超出 ${MAX_UPLOAD_SIZE_MB}MB 限制`
+export function getUploadRejectionReason(
+  file: { name: string; size: number },
+  policy: UploadPolicy
+): string | null {
+  if (file.size > policy.maxSizeMb * 1024 * 1024) {
+    return '文件超过大小限制'
   }
 
   const extension = getFileExtension(file.name)
-  if (extension && BLOCKED_UPLOAD_EXTENSIONS.has(extension)) {
-    return `不支持上传 .${extension} 类型的文件`
+  const allowed = policy.allowedExtensions.some(
+    (item) => item.toLowerCase() === extension
+  )
+  if (!extension || !allowed) {
+    return '不支持的文件类型'
   }
 
   return null
