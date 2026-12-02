@@ -21,6 +21,9 @@ export default defineConfig(({ mode }) => {
       : undefined
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const apiProxyTarget = env.VITE_API_PROXY_TARGET?.trim()
+  // Path prefix the dev proxy target expects (the reverse-proxy path, same as
+  // the production VITE_API_BASE_URL); empty when the target is the backend.
+  const apiProxyPrefix = env.VITE_API_PROXY_PREFIX?.trim() ?? ''
   // Build-only: the dev server's HMR client needs inline scripts and a websocket.
   const cspMeta: Plugin = {
     name: 'csp-meta',
@@ -112,7 +115,7 @@ export default defineConfig(({ mode }) => {
             '/api': {
               target: apiProxyTarget,
               changeOrigin: true,
-              rewrite: (path) => path.replace(/^\/api/, '/talent_manger'),
+              rewrite: (path) => path.replace(/^\/api/, apiProxyPrefix),
             },
           },
         }

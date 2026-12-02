@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_APP_TITLE?: string
   readonly VITE_API_BASE_URL?: string
   readonly VITE_API_PROXY_TARGET?: string
+  // Path prefix the dev proxy target expects; empty when proxying straight to the backend.
+  readonly VITE_API_PROXY_PREFIX?: string
   // Backend E2E signing public key (SPKI DER, base64). Required in production
   // builds; dev falls back to GET /crypto/server-key (trust on first use).
   readonly VITE_E2E_SERVER_PUBKEY?: string
