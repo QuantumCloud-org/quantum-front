@@ -1,0 +1,12 @@
+sprint: "2026-12-02-fe-13-page-layout"
+shipped: "2026-12-02T03:59:33.877Z"
+tree_sha: "2f802e410bc8fb04c929b9f2a90f98bcb6b19267"
+review: {run: "04ae2d68-066e-4bcc-b23a-238c636f90af", verdict: "PASS"}
+final: {id: "35de6ad27b7a", command: "npx tsc -b --noEmit", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "列表/分栏页使用 Main fixed + Panel/TableCard，页面不出现整页滚动条，底部内缩与顶部一致。验证: athena run --covers AC1,AC2,AC3,AC4 -- bun test src/components/layout src/components/panel.test.t", evidence: ["5544ef16cadc"]}
+  - {id: AC2, text: "所有分页位于 TableCard 底部 footer。验证: 同 AC1", evidence: ["5544ef16cadc"]}
+  - {id: AC3, text: "页头/面板头无说明文字（字典页说明、字典项次行移除或改内联）。验证: 同 AC1", evidence: ["5544ef16cadc"]}
+  - {id: AC4, text: "骨架组件单点 + 守卫测试。验证: 同 AC1", evidence: ["5544ef16cadc"]}
+  - {id: AC5, text: "typecheck。验证: athena run --covers AC5 -- npx tsc -b --noEmit", evidence: ["35de6ad27b7a"]}
+  - {id: AC6, text: "运行时：mock 模式（VITE_FEATURE_MOCK=true）dev server 下 Playwright 逐页 1440×900 截图，核对高度/底部内缩/分页位置（主 agent）。", evidence: []}

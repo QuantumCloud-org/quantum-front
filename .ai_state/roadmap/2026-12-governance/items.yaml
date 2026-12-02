@@ -119,6 +119,15 @@ items:
     write_set: ["src/app/layout/**", "src/features/settings/**", "src/features/system/file/**", "src/components/**"]
     ac: ["AC1 头像下拉含修改密码入口", "AC2 /settings/password 改密页布局优化", "AC3 上传对话框无大小/类型说明文案；选择时按后端白名单与 50MB 拦截并给出错误", "AC4 input accept 与白名单一致"]
     done: {"after":"bc56497","review":"83b247b1-28d1-467b-b6da-5c5ed7d98e43"}
+  - slug: fe-13-page-layout
+    title: "全局页面布局规范：视口高度 + 底部内缩、分页固定卡片底部、页头无说明文字、骨架组件单点（用户 2026-12-02）"
+    status: "done"
+    sprint: "2026-12-02-fe-13-page-layout"
+    path: Refactor
+    depends_on: [fe-12-ui-polish]
+    write_set: ["src/components/**", "src/app/layout/**", "src/features/**", "src/styles/**"]
+    ac: ["AC1 列表/分栏页占满视口并留统一底部内缩，内容在面板内滚动", "AC2 分页栏固定在表格卡片底部", "AC3 页头无说明文字，面板头统一", "AC4 页面骨架组件单点 + 守卫测试", "AC5 mock 模式逐页截图核对"]
+    done: {"after":"bbe6567","review":"04ae2d68-066e-4bcc-b23a-238c636f90af"}
   - slug: fe-11-cleanup
     title: "收尾清理：全量基线后删除全部测试、tsconfig 合并为单一 tsconfig.json、knip 死代码、.ai_state 清理（D26）"
     status: pending
@@ -126,4 +135,4 @@ items:
     path: Refactor
     depends_on: [fe-5-deps-upstream]
     write_set: ["src/**", "tsconfig*.json", "package.json", "bun.lock", "knip.config.ts", "eslint.config.js", ".ai_state/**"]
-    ac: ["AC1 删除前 bun test 全量通过并留证", "AC2 无 *.test.* 与测试专用文件，无 test 脚本与测试依赖", "AC3 仅 tsconfig.json 一个 TS 配置，tsc 与 vite build 成功", "AC4 knip 无未用文件/导出", "AC5 athena tidy 完成，worktree 与本地临时文件清除", "AC6 登录页协议链接恢复常驻下划线（WCAG 1.4.1，fe-10 复审 P3）"]
+    ac: ["AC1 删除前 bun test 全量通过并留证", "AC2 无 *.test.* 与测试专用文件，无 test 脚本与测试依赖", "AC3 仅 tsconfig.json 一个 TS 配置，tsc 与 vite build 成功", "AC4 knip 无未用文件/导出", "AC5 athena tidy 完成，worktree 与本地临时文件清除", "AC6 登录页协议链接恢复常驻下划线（WCAG 1.4.1，fe-10 复审 P3）", "AC7 小屏 Panel 最小高度只作用于表格/列表/树面板，信息面板与表单按内容（fe-13 复审 P3）；统计小卡抽统一组件；面板头按钮尺寸统一"]

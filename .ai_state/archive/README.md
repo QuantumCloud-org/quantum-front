@@ -18,3 +18,4 @@
 | sprints/2026-12-02-fe-5-deps-upstream/ | archive/sprints/2026-12/2026-12-02-fe-5-deps-upstream/ |
 | sprints/2026-12-01-fe-10-password/ | archive/sprints/2026-12/2026-12-01-fe-10-password/ |
 | sprints/2026-12-02-fe-12-ui-polish/ | archive/sprints/2026-12/2026-12-02-fe-12-ui-polish/ |
+| sprints/2026-12-02-fe-13-page-layout/ | archive/sprints/2026-12/2026-12-02-fe-13-page-layout/ |
